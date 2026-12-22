@@ -12,11 +12,13 @@ class Audio {
   start() {
     if (this.c) { this.c.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    this.build(new C());
+    this.build(new C()); if (this.wantSpace) this.space(this.wantSpace); if (this.want) this.beds(this.want);
   }
   build(c) {
     this.c = c; const g = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; };
-    this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -8; this.comp.ratio.value = 4; this.comp.attack.value = 0.002; this.comp.release.value = 0.12; this.comp.connect(c.destination);
+    this.comp = c.createDynamicsCompressor(); this.comp.threshold.value = -8; this.comp.ratio.value = 4; this.comp.attack.value = 0.002; this.comp.release.value = 0.12; 
+    const lim = c.createWaveShaper(), n = 2049, cv = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * 2, a = Math.abs(x); cv[i] = Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.36 * Math.tanh((a - 0.6) / 0.36)); } // the loudest hits lean on this instead of clipping
+    lim.curve = cv; const half = c.createGain(); half.gain.value = 0.5; this.comp.connect(half).connect(lim).connect(c.destination);
     this.master = g(this.vol, this.comp);
     this.wet = g(0.9, this.master); this.rev = c.createConvolver(); this.rev.connect(this.wet);
     this.sfx = g(1, this.master); this.sfxSend = g(0.25, this.rev); this.amb = g(0.9, this.master); this.mus = g(0.75, this.master); this.musSend = g(0.5, this.rev);
@@ -30,7 +32,7 @@ class Audio {
     if (brown) { const n = c.sampleRate * 0.2 | 0; for (let i = 0; i < n; i++) { const k = i / n; d[i] = d[i] * k + d[d.length - n + i] * (1 - k); } } return b; }
   // Impulse responses for each kind of place.
   space(name) {
-    if (!this.c || this.spaceName === name) return; this.spaceName = name;
+    if (!this.c) { this.wantSpace = name; return; } if (this.spaceName === name) return; this.spaceName = name;
     const [sec, decay, dark, pre, send] = { room: [0.7, 5, 0.35, 0.004, 0.18], hall: [1.7, 3.6, 0.45, 0.012, 0.3], shed: [2.8, 3, 0.5, 0.02, 0.42], open: [1.1, 6, 0.75, 0.05, 0.1], fog: [2.4, 4, 0.82, 0.07, 0.2], bowl: [3.2, 3.2, 0.6, 0.09, 0.3], flat: [5, 2.4, 0.85, 0.16, 0.34] }[name];
     const c = this.c, sr = c.sampleRate, b = c.createBuffer(2, sec * sr, sr);
     for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let l = 0; for (let i = pre * sr | 0; i < d.length; i++) { const k = i / d.length; l += ((Math.random() * 2 - 1) - l) * (1 - dark * (0.6 + 0.4 * k)); d[i] = l * Math.pow(1 - k, decay); } if (name === 'bowl' || name === 'flat' || name === 'shed') for (let e = 1; e < 4; e++) d[(pre * 2 + 0.07 * e * (1 + ch * 0.1)) * sr | 0] += 0.5 / e; }
@@ -98,7 +100,7 @@ class Audio {
   bed(name, level, time = 1.2) {
     if (!this.c) return; let l = this.loops[name]; if (!l) { if (!level) return; l = this.loops[name] = this.makeBed(name); } l.gain.setTargetAtTime(level, this.c.currentTime, time / 3); l.level = level;
   }
-  beds(map, time = 1.5) { for (const k in this.loops) if (!(k in map)) this.bed(k, 0, time); for (const k in map) this.bed(k, map[k], time); }
+  beds(map, time = 1.5) { this.want = map; if (!this.c) return; for (const k in this.loops) if (!(k in map)) this.bed(k, 0, time); for (const k in map) this.bed(k, map[k], time); }
   makeBed(name) {
     const c = this.c, out = c.createGain(), g = c.createGain(); g.gain.value = { drone: 0.3, sea: 0.45, crowd: 0.7, water: 0.7 }[name] || 1; out.gain.value = 0; g.connect(out); out.connect(this.amb);
     const n = (buf, type, f, q, k, rate = 1) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const e = c.createGain(); e.gain.value = k; s.connect(fl).connect(e).connect(g); s.start(0, Math.random() * 2); return { s, fl, e }; };
