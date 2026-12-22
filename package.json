@@ -1,0 +1,11 @@
+{
+  "name": "one-court-one-life",
+  "version": "1.0.0",
+  "description": "A tennis game. Sixteen entrants, one umpire, no changing of ends.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
