@@ -6,7 +6,7 @@ Lose a game and one round goes in. Lose two, two. Lose the match and it is all s
 
 You play by moving the bat. That is the whole of it: no buttons, no timing meter. Between rounds you walk around the ward where everybody sleeps, while there are still people in it, and find out how they came to be here.
 
-One sitting is roughly half an hour. Four endings. It saves as you go.
+It takes roughly 45 minutes, and there are six endings. It starts with a short playable backstory, which you only ever have to play once. The game saves as you go, and *Save code* on the title screen gives you a code that brings your progress back even if your browser data is cleared.
 
 **Contains** close-up shootings with a lot of blood, people begging for their lives, sudden loud gunshots and bright flashes. *Options* has **Blood** (full, less, none) and **Flashes and flicker** (full, reduced). *Just the ping-pong*, on the title screen, is only the sport: nobody gets shot.
 

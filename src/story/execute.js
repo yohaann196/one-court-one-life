@@ -12,7 +12,7 @@ import { mat } from '../gfx/core.js';
 import { T } from '../gfx/textures.js';
 import { wait, run, tween, shot, speak, input, V3, go, fade, alive } from './stage.js';
 
-const ODDS = ['', 'One in six.', 'Two in six.', '', '', '', 'Six in six.'];
+const ODDS = ['', 'One bullet. One chance in six.', 'Two bullets. Two chances in six.', '', '', '', 'Six bullets. It can\u2019t miss.'];
 function glove(v, g) { const B = new Builder(g), w = mat(v.env, { map: T.linen() }), n = mat(v.env, { map: T.cloth(), tint: 0x1c2733 }); for (let i = 0; i < 3; i++) B.box(w, 0, -0.056, -0.072 - i * 0.02, 0.042, 0.078, 0.017, { col: [1 - i * 0.05, 1 - i * 0.05, 1 - i * 0.05] }); B.box(w, 0.022, -0.04, -0.056, 0.014, 0.05, 0.016); B.box(w, 0, -0.044, -0.138, 0.052, 0.066, 0.034); B.box(n, 0, -0.046, -0.27, 0.074, 0.074, 0.22); B.done(); }
 // The tray. Count them.
 export async function load(v, n, quick = false) {
@@ -49,7 +49,7 @@ export async function yours(v, n, { bang, before = [], after = [], mood = 'fear'
   S.fire(); audio.shot({ pan: 0.3, dist: 0 }); v.lidding = false; ui.lids(false); ui.sub(null); audio.beds({}, 0.1); v.youDead = true; v.flash = 1; ui.lens(60); v.gore.shot(eye, { x: -0.8, y: 0.3, z: -0.6 }); game.run(dt => { v.flash = Math.max(0, v.flash - dt * 5); return v.flash <= 0 || v.dead; }); audio.scream(CAST[F.id].voice * 1.6, { dist: 0.3 }); const p0 = v.eye.clone(); let hit = false; v.gore.pool(-0.42, 0, 2.22, 1.6, 7);
   await tween(0.62, k => { const e = k * k; v.shot = c => { c.position.set(lerp(p0.x, -0.32, e), lerp(p0.y, 0.09, e), lerp(p0.z, 2.6, e)); const r = -1.42 * e; c.up.set(Math.sin(r), Math.cos(r), 0); c.lookAt(lerp(0.4, 0.0, e), lerp(1.3, 0.16, e), 0); c.fov = 62; }; if (k > 0.95 && !hit) { hit = true; audio.thud(0, 1.7); } }, k => k); await wait(1.4); ui.sub(ended[v.o.round] || 'Thank you. Next.', { who: 'Umpire', ms: 2600 }); audio.say('thank you next', { pitch: 80, gain: 0.5 }); await wait(2.2); audio.dragging(2.4); await fade(0, 2.6); return 'bang';
 }
-const ended = ['Thank you. Winner, Mr Pruitt.', 'Thank you. Winner, Miss Varga.', 'Thank you. Winner, Mr Moss.', 'Thank you. Champion, Miss Marsh.'];
+const ended = ['Thank you. The winner is Mr Pruitt.', 'Thank you. The winner is Miss Varga.', 'Thank you. The winner is Mr Moss.', 'Thank you. Miss Marsh is the champion.'];
 // Somebody is taken out by the heels.
 export async function takeAway(v) {
   const F = v.far, S = v.H.stewards[0], r = F.root; v.shot = null; const p = v.head(); shot(v, { from: [0.3, 1.5, 2.4], to: [0.1, 1.35, 1.7], at: [p.x * 0.5, 0.4, -2.4], at2: [-1.2, 0.5, -4.5], fov: 46, s: 5 }); if (F.fall.how === 'table') { fall(F, 'back'); F.fall.a = { ...F.pose }; F.fall.y = 0; F.fall.t = 0.2; await run(dt => { falling(F, dt); return F.fall.t > 0.95; }); audio.thud(0, 1); } S.P.root.position.set(r.position.x - 0.5, 0, r.position.z - 1.1); S.path = null; S.aim(null); const x0 = r.position.x, z0 = r.position.z; let last = 0; audio.dragging(3.4);

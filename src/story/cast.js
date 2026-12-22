@@ -20,6 +20,15 @@ export const CAST = {
   steward1:  { name: 'STEWARD', full: 'A steward', look: { skin: 0xd2a890, shirt: 0x1c2733, trousers: 0x8f8c84, shorts: 0x8f8c84, long: 1, tie: 0x7a2028, hair: 0x8f8a82, age: 1, glove: 0xeeeae0, shoes: 0x161616, seed: 72, wide: 1.1 } },
   steward2:  { name: 'STEWARD', full: 'A steward', look: { skin: 0xc79a80, shirt: 0x1c2733, trousers: 0x8f8c84, shorts: 0x8f8c84, long: 1, tie: 0x7a2028, hair: 0xb8b2a6, hairStyle: 'bun', age: 1, glove: 0xeeeae0, shoes: 0x161616, seed: 73 } },
   steward3:  { name: 'STEWARD', full: 'A steward', look: { skin: 0x7a553e, shirt: 0x1c2733, trousers: 0x8f8c84, shorts: 0x8f8c84, long: 1, tie: 0x7a2028, hair: 0x6e6862, age: 1, beard: 1, glove: 0xeeeae0, shoes: 0x161616, seed: 74 } },
+  // At home, before any of it.
+  danny:     { voice: 250, name: 'DANNY', full: 'Danny', look: { skin: 0xc99a7a, shirt: 0xc8483a, shorts: 0x2c3548, hair: 0x5a3d28, hairStyle: 'short', seed: 22 } },
+  dannycoat: { voice: 250, name: 'DANNY', full: 'Danny', look: { skin: 0xc99a7a, shirt: 0x3a3f36, shorts: 0x2c3548, long: 1, wide: 1.3, hair: 0x5a3d28, hairStyle: 'short', seed: 22 } },
+  dannynow:  { voice: 138, name: 'DANNY', full: 'Danny', look: { skin: 0xc99a7a, shirt: 0x3a3f36, shorts: 0x2b2d33, trousers: 0x2b2d33, long: 1, wide: 1.08, hair: 0x5a3d28, hairStyle: 'short', beard: 1, seed: 22 } },
+  mum:       { voice: 205, name: 'MUM', full: 'Mum', look: { skin: 0xd0a488, shirt: 0x8a5a7a, shorts: 0x3a3440, trousers: 0x3a3440, long: 1, hair: 0x7a4a2c, hairStyle: 'bun', seed: 23 } },
+  mumnow:    { voice: 200, name: 'MUM', full: 'Mum', look: { skin: 0xd0a488, shirt: 0x26262c, shorts: 0x26262c, trousers: 0x26262c, long: 1, hair: 0x9a9088, hairStyle: 'bun', age: 1, seed: 23 } },
+  dad:       { voice: 112, name: 'DAD', full: 'Dad', look: { skin: 0xc99a7a, shirt: 0x4a6078, shorts: 0x2c3548, trousers: 0x2c3548, long: 1, wide: 1.12, hair: 0x4a4038, hairStyle: 'short', age: 1, seed: 24 } },
+  bee:       { voice: 260, name: 'BEE', full: 'Bee', look: { skin: 0x9a6a4c, shirt: 0xe8e4d8, shorts: 0x2c3548, skirt: 1, hair: 0x1d1512, hairStyle: 'curly', headband: 0xd8f03a, seed: 33 } },
+  abbs:      { voice: 118, name: 'ABBS', full: 'Mr Abbs', look: { skin: 0xd2a890, shirt: 0x1c2733, trousers: 0x8f8c84, shorts: 0x8f8c84, long: 1, tie: 0x7a2028, hair: 0x8f8a82, age: 1, glove: 0xeeeae0, shoes: 0x161616, seed: 72, wide: 1.1 } },
   pell:      { name: 'PELL', full: 'Mrs Pell', look: { skin: 0xcfae9c, shirt: 0x3f4f55, shorts: 0x2f3a40, trousers: 0x2f3a40, long: 1, hair: 0x8d8780, hairStyle: 'bun', age: 1, seed: 60, shoes: 0x1c1c1c } },
 };
 // The draw, top to bottom.

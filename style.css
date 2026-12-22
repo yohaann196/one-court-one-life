@@ -91,3 +91,13 @@ body.playing:has(:is(#talk, #menu, #doc):not([hidden])), body.playing:has(:is(#t
 #credits p { color: var(--dim); white-space: pre-line; margin: calc(var(--u)*6) 0; } #credits .gap { height: 40vh; }
 #credits .who { margin: calc(var(--u)*7) 0; line-height: 1.1; } #credits b { font-weight: 400; display: block; } #credits span { color: var(--dim); display: block; } #credits em { font-style: normal; color: #a4262c; display: block; }
 body.rally #sub { bottom: auto; top: calc(var(--u)*47); }
+
+#ending { position: fixed; inset: 0; z-index: 7; background: #000; display: grid; place-items: center; cursor: pointer; overflow-y: auto; }
+#ending > div { width: min(88vw, calc(var(--u)*270)); padding: 5vh 0; text-align: center; animation: rise 1.2s ease-out; }
+#ending h3 { font: inherit; color: var(--yel); }
+#ending h1 { font: inherit; font-size: calc(var(--u)*40); line-height: 1; margin: calc(var(--u)*4) 0 calc(var(--u)*14); color: var(--bone); }
+#ending p { margin: 0 0 calc(var(--u)*7); line-height: 1.35; text-wrap: pretty; }
+#ending .term { color: var(--dim); margin-top: calc(var(--u)*14); }
+#ending span { color: var(--yel); display: block; margin-top: calc(var(--u)*16); }
+@keyframes rise { from { opacity: 0; } }
+#menu .code { font-size: calc(var(--u)*18); color: var(--yel); user-select: text; -webkit-user-select: text; }

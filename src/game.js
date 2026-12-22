@@ -3,6 +3,7 @@ import { Screen, dispose, clamp, smooth, lerp, blood } from './gfx/core.js';
 import { input } from './input.js';
 import { ui } from './ui.js';
 import { audio } from './audio/audio.js';
+import { ENDS, encode, decode } from './save.js';
 
 const KEY = 'one-court-one-life-3';
 export const DEFAULT = { chapter: 0, name: 'ARLEN', found: [], deaths: 0, flags: {}, best: 0 };
@@ -10,14 +11,23 @@ export const SETTINGS = { volume: 0.8, music: 0.7, sens: 1, big: 0, invert: fals
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
 export const game = {
-  save: null, settings: { ...SETTINGS }, endings: [], view: null, time: 0, tasks: new Set(), paused: false, fade: 0,
+  save: null, past: { done: false, step: 0, said: 0 }, reach: 0, next: null, settings: { ...SETTINGS }, endings: [], view: null, time: 0, tasks: new Set(), paused: false, fade: 0,
   init(canvas) {
-    const d = load(); Object.assign(this.settings, d.settings); this.endings = d.endings || []; this.stored = d.save || null; this.screen = new Screen(canvas); this.apply();
+    let d = load(); this.fresh = !d.save && !d.endings?.length && !d.past; if (this.fresh) { let h = null; try { h = decode(decodeURIComponent(location.hash.slice(1))); } catch { /* not one of ours */ } if (h) { d = { ...d, ...h }; this.fresh = false; } }
+    Object.assign(this.settings, d.settings); this.adopt(d); try { navigator.storage?.persist?.().catch(() => {}); } catch { /* it was only a polite request */ } this.screen = new Screen(canvas); this.apply();
     let last = performance.now(); const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; this.tick(dt); }; requestAnimationFrame(loop);
     input.onBlur = () => { if (this.view?.pausable && !this.paused) this.pause?.(); };
   },
   apply() { blood.k = this.settings.gore; audio.volume(this.settings.volume); audio.musicVolume(this.settings.music); input.sens = this.settings.sens; },
-  store() { try { localStorage.setItem(KEY, JSON.stringify({ save: this.stored, settings: this.settings, endings: this.endings })); } catch { /* private window: play on without saving */ } },
+  // Take on progress from storage, from the address, or from a code somebody typed in.
+  adopt(d) { this.endings = [...new Set((d.endings || []).map(e => e === 'champion' ? 'serve' : e))].filter(e => ENDS.includes(e)); this.past = { done: false, step: 0, said: 0, ...d.past }; this.stored = d.save ? { ...structuredClone(DEFAULT), ...d.save } : null; if (d.save && !d.save.flags) { const c = d.save.chapter; this.stored.flags = { taught: 1, ...(c > 1 ? { knocked: 1 } : {}), ...(c > 2 ? { known: 1 } : {}) }; } this.name = d.name || d.save?.name || 'ARLEN'; this.reach = Math.max(d.reach || 0, d.save?.chapter || 0, this.endings.length ? 7 : 0); if (this.endings.some(e => ['serve', 'ends', 'retired'].includes(e))) this.reach = 9; },
+  // Nothing already seen is ever taken away by a code.
+  redeem(text) { const h = decode(text); if (!h) return false; this.adopt({ name: h.name, past: h.past.done ? h.past : this.past, endings: [...this.endings, ...h.endings], reach: Math.max(h.reach, this.reach), save: h.save || this.stored }); this.store(); return true; },
+  get code() { return encode({ past: this.past, reach: this.reach, endings: this.endings, save: this.stored, name: this.name }); },
+  store() {
+    try { localStorage.setItem(KEY, JSON.stringify({ save: this.stored, settings: this.settings, endings: this.endings, past: this.past, reach: this.reach, name: this.name })); } catch { /* private window: play on without saving */ }
+    if (this.past.done && !this.nohash) try { history.replaceState(null, '', '#' + encodeURIComponent(this.code)); } catch { /* in a frame that will not have it */ }
+  },
 
   tick(dt) {
     const f = input.frame(dt); for (const k of f.q) { if (ui.nav && k !== 'act' && k !== 'pause') ui.nav(k); else if (k === 'act') ui.act(); else if (k === 'tap' && !ui.nav && !ui.act() && input.touch && input.mode === 'walk') f.q.push('act'); } if (this.paused) return this.draw(0);

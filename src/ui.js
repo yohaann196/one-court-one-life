@@ -7,7 +7,7 @@ import { input } from './input.js';
 
 const $ = id => document.getElementById(id);
 const el = (t, props = {}, ...kids) => { const e = Object.assign(document.createElement(t), props); e.append(...kids); return e; };
-const VOICE = { 'Mrs Pell': 1.5, Billie: 1.7, Pruitt: 0.9, Varga: 1.45, Moss: 0.95, Kitts: 1.05, Takeda: 1.6, Rourke: 0.8, Osei: 1.4, Szabo: 1.55, Duarte: 1, Abendroth: 1.35, Fenwick: 1.75, Lindgren: 0.95, Oyelaran: 0.85, Pelletier: 1.6, You: 1.2 };
+const VOICE = { 'Mrs Pell': 1.5, Billie: 1.7, Bee: 1.9, Danny: 1.25, Mum: 1.45, Dad: 0.85, Abbs: 0.9, Player: 1, Pruitt: 0.9, Varga: 1.45, Moss: 0.95, Kitts: 1.05, Takeda: 1.6, Rourke: 0.8, Osei: 1.4, Szabo: 1.55, Duarte: 1, Abendroth: 1.35, Fenwick: 1.75, Lindgren: 0.95, Oyelaran: 0.85, Pelletier: 1.6, You: 1.2 };
 
 export const ui = {
   wait: null, // resolver for whatever currently wants the 'act' key
@@ -65,7 +65,7 @@ export const ui = {
   },
   async choice(text, opts) { this.sub(null); const t = $('talk'), ul = el('ul'); this.busy = true; t.hidden = false; t.replaceChildren(...(text ? [el('div', { textContent: text })] : []), ul); const i = await this.list(ul, opts); t.hidden = true; this.busy = false; return i; },
   async menu(title, html, items, { panel = false, back = false, start = 0 } = {}) { const m = $('menu'), ul = el('ul'); m.className = panel ? 'panel' : ''; m.hidden = false; m.replaceChildren(...(title ? [el('h2', { textContent: title })] : [])); for (const h of html || []) m.append(el('p', { innerHTML: h })); m.append(ul); const i = await this.list(ul, items, { back, start }); m.hidden = true; return i; },
-  async ask(title, note, value, max) { const m = $('menu'), i = el('input', { value, maxLength: max, spellcheck: false, autocomplete: 'off' }); i.setAttribute('aria-label', title); m.className = 'panel'; m.hidden = false; const ok = el('ul'); m.replaceChildren(el('h2', { textContent: title }), el('p', { textContent: note }), i, ok); setTimeout(() => { i.focus(); i.select(); }, 50); await this.list(ok, ['Sign']); m.hidden = true; return i.value; },
+  async ask(title, note, value, max, ok1 = 'Sign') { const m = $('menu'), i = el('input', { value, maxLength: max, spellcheck: false, autocomplete: 'off' }); i.setAttribute('aria-label', title); m.className = 'panel'; m.hidden = false; const ok = el('ul'); m.replaceChildren(el('h2', { textContent: title }), el('p', { textContent: note }), i, ok); setTimeout(() => { i.focus(); i.select(); }, 50); await this.list(ok, [ok1]); m.hidden = true; return i.value; },
 
   // ---- court-line lettering, painted on screen. lines: strings
   async card(lines, { ms = 2600, sub = '', size = 34, weight = 3.4, y = 0.42, paint = 0.7, color = '#e6e1d1', hold = false, wait = false, subY = false } = {}) {
@@ -76,6 +76,12 @@ export const ui = {
     if (hold) return; await new Promise(r => { const t = setTimeout(r, ms); if (wait) this.wait = () => { clearTimeout(t); r(); }; }); if (this.ct === tok) this.nocard();
   },
   nocard() { $('card').hidden = true; $('cardtext').hidden = true; this.ct = null; },
+
+  // ---- how it ended: which one it was, what happened, and why it is called that
+  async ending({ n, total, title, happened, term }) {
+    const c = $('ending'); this.busy = true; c.replaceChildren(el('div', {}, el('h3', { textContent: `Ending ${n} of ${total}` }), el('h1', { textContent: title }), ...happened.map(t => el('p', { textContent: t })), el('p', { className: 'term', textContent: term }), el('span', { textContent: input.touch ? 'Tap to continue' : 'Press any key to continue' }))); c.hidden = false; c.onclick = () => this.act();
+    await new Promise(r => setTimeout(r, 1500)); await new Promise(r => { this.wait = r; }); c.hidden = true; this.busy = false;
+  },
 
   // ---- the credits. Going up. Any key hurries them along.
   async credits(blocks) {
@@ -101,5 +107,5 @@ export const ui = {
     }
     $('doc').hidden = true; this.busy = false;
   },
-  clear() { for (const i of ['credits', 'bug', 'tip', 'prompt', 'sub', 'talk', 'doc', 'menu']) $(i).hidden = true; this.nocard(); this.bars(false); this.lids(false); this.lens(0); this.wait = null; this.nav = null; this.busy = false; },
+  clear() { for (const i of ['credits', 'ending', 'bug', 'tip', 'prompt', 'sub', 'talk', 'doc', 'menu']) $(i).hidden = true; this.nocard(); this.bars(false); this.lids(false); this.lens(0); this.wait = null; this.nav = null; this.busy = false; },
 };

@@ -43,7 +43,7 @@ Where the odds are real and where they are not:
 * Your own pulls between games always click. The game does not say so. Losing the match is always final.
 * Deaths at other tables follow the draw sheet.
 
-Steward and revolver are the same machine the whole way: the champion's prize is the gloves.
+Stewards are champions who would not write down a name.
 
 ## The draw
 
@@ -56,14 +56,33 @@ Steward and revolver are the same machine the whole way: the champion's prize is
 
 Losing to somebody makes them slightly easier next time.
 
+## Before the tournament
+
+Mandatory, once. The garage (Dad explains what a let is: nobody's fault, play it again), doubles practice at school with
+Bee, the kitchen the day after Dad's funeral, three years of Danny's voicemails, and the drive to the island. The word,
+the coat, the crisps and "I'll pay you back, Champ" all come back later.
+
 ## Endings
 
-* **One Life**: beat her. Twenty thousand pounds, and a form with a blank for next year's name. Write one and go home, or
-  leave it blank and take the other job, with the gloves.
-* **Return**: lose. She gets the form. It does not take her a minute: she writes your brother's name.
-* **Walkover**: at dawn the tide is out and the front door is not locked. She stays. You hear it from the road.
-* **Let**: she puts her bat down, and you put yours down too. Neither of you will play. The umpire has two people who
-  have stopped, and one gun.
+The rule is said out loud, more than once, before it matters: the champion gets fifty thousand pounds and must name
+somebody to play next year. A champion who will not name anybody has to stay and work as a steward, and stewards fire
+the gun. A steward who refuses is shot by another steward. Every ending finishes on a page that says "Ending n of 6",
+its name, what happened, and what the name means.
+
+1. **Let**: Billie puts her bat down and you put yours down too. Nobody has lost. Mr Abbs, who served when somebody once
+   asked him to do the same, shoots the umpire instead of either of you.
+2. **Walkover**: you walk home on the last morning. They shoot Billie.
+3. **Return**: you lose. Billie has to write a name, and writes Danny's.
+4. **Your Serve**: you win, and write a name.
+5. **Change of Ends**: you win, leave the form blank, and become a steward.
+6. **Retired**: you become a steward, and refuse to fire.
+
+## Never play it twice
+
+Progress is kept in local storage, in a code in the page's address, and in the same code on the *Save code* page. If all
+of that is gone, the game asks what Danny always stole from you. Matches are saved after every game, a lost match can be
+picked up from its last game, and any chapter already reached can be chosen from the title. After an ending you can go
+straight back to the last morning.
 
 ## Table tennis
 

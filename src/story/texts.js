@@ -1,5 +1,5 @@
 // Everything written down at Nethersea, and what is said between matches.
-// {ME} is your surname. Somebody put it on a form.
+// People say what they mean, in whole sentences. {ME} is your surname. Somebody put it on a form.
 const FORM = (no, name, by, sum, why, note = '') => `No. ${no}
 ${name}
 
@@ -15,106 +15,122 @@ export const DOCS = {
   invite: { title: 'NETHERSEA', head: 'Table Tennis & Convalescent Club, est. 1911', foot: 'The Committee', body:
 `Dear Competitor,
 
-You have been put forward for the last place in the draw for this year's Invitational, by somebody who thinks of you often.
+Somebody who knows you has put your name forward for this year's Nethersea Invitational.
 
-Sixteen will play. Singles only. One night.
+It is a table tennis tournament for sixteen players. It lasts one night. The winner is given fifty thousand pounds.
 
-Please arrive before the tide. The causeway is passable for two hours and the sea is punctual.
+Please arrive before the tide comes in. The road to the island is only open for two hours, and it will not open again until morning.
 
-You need bring nothing. Bats, balls and a bed are provided. You are in bed sixteen.
+You do not need to bring anything. We will give you a bat, a meal and a bed.` },
+  rules: { title: 'RULES OF THE HALL', head: 'please read these carefully', foot: 'framed, by the door', body:
+`1. Sixteen people play. One person wins.
+2. A match is the first to three games.
+3. Nobody may leave the table during a match.
+4. The Umpire's decision is final.
+5. The Stewards do whatever the Umpire tells them to do.
+6. The winner is given \u00a350,000 and must name one person to play next year.
+7. A winner who will not name anybody must stay here and work as a Steward, until they do.
+8. Players are asked not to discuss who put them forward. It only upsets people.` },
+  programme: { title: 'FOR SUBSCRIBERS', head: 'please do not let the players see this', foot: 'found under the teacups', body:
+`These are some of tonight's players, with the odds on each of them surviving.
 
-There is a cash prize. There is always a cash prize.` },
-  rules: { title: 'RULES OF THE HALL', head: 'to be observed at all times', foot: 'framed, by the door', body:
-`1. First to three games.
-2. A game lost is one round. Two games, two. The match, all six.
-3. The Umpire is not to be appealed to.
-4. Nobody leaves the table.
-5. A player who is out will be given a seat.
-6. There is one winner.
-7. Competitors are asked not to discuss how they came to be entered. It only upsets people.` },
-  programme: { title: 'FOR SUBSCRIBERS', head: 'not to be left where competitors can see it', foot: 'found under the teacups', body:
-`Your sixteen for this evening, with what each has to lose.
+G. PRUITT. Sells conservatories. Has two granddaughters. 40 to 1.
+I. VARGA. Has a six-year-old daughter. 9 to 1.
+T. MOSS. Has two young sons. 4 to 1.
+S. KITTS. Twenty-two. Will probably cry. 25 to 1.
+N. SZABO. Runs marathons, and may try to run. 12 to 1.
+{ME}. Has not spoken to a brother in three years. 33 to 1.
 
-G. PRUITT. Granddaughters, two. Sells conservatories. 40 to 1.
-I. VARGA. Daughter, six. 9 to 1.
-T. MOSS. Sons, eight and five. 4 to 1.
-S. KITTS. Twenty-two. Will cry. 25 to 1.
-N. SZABO. Runs. 12 to 1.
-{ME}. Last in. Nobody waiting up. 33 to 1.
+B. MARSH joined at the last minute. We know nothing about her, so we are not taking bets.` },
+  pruitt: { title: 'ENTRY FORM', head: 'one per player', foot: 'in his tin, under the sandwiches', size: 12, body: FORM(2, 'Gerald Pruitt, 54', 'Marjorie Pruitt, his wife', '\u00a320,000', 'We need the money. He has never won anything in his life, so I expect it will be quick.') },
+  varga: { title: 'ENTRY FORM', head: 'one per player', foot: 'folded very small, by her bed', size: 12, body: FORM(3, 'Ilona Varga, 38', 'Ilona Varga, herself', '\u00a320,000, to be kept for Zsofia Varga, aged 6', 'I have read every page. I understand that I will probably die.') },
+  moss: { title: 'ENTRY FORM', head: 'one per player', foot: 'hidden behind the draw', size: 11, body: FORM(5, 'Thomas Moss, 41', 'Lee Moss, his brother', '\u00a320,000', 'He will tell you that he has children to look after. So do I. I will drive him there myself, to make sure that he goes.') },
+  payments: { title: 'WHO SENT THEM', head: 'payments, last ten years', foot: 'Mrs Pell\u2019s drawer', body:
+`Each of these people was paid \u00a320,000 for sending us a player.
 
-B. MARSH is a late change. The Committee has no information on Miss Marsh. No price.` },
-  pruitt: { title: 'ENTRY FORM', head: 'one per competitor', foot: 'in his tin, under the sandwiches', size: 12, body: FORM(2, 'Gerald Pruitt, 54', 'Marjorie Pruitt, wife', '\u00a320,000', 'He never wins anything, bless him. I shouldn\u2019t think he\u2019ll know much about it.') },
-  varga: { title: 'ENTRY FORM', head: 'one per competitor', foot: 'folded very small, by her bed', size: 12, body: FORM(3, 'Ilona Varga, 38', 'Ilona Varga, self', '\u00a320,000, in trust, to Zsofia Varga, 6', 'I read all the pages. I understand all the pages.') },
-  moss: { title: 'ENTRY FORM', head: 'one per competitor', foot: 'the back of the draw', size: 11, body: FORM(5, 'Thomas Moss, 41', 'Lee Moss, brother', '\u00a320,000', 'He\u2019ll say he\u2019s got kids. I\u2019ve got kids.', 'I can drive him.') },
-  payments: { title: 'PROPOSERS', head: 'payments, last ten years', foot: 'Mrs Pell\u2019s drawer', body:
-`Husbands 21
+Husbands 21
 Wives 26
 Business partners 19
 Sons and daughters 34
 Brothers and sisters 40
 Friends 13
-Self 6
+Sent themselves 6
 
-One hundred and fifty-nine. There ought to be a hundred and sixty. That is this year. See M.
+That makes 159. There should be 160. The missing one is from this year: nobody sent Miss Marsh.
 
-Nobody at Nethersea has ever been picked at random. People do ask.
+Players often ask if they were picked at random. Nobody has ever been picked at random. Every one of them was sent here by somebody they know.` },
+  gloves: { title: '', hand: 1, size: 13, foot: 'hidden inside a white glove', body:
+`To whoever wins next,
 
-We have never once had to advertise.` },
-  gloves: { title: '', hand: 1, size: 13, foot: 'inside a white glove, left hand', body:
-`To whoever is next
+When you win, they give you the money and a form with a blank space on it. You have to write down the name of somebody to play next year. If you do that, you can go home.
 
-when you win they give you the money and a form with a blank on it. Next year's name. You put somebody down and you go home and that's it, you're out, you're one of them
+I sat there for an hour and thought about everyone I have ever met. I couldn't do it to any of them.
 
-I had the pen in my hand for an hour. I went through everyone I've ever met
+If you leave it blank, they keep you here. They give you white gloves and a gun, and you shoot the players who lose. That is what a steward is.
 
-if you leave it blank they give you the gloves instead
+There are four of us now. We all won, and none of us could write down a name.
 
-there are four of us on tonight. None of us could think of anybody
-
-F. Abbs, bed sixteen, six years ago` },
-  marsh: { title: 'LATE ENTRY', head: 'written in by hand', foot: 'on the end of her bed', size: 12, body: FORM('9, was R. Tully', 'Billie Marsh, 31', 'nobody', 'nil', '\u2014', 'Miss Marsh has done the Committee\u2019s envelopes for two years, from the agency in town. She came over on the last of the tide, asked to see the list, asked to see the manager, and then asked if there was a bat she could borrow.\n\nMr Tully was sent home. He was very cross.') },
-  yours: { title: 'ENTRY FORM', head: 'one per competitor', foot: 'she has had it in her shoe all night', size: 12, body: FORM(1, '{ME}', 'Daniel {ME}, brother', '\u00a320,000', 'We don\u2019t really speak. It wouldn\u2019t be like losing someone.') },
+F. Abbs, champion, six years ago` },
+  marsh: { title: 'LATE ENTRY', head: 'written in by hand', foot: 'on the end of her bed', size: 11, body: FORM('9, instead of R. Tully', 'Billie Marsh, 31', 'nobody', 'nothing', 'none given', 'Miss Marsh addresses our envelopes. She came to the door an hour before the last player and asked us to cross a name off the list. We refused. She then asked if she could play instead of somebody, so that she could be inside the building. We sent Mr Tully home.') },
+  yours: { title: 'ENTRY FORM', head: 'one per player', foot: 'Billie has kept it in her shoe all night', size: 12, body: FORM(1, '{ME}', 'Daniel {ME}, brother', '\u00a320,000', 'We haven\u2019t spoken for three years. I have already lost my family, so I don\u2019t suppose this will make any difference.') },
 };
 export const DOC_COUNT = Object.keys(DOCS).length;
 
+// Said to you as you come in, before you can walk about. These are the ones that explain how it works.
+export const BRIEF = [
+  ['Mrs Pell: There you are, dear. You\u2019re the last one. The sea has covered the road, so nobody can leave until morning.', 'Mrs Pell: I\u2019ll explain how tonight works. Sixteen of you play. If you lose a match, you\u2019re out. The last one left is the champion.', 'Mrs Pell: The champion gets fifty thousand pounds, and has to do one thing for us. They write down the name of somebody they know, and we invite that person to play next year.', 'You: What if the champion doesn\u2019t want to?', 'Mrs Pell: Then they stay here and work for us as a steward. The stewards are the ones in the navy blazers. Every one of them used to be a champion.', 'You: So they just live here?', 'Mrs Pell: Until they give us a name, dear. You\u2019re in bed sixteen. Go through the door marked Hall when you\u2019re ready to play.'],
+  ['Mrs Pell: Well done, dear. That\u2019s the first round finished. You\u2019ve got some of his blood on your sleeve.', 'You: You killed him. You killed all of them.', 'Mrs Pell: The stewards did that, dear. It\u2019s their job. They load the gun, and they fire it when the umpire tells them to.', 'You: And the winner has to choose who dies here next year.', 'Mrs Pell: Or else they become a steward. I did tell you that when you arrived.', 'Mrs Pell: There are eight of you left, and only one of you can go home. Do sit down. You\u2019ve got another match soon.'],
+  null,
+  ['Mrs Pell: Good morning, dear. There are only two of you left now: you and Miss Marsh.', 'Mrs Pell: The tide has gone out, so the front door is unlocked. You can walk home if you want to. But if you leave, we\u2019ll shoot Miss Marsh.', 'Mrs Pell: If you stay, you\u2019ll play each other in the final. The loser is shot. The winner gives us a name and goes home, or stays here as a steward.', 'You: Has anybody ever found another way out?', 'Mrs Pell: No, dear. In the end, somebody always plays.'],
+];
 // The ward. TALK[night so far][who]: each entry is said in turn, the last one repeats.
 export const TALK = [
   {
-    pell: [['Mrs Pell: There you are. We\u2019d nearly shut the sea on you.', 'Mrs Pell: You\u2019re in sixteen, by the door. There\u2019s tea. They\u2019ll start whenever you go through.', 'Mrs Pell: Do have a knock-up first, dear. People wish they had.'], ['Mrs Pell: Who put you in? Oh, I couldn\u2019t say, dear. Somebody who thinks of you often.']],
-    billie: [['Billie: Oh thank God. It is you.', 'You: Do I know you?', 'Billie: \u2026No. No, course not. I thought you were somebody else.', 'Billie: Billie. Marsh. Listen, how did you get here? Did you drive? Is there any way at all back over that road tonight?', 'You: It\u2019s under the sea.', 'Billie: Right. Yeah. It is, isn\u2019t it. I was ten minutes behind you the whole way.', 'Billie: Okay. New plan. Come and hit a ball with me. I want to see if you can still do it.'], ['You: Do you know who entered me? I don\u2019t remember doing it.', 'Billie: \u2026Have you had the tea? They do a nice tea.']],
-    pruitt: [['Pruitt: Ah! You\u2019ll be my first round. Gerald Pruitt, Pruitt\u2019s Conservatories.', 'Pruitt: I haven\u2019t played since I was a lad. My wife put me in for it! Marjorie. Filled in the form and everything. Thirty years, and she still surprises me.'], ['Pruitt: She gave me such a hug at the door. She\u2019s not a hugger, Marjorie.']],
-    kitts: [['Kitts: You\u2019re the last one in? No offence, but the last one in always loses. That\u2019s, like, statistically what they\u2019re for.', 'Kitts: My flatmates put me up for this. They were being well weird about it.']],
-    rourke: [['Rourke: Did you read the entry form? The small print?', 'Rourke: No, nor me. I never saw one. Nineteen years a solicitor, and somebody\u2019s signed me up for a thing and I never saw the form.']],
-    varga: [['Varga: \u2026', 'Varga: You do not know what this is, do you.', 'Varga: No. Good. Eat your pudding.']],
-    moss: [['Moss: Two boys. Eight and five. That\u2019s them. I said I\u2019d bring them back a trophy.', 'Moss: My brother drove me up. Four hours, and he didn\u2019t say a word. He just kept wiping his eyes. I think he was proud.']],
-    fenwick: [['Fenwick: They\u2019ve given everyone their favourite pudding. I never told anyone here my favourite pudding.', 'Fenwick: Somebody must have, though. Mustn\u2019t they?']],
-    osei: [['Osei: My sister said I needed a hobby. She paid for the train. She has never paid for anything.']],
-    oyelaran: [['Oyelaran: I am going to enjoy this. My daughter says I never do anything silly.']],
+    pell: [['You: Who put my name forward?', 'Mrs Pell: I\u2019m not allowed to tell you that, dear. It was somebody who knows you.'], ['Mrs Pell: There\u2019s tea if you want it. If I were you, I\u2019d have a practice before your first match.']],
+    abbs: [['You: Are you one of the stewards?', 'Abbs: Yes. My name\u2019s Abbs. I won this tournament six years ago.', 'Abbs: They asked me for the name of somebody to play the next year, and I couldn\u2019t give them one. So I work here now.', 'You: Is it a good job?', 'Abbs: No. It isn\u2019t.'], ['Abbs: You should try to get some rest.']],
+    billie: [['Billie: Oh, thank God. It really is you.', 'You: Sorry, do I know you?', 'Billie: No. No, of course you don\u2019t. I thought you were somebody else. I\u2019m Billie.', 'Billie: Is there any way for you to get back to the mainland tonight?', 'You: Not until morning. The road\u2019s under water.', 'Billie: I got here an hour before you did. I should have waited on the road and stopped you.', 'You: Why would you want to stop me?', 'Billie: I\u2019ll explain later. Come and practise with me first. I need to know if you can still play.'], ['You: Do you know who put my name forward?', 'Billie: Yes, I do. I promise I\u2019ll tell you. But I don\u2019t want to tell you just before you have to play.']],
+    pruitt: [['Pruitt: Ah, you must be my first opponent! I\u2019m Gerald Pruitt, of Pruitt\u2019s Conservatories.', 'Pruitt: I haven\u2019t played since I was a boy. My wife Marjorie entered me as a surprise. We\u2019ve been married for thirty years, and she can still surprise me!'], ['Pruitt: Marjorie gave me such a long hug at the door when I left. She isn\u2019t usually a hugger.']],
+    kitts: [['Kitts: Are you the last one here? No offence, but I bet the last person to arrive always loses.', 'Kitts: My flatmates signed me up for this. They were being really weird about it. One of them couldn\u2019t even look at me.']],
+    rourke: [['Rourke: Did you ever see your own entry form? I never saw mine.', 'Rourke: I\u2019ve been a solicitor for nineteen years. Somebody has signed a legal document with my name on it, and I\u2019d very much like to know who.']],
+    varga: [['Varga: You do not know what this place is, do you?', 'You: It\u2019s a table tennis tournament.', 'Varga: Yes. It is a table tennis tournament. Please eat something, and rest while you can.']],
+    moss: [['Moss: I\u2019ve got two boys, Ollie and Sam. They\u2019re eight and five. I promised I\u2019d bring them back a trophy.', 'Moss: My brother Lee drove me here. It took four hours, and he hardly said a word. He kept wiping his eyes. I think he must be proud of me.']],
+    fenwick: [['Fenwick: They\u2019ve made everyone\u2019s favourite pudding. How did they know? I never told anybody here what mine was.', 'Fenwick: I suppose somebody who knows me must have told them.']],
+    osei: [['Osei: My sister said that I needed a hobby, so she entered me for this. She even paid for my train ticket.', 'Osei: She has never paid for anything in her life.']],
+    oyelaran: [['Oyelaran: I\u2019m determined to enjoy myself tonight! My daughter says I never do anything silly, so she entered me for this.']],
   },
   {
-    pell: [['Mrs Pell: Eight for supper. So much easier than sixteen.', 'Mrs Pell: Drink it while it\u2019s hot, dear. You\u2019ve got a bit of him on your sleeve.'], ['Mrs Pell: I only do the teas.']],
-    billie: [['Billie: Lorna was twenty-six. She was telling me about her cat.', 'Billie: Are you hurt? Is any of that yours?', 'You: You knew. You knew what this was.', 'Billie: I knew it was something. I do their envelopes. People come here and I never have to write to them again.', 'You: So why did you come?', 'Billie: \u2026How are your hands? Mine won\u2019t stop. Can we just hit it for a bit?']],
-    varga: [['Varga: This is Zsofi. She drew this. That is me, that is the dog. We do not have a dog.', 'Varga: You are my next. I looked at the board.', 'Varga: I wanted you to see her first. It is not a trick. It is only true.'], ['Varga: Please go away now.']],
-    moss: [['Moss: I hit it as hard as I could. Every ball. I didn\u2019t look at him once.', 'Moss: That\u2019s the way to do it. Don\u2019t look at them. I\u2019m not going to look at you.']],
-    osei: [['Osei: They knew my pudding. They knew my shoe size. They knew I would not be missed until Tuesday.', 'Osei: That is not a list you get from a phone book. Somebody TOLD them.']],
-    szabo: [['Szabo: The windows are painted shut. The door is locked. But the hall has a door. At the back, behind the umpire. I saw it.', 'Szabo: I run marathons. I can run it.']],
-    takeda: [['Takeda: My husband kissed me on the forehead when I left. Like you do with a child.', 'Takeda: I\u2019ve been thinking about that all evening.']],
-    abendroth: [['Abendroth: I nursed for thirty years. I went to the boy, after. The Kitts boy. There was nothing to hold together.', 'Abendroth: I told his mother\u2019s number to myself so I\u2019d remember it.']],
+    pell: [['Mrs Pell: I only make the tea, dear.']],
+    abbs: [['You: You shot Gerald.', 'Abbs: Yes, I did.', 'You: How can you do that?', 'Abbs: If I refuse, another steward shoots me, and then he shoots the player anyway. I\u2019ve seen it happen. One person refusing doesn\u2019t change anything.'], ['Abbs: I\u2019m sorry about Gerald. He seemed like a kind man.']],
+    billie: [['Billie: I had to play Lorna. She was twenty-six. She\u2019d just been telling me about her cat.', 'Billie: Are you hurt? Is any of that blood yours?', 'You: You knew about this. You knew what this place was.', 'Billie: I knew that something was wrong. My job is to address their envelopes. After a while, I noticed that nobody I wrote to ever got a second letter.', 'Billie: Then I wrote your name on one. By the time I\u2019d worked out what this place was, it was already in the post.', 'You: Why would you come here for me? You don\u2019t even know me.', 'Billie: I\u2019ll tell you, but not yet. My hands won\u2019t stop shaking. Can we just hit the ball for a while?']],
+    varga: [['Varga: My daughter Zsofi drew this picture. That is me, and that is our dog. We do not have a dog. She would like one.', 'Varga: You are my next opponent. I saw it on the board.', 'Varga: I am not trying to trick you by showing you this. I only want somebody else to know about her.'], ['Varga: Please leave me alone now.']],
+    moss: [['Moss: I hit every ball as hard as I could, and I didn\u2019t look at him once.', 'Moss: That\u2019s how you get through this. You don\u2019t look at them. If I have to play you, I won\u2019t look at you either.']],
+    osei: [['Osei: They knew my favourite pudding. They knew my shoe size. They knew that nobody would miss me until Tuesday.', 'Osei: You can\u2019t look that up. My sister must have told them. She sold me to these people.']],
+    szabo: [['Szabo: The windows are painted shut, and the front door is locked. But there\u2019s another door at the back of the hall, behind the umpire. I saw it.', 'Szabo: I run marathons. I think I can reach it before they have time to aim.']],
+    takeda: [['Takeda: When I left home, my husband kissed me on the forehead, the way you\u2019d kiss a child goodnight.', 'Takeda: He\u2019s never done that before. I think he knew that I wouldn\u2019t be coming back.']],
+    abendroth: [['Abendroth: I was a nurse for thirty years. I went to help the Kitts boy after they shot him, but there was nothing I could do.', 'Abendroth: I found his mother\u2019s phone number by his bed. I keep repeating it to myself, so that I won\u2019t forget it.']],
   },
   {
-    pell: [['Mrs Pell: Four. I shall hardly need to stand up.', 'Mrs Pell: You mustn\u2019t take it personally, dear. Well. No. I suppose you must.']],
-    billie: [['Billie: You\u2019ve got Moss. I\u2019ve got Takeda.', 'You: Somebody put me in here. Same as all of them. You\u2019ve seen the list. Who was it?', 'Billie: Win this one, and I\u2019ll tell you.', 'You: Billie.', 'Billie: I mean it. You\u2019ll play worse if you know. I\u2019ve been watching people find out all night.'], ['Billie: Hit it hard at him and don\u2019t listen to anything he says about the boys.', 'Billie: \u2026God. Listen to me.']],
-    moss: [['Moss: Get away from me.', 'Moss: Ollie\u2019s got a spelling test Monday. I do them with him. In the car.', 'Moss: Lee\u2019ll have to do it. My brother. He\u2019ll look after them. He\u2019s good like that.', 'Moss: Get AWAY from me.']],
-    takeda: [['Takeda: Billie\u2019s nice, isn\u2019t she. I wish she wasn\u2019t.', 'Takeda: I\u2019ve written to everybody. It\u2019s under my pillow. If it\u2019s you, will you post them? Not the one to my husband. Burn that one.'], ['Takeda: Under the pillow.']],
+    pell: [['Mrs Pell: There are only four cups to wash now.', 'Mrs Pell: Try not to take it personally, dear. Most of the people who send us players just need the money.']],
+    abbs: [['You: Who did you have to play, when you won?', 'Abbs: A woman called Ellen Price. She was a postwoman. We played each other in the final.', 'Abbs: She put her bat down on the table, and she asked me to put mine down too. She said that if neither of us played, then neither of us could lose.', 'You: What did you do?', 'Abbs: I was scared that she\u2019d pick hers up again. So I served, and I won, and they shot her.', 'Abbs: I\u2019ve worked every tournament since then. I\u2019ve never seen two people put their bats down together.'], ['Abbs: I think about Ellen every day. I wish I\u2019d put my bat down.']],
+    billie: [['Billie: You\u2019ve got to play Moss, and I\u2019ve got to play Takeda.', 'You: You\u2019ve seen the entry forms. Who put my name forward?', 'Billie: If you win this match, I\u2019ll tell you.', 'You: Billie, please. Just tell me.', 'Billie: I\u2019ve watched people find out tonight, and it breaks their hearts. They can\u2019t play properly afterwards. I need you to win.'], ['Billie: Moss is going to talk about his boys. Try not to listen to him.', 'Billie: I can\u2019t believe I just said that. I don\u2019t like what this place is doing to me.']],
+    moss: [['Moss: Stay away from me.', 'Moss: Ollie\u2019s got a spelling test on Monday. I always practise with him in the car on the way to school.', 'Moss: If I die, my brother Lee will have to raise my boys. He drove me here. He cried the whole way, and I still don\u2019t know why.', 'Moss: I said stay AWAY from me!']],
+    takeda: [['Takeda: Billie\u2019s lovely, isn\u2019t she? I wish she wasn\u2019t. It would make this easier.', 'Takeda: I\u2019ve written a letter to everyone I love. They\u2019re under my pillow. If you get out of here, will you post them for me?', 'Takeda: There\u2019s one for my husband as well. Please don\u2019t post that one. Just burn it.'], ['Takeda: The letters are under my pillow. Please don\u2019t forget.']],
   },
   {
-    pell: [['Mrs Pell: Two.', 'Mrs Pell: The tide\u2019s out, if that\u2019s any use to anyone. It only does it for the final. The front door\u2019s not locked, dear. It hasn\u2019t been since five.', 'Mrs Pell: I\u2019m supposed to say that. They like to see who goes. If one walks, the other one doesn\u2019t.']],
-    billie: [['Billie: Hi.', 'You: I won. You said you\u2019d tell me.', 'Billie: Yeah. I did say that.', 'Billie: We were mixed doubles. You and me. Second year seniors, Tuesdays and Thursdays. You don\u2019t remember, it\u2019s fine, I had braces and I never talked.', 'Billie: There was a boy used to wait for you after. Big coat. Used to eat your crisps.', 'You: Danny.', 'Billie: I do four hundred envelopes a year. I did yours on a Wednesday. And I thought, no. Not that one. I know that one.', 'Billie: Here. It\u2019s been in my shoe. I\u2019m sorry.'], ['Billie: You could walk. I checked, the road\u2019s dry. You should. That was the whole idea.', 'You: What happens to you?', 'Billie: \u2026Have you had the tea?'], ['Billie: I\u2019m not going to try and beat you. I\u2019m just saying. In case it helps.']],
+    pell: [['Mrs Pell: If you want to go home, use the front door. If you want to play the final, go through to the hall. It\u2019s up to you, dear.']],
+    abbs: [['Abbs: I\u2019ll be the steward for your final. I wanted you to hear that from me.', 'Abbs: Ellen put her bat down on that same table. I\u2019ve been thinking about it all night.'], ['Abbs: I\u2019m sorry. I really am.']],
+    billie: [['Billie: Hi.', 'You: I won my match. You said you\u2019d tell me who put my name forward.', 'Billie: I will. But there\u2019s something else that I have to tell you first.', 'Billie: We do know each other. We were doubles partners at school, every Tuesday and Thursday. I had braces, and I was too shy to talk to you.', 'You: Bee? Is that you?', 'Billie: Nobody\u2019s called me that for years. You told me that I had a good backhand. You were the only person at that school who was ever nice to me.', 'Billie: Your little brother used to wait for you after practice. He wore a great big coat, and he ate all your crisps.', 'You: That\u2019s Danny.', 'Billie: I know. I\u2019m so sorry. This is your entry form. I\u2019ve been hiding it in my shoe all night.'], ['Billie: You could go home right now. The road\u2019s dry. That\u2019s why I came here, to get you out.', 'You: What would happen to you?', 'Billie: They\u2019d shoot me. But you\u2019d be alive, and that was always the plan.'], ['Billie: I\u2019ve been thinking about what Mr Abbs said. If neither of us plays, then nobody can lose.', 'Billie: If I put my bat down in there, will you put yours down too? We\u2019d both have to do it.']],
   },
 ];
 export const LEFT = { // what is on a bed when nobody is coming back to it
-  pruitt: 'Reading glasses, a cardigan, and a tin. Cheese and pickle. She packed him some for the drive.', oyelaran: 'A birthday card he had already signed. \u201CSee? I can be silly.\u201D', lindgren: 'Shoes, side by side. Shoe trees in them.', kitts: 'A yellow cap. A phone with nineteen per cent and no signal. An unsent message: \u201Ceveryone here is SO old\u201D.', fenwick: 'A photograph of a cat.', duarte: 'A harmonica. You leave it alone.', rourke: 'A solicitor\u2019s letter he had started. \u201CTo whoever signed my name\u201D.', pelletier: 'A paperback, face down, to keep the page.',
-  varga: 'A child\u2019s drawing. Somebody has cut the crusts off a sandwich and left it next to it.', abendroth: 'A telephone number, written on the sheet in biro. It isn\u2019t hers.', osei: 'She has made the bed. She has done the corners.', szabo: 'Running shoes. She went in her socks, for the grip.', moss: 'A list of spellings. Because. Beautiful. Believe.', takeda: 'Eleven letters under the pillow, with stamps on. You put them inside your shirt.',
+  pruitt: 'Reading glasses, a cardigan, and a tin of cheese and pickle sandwiches. His wife packed them for the journey.', oyelaran: 'A birthday card for his daughter. He has already signed it: \u201CSee? I can be silly!\u201D', lindgren: 'A pair of smart shoes, placed neatly side by side.', kitts: 'A yellow cap, and a phone with no signal. There\u2019s a message he never managed to send: \u201CMum, everyone here is SO old.\u201D', fenwick: 'A photograph of her cat.', duarte: 'A harmonica. You don\u2019t touch it.', rourke: 'A letter he had started to write. \u201CTo whoever signed my name.\u201D', pelletier: 'A paperback, left open so that she wouldn\u2019t lose her page.',
+  varga: 'A child\u2019s drawing of a woman and a dog. Next to it, somebody has left a sandwich with the crusts cut off.', abendroth: 'A phone number, written on the sheet in pen. It\u2019s for Kitts\u2019s mother.', osei: 'She made her bed before she went to play. She even folded the corners.', szabo: 'Her running shoes. She went in her socks, so that they wouldn\u2019t hear her.', moss: 'A list of spellings for his son to learn. Because. Beautiful. Believe.', takeda: 'Twelve letters, under the pillow. You take eleven of them to post. You leave the one to her husband.',
 };
-export const WINDOW = ['Rain. The road you came in on is under the sea.', 'Rain. You can see the lights on the mainland. They look very ordinary.', 'Painted shut. Nora has been at this one with a teaspoon.', 'It has stopped raining. The sea has gone out. There is the road.'];
-export const TEA = ['Tea. It is good tea.', 'There are sixteen cups. Somebody has turned eight of them upside down.', 'You hold it until it goes cold. It\u2019s something to hold.', 'Two cups.'];
+export const WINDOW = ['It\u2019s raining. The road you drove in on is under the sea.', 'It\u2019s still raining. You can see the lights of the mainland. It isn\u2019t very far away.', 'This window is painted shut. Nora has been trying to scrape it open with a teaspoon.', 'It has stopped raining. The sea has gone out, and you can see the road.'];
+export const TEA = ['You pour yourself some tea. It\u2019s nice.', 'There are sixteen cups. Somebody has turned eight of them upside down.', 'You don\u2019t want any tea. You just hold the cup because it\u2019s warm.', 'There are only two cups left.'];
+export const BED = [ // a photograph, in the side pocket of your bag
+  ['This is your bed, number sixteen. You put your bag down on it.', 'There\u2019s an old photo in the side pocket. It\u2019s you and Danny in the garage, holding your bats, with Dad behind you. You\u2019d forgotten it was in there.'],
+  ['You look at the photo of you and Danny. He\u2019s eleven, and he\u2019s wearing Dad\u2019s coat. There\u2019s a packet of crisps sticking out of the pocket.'],
+  ['You look at the photo again. Dad has written on the back of it: \u201CNobody\u2019s fault. Play it again.\u201D'],
+  ['You put the photo of you and Danny in your shirt pocket.'],
+];
