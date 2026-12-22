@@ -1,7 +1,7 @@
 {
   "name": "one-court-one-life",
   "version": "1.0.0",
-  "description": "A tennis game. Sixteen entrants, one umpire, no changing of ends.",
+  "description": "A psychological horror table tennis game. Sixteen entrants, one umpire, one revolver.",
   "type": "module",
   "private": true,
   "scripts": {

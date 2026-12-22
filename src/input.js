@@ -1,5 +1,5 @@
 // Keyboard, mouse, gamepad and touch, reduced to one small frame of intent.
-const SHOT = { KeyJ: 'top', Space: 'top', KeyZ: 'top', KeyK: 'slice', KeyX: 'slice', KeyL: 'lob', KeyC: 'lob', KeyI: 'drop', KeyV: 'drop' };
+const SHOT = { KeyJ: 'drive', Space: 'drive', KeyZ: 'drive', KeyK: 'chop', KeyX: 'chop', KeyL: 'drop', KeyC: 'drop' };
 const ACT = new Set(['KeyE', 'Space', 'Enter', 'KeyJ', 'KeyZ']);
 class Input {
   constructor() {
@@ -12,13 +12,14 @@ class Input {
     addEventListener('keyup', e => { this.k.delete(e.code); this.key(e.code, false); });
     addEventListener('blur', () => { this.k.clear(); for (const s of [...this.shots]) this.shot(s, false); this.onBlur?.(); });
     const cv = document.getElementById('view');
-    addEventListener('mousemove', e => { if (document.pointerLockElement) { this.look[0] += e.movementX; this.look[1] += e.movementY; } else if (this.drag && this.mode === 'walk') { this.look[0] -= (e.clientX - this.drag[0]) * 1.6; this.look[1] -= (e.clientY - this.drag[1]) * 1.6; this.drag = [e.clientX, e.clientY]; } });
+    addEventListener('mousemove', e => { if (!this.touch) { this.mx = (e.clientX / innerWidth - 0.5) * 2; this.mouse = performance.now(); } if (document.pointerLockElement) { this.look[0] += e.movementX; this.look[1] += e.movementY; } else if (this.drag && this.mode === 'walk') { this.look[0] -= (e.clientX - this.drag[0]) * 1.6; this.look[1] -= (e.clientY - this.drag[1]) * 1.6; this.drag = [e.clientX, e.clientY]; } });
+    addEventListener('pointerdown', () => { this.ptr = true; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { this.ptr = false; });
     cv.addEventListener('mousedown', e => {
       if (this.touch) return;
-      if (this.mode === 'match') this.shot(e.button === 2 ? 'slice' : 'top', true);
+      if (this.mode === 'match') this.shot(e.button === 2 ? 'chop' : e.button === 1 ? 'drop' : 'drive', true);
       else if (this.mode === 'walk') { if (!document.pointerLockElement) { this.drag = [e.clientX, e.clientY]; try { cv.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ } } else if (e.button === 0) this.q.push('act'); }
     });
-    addEventListener('mouseup', e => { this.drag = null; if (this.mode === 'match') this.shot(e.button === 2 ? 'slice' : 'top', false); });
+    addEventListener('mouseup', e => { this.drag = null; if (this.mode === 'match') this.shot(e.button === 2 ? 'chop' : e.button === 1 ? 'drop' : 'drive', false); });
     addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('touchstart', () => { if (!this.touch) { this.touch = true; this.setMode(this.mode); } }, { passive: true });
     addEventListener('click', e => { if (!document.pointerLockElement && !e.target.closest('li,button,input,#doc')) this.q.push('tap'); });
@@ -26,7 +27,7 @@ class Input {
   }
   key(c, on) {
     if (this.mode === 'match' && SHOT[c]) this.shot(SHOT[c], on);
-    if (!on) return;
+    if (['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].includes(c) && on) this.mouse = 0; if (!on) return;
     if (ACT.has(c)) this.q.push('act'); if (c === 'Escape' || c === 'KeyP') this.q.push('pause'); if (c === 'Escape' || c === 'Backspace') this.q.push('back');
     if (c === 'ArrowUp' || c === 'KeyW') this.q.push('up'); if (c === 'ArrowDown' || c === 'KeyS') this.q.push('down'); if (c === 'ArrowLeft' || c === 'KeyA') this.q.push('left'); if (c === 'ArrowRight' || c === 'KeyD') this.q.push('right');
   }
@@ -34,8 +35,8 @@ class Input {
   setMode(m) {
     this.mode = m; if (m !== 'walk' && document.pointerLockElement) document.exitPointerLock(); if (m !== 'match') this.shots = [];
     const t = document.getElementById('touch'); t.hidden = !(this.touch && (m === 'match' || m === 'walk')); const pads = document.getElementById('pads');
-    pads.replaceChildren(...(m === 'match' ? [['pause', 'Pause'], ['lob', 'Lob'], ['drop', 'Drop'], ['slice', 'Slice'], ['top', 'Drive']] : [['act', 'Look'], ['pause', 'Pause']]).map(([id, label]) => {
-      const b = document.createElement('button'); b.textContent = label; if (id === 'pause' && m === 'match') b.className = 'wide';
+    pads.replaceChildren(...(m === 'match' ? [['pause', 'Pause'], ['drop', 'Drop'], ['chop', 'Chop'], ['drive', 'Drive']] : [['act', 'Look'], ['pause', 'Pause']]).map(([id, label]) => {
+      const b = document.createElement('button'); b.textContent = label; if (m === 'match' && (id === 'pause' || id === 'drive')) b.className = id === 'pause' ? 'wide' : 'big';
       const f = on => e => { e.preventDefault(); b.classList.toggle('on', on && id !== 'pause'); if (id === 'act' || id === 'pause') { if (on) this.q.push(id); } else this.shot(id, on); };
       b.addEventListener('pointerdown', f(true)); b.addEventListener('pointerup', f(false)); b.addEventListener('pointercancel', f(false)); return b;
     }));
@@ -48,17 +49,18 @@ class Input {
     cv.addEventListener('touchend', end, { passive: true }); cv.addEventListener('touchcancel', end, { passive: true });
   }
   gamepad() {
-    const g = navigator.getGamepads?.()[0]; if (!g) return null; const b = i => !!g.buttons[i]?.pressed, now = { top: b(0), slice: b(2), lob: b(3), drop: b(1), pause: b(9), up: b(12) || g.axes[1] < -0.6, down: b(13) || g.axes[1] > 0.6, left: b(14) || g.axes[0] < -0.6, right: b(15) || g.axes[0] > 0.6 };
-    for (const k in now) if (now[k] !== !!this.pad[k]) { if (this.mode === 'match' && ['top', 'slice', 'lob', 'drop'].includes(k)) this.shot(k, now[k]); if (now[k]) this.q.push(k === 'top' ? 'act' : k === 'drop' ? 'back' : k); }
-    this.pad = now; const z = v => Math.abs(v) < 0.2 ? 0 : v; return { x: z(g.axes[0]), y: z(g.axes[1]), lx: z(g.axes[2] || 0), ly: z(g.axes[3] || 0), run: b(6) || b(7) };
+    const g = navigator.getGamepads?.()[0]; if (!g) return null; const b = i => !!g.buttons[i]?.pressed, now = { drive: b(0) || b(7), chop: b(2) || b(6), drop: b(1), pause: b(9), up: b(12) || g.axes[1] < -0.6, down: b(13) || g.axes[1] > 0.6, left: b(14) || g.axes[0] < -0.6, right: b(15) || g.axes[0] > 0.6 };
+    for (const k in now) if (now[k] !== !!this.pad[k]) { if (this.mode === 'match' && ['drive', 'chop', 'drop'].includes(k)) this.shot(k, now[k]); if (now[k]) this.q.push(k === 'drive' ? 'act' : k === 'drop' ? 'back' : k); }
+    this.pad = now; this.padHeld = now.drive || now.chop || now.drop; const z = v => Math.abs(v) < 0.2 ? 0 : v; return { x: z(g.axes[0]), y: z(g.axes[1]), lx: z(g.axes[2] || 0), ly: z(g.axes[3] || 0), run: b(6) || b(7) };
   }
+  get down() { return this.k.size > 0 || !!this.ptr || !!this.padHeld; } // holding anything at all
   // One frame. Consumes edges.
   frame(dt) {
     const k = this.k, g = this.gamepad(), walk = this.mode === 'walk'; let x = 0, z = 0, tx = 0;
     if (k.has('KeyA')) x--; if (k.has('KeyD')) x++; if (k.has('ArrowLeft')) walk ? tx-- : x--; if (k.has('ArrowRight')) walk ? tx++ : x++; if (k.has('KeyW') || k.has('ArrowUp')) z--; if (k.has('KeyS') || k.has('ArrowDown')) z++;
     x += this.stick[0]; z += this.stick[1]; if (g) { x += g.x; z += g.y; } const d = Math.hypot(x, z); if (d > 1) { x /= d; z /= d; }
-    if (this.mode === 'match') { x = Math.abs(x) < 0.25 ? 0 : x; z = Math.abs(z) < 0.25 ? 0 : z; }
-    const f = { mx: x, mz: z, held: this.shots.at(-1) || null, pressed: this.pressed || null, released: this.released || null, q: this.q, run: k.has('ShiftLeft') || k.has('ShiftRight') || !!g?.run,
+    let bat = null; if (this.mode === 'match') { if (this.mouse) bat = this.mx * 1.25; else if (this.touch) bat = this.stick[0] * 1.15; const w = bat ?? 0; this.fl = (this.fl || 0) * 0.8 + (w - (this.lb ?? w)) / Math.max(dt, 0.005) * 0.2; this.lb = w; if (this.touch) z = 0; x = Math.abs(x) < 0.25 ? 0 : x; z = Math.abs(z) < 0.25 ? 0 : z; }
+    const f = { tx: bat, fx: this.fl || 0, mx: x, mz: z, held: this.shots.at(-1) || null, pressed: this.pressed || null, released: this.released || null, q: this.q, run: k.has('ShiftLeft') || k.has('ShiftRight') || !!g?.run,
       lx: this.look[0] * 0.0022 * this.sens + tx * dt * 2.1 + (g ? g.lx * dt * 2.6 : 0), ly: this.look[1] * 0.0022 * this.sens + (g ? g.ly * dt * 1.8 : 0) };
     f.has = n => f.q.includes(n); this.q = []; this.pressed = this.released = null; this.look = [0, 0]; return f;
   }

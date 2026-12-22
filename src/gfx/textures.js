@@ -1,7 +1,6 @@
 // Every texture is drawn here, small and by hand.
 import { THREE } from './core.js';
 import { letter } from './lettering.js';
-import { COURT } from '../tennis/physics.js';
 
 let seed = 7;
 export const srand = s => { seed = s >>> 0 || 1; };
@@ -62,62 +61,55 @@ export const T = {
   windowDay: () => make('windowDay', 64, 64, (x) => win(x, '#aeb0be', '#8f93a4')),
   windowNight: () => make('windowNight', 64, 64, (x) => win(x, '#1b1f2c', '#10131c')),
   windowLit: () => make('windowLit', 32, 32, (x) => { x.fillStyle = '#e8cf86'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#5b4a30'; x.fillRect(15, 0, 2, 32); x.fillRect(0, 15, 32, 2); }, { repeat: false }),
+  // ---- the hall ----
+  boards: () => make('boards', 128, 128, (x) => { for (let i = 0; i < 8; i++) { const v = rnd(-7, 7); x.fillStyle = `rgb(${88 + v},${74 + v},${60 + v})`; x.fillRect(0, i * 16, 128, 16); x.fillStyle = 'rgba(16,10,8,.75)'; x.fillRect(0, i * 16, 128, 1); x.fillRect((i * 53 + 20) % 128, i * 16, 1, 16); x.strokeStyle = 'rgba(40,26,18,.35)'; for (let k = 0; k < 3; k++) { x.beginPath(); const y = i * 16 + rnd(3, 14); x.moveTo(0, y); x.bezierCurveTo(40, y + rnd(-3, 3), 80, y + rnd(-3, 3), 128, y); x.stroke(); } } blot(x, 128, 128, 5, '50,16,14', 10, 34, 0.22); blot(x, 128, 128, 6, '190,176,150', 10, 26, 0.1); speckle(x, 128, 128, 12); }),
+  baize: () => make('baize', 32, 32, (x) => { x.fillStyle = '#27463c'; x.fillRect(0, 0, 32, 32); speckle(x, 32, 32, 22); }),
+  curtain: () => make('curtain', 64, 32, (x) => { for (let i = 0; i < 64; i++) { const v = Math.sin(i * 0.39) * 16 + Math.sin(i * 0.98) * 6; x.fillStyle = `rgb(${54 + v * 0.7},${66 + v},${62 + v})`; x.fillRect(i, 0, 1, 32); } speckle(x, 64, 32, 10); }),
+  grate: () => make('grate', 32, 32, (x) => { x.fillStyle = '#4c5150'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#0c0e0e'; for (let i = 0; i < 5; i++) x.fillRect(4, 4 + i * 5, 24, 3); speckle(x, 32, 32, 14); }, { repeat: false }),
+  linen: () => make('linen', 32, 32, (x) => { x.fillStyle = '#d5d2c4'; x.fillRect(0, 0, 32, 32); x.fillStyle = 'rgba(80,80,90,.12)'; for (let i = 0; i < 32; i += 6) x.fillRect(i, 0, 1, 32); blot(x, 32, 32, 3, '110,96,70', 3, 9, 0.2); speckle(x, 32, 32, 12); }),
+  mesh: () => make('mesh', 32, 32, (x) => { x.clearRect(0, 0, 32, 32); x.fillStyle = '#20302c'; for (let i = 0; i < 32; i += 8) { x.fillRect(i, 0, 3, 32); x.fillRect(0, i, 32, 3); } }),
+  // ---- what comes out of people ----
+  splat: (k = 0) => make('splat' + 'abcd'[k], 64, 64, (x) => { srand(40 + k * 17); const R = (a, b, r, s = 1, t = 0) => { x.fillStyle = `rgb(${rnd(74, 122) | 0},${rnd(2, 10) | 0},${rnd(6, 14) | 0})`; x.beginPath(); x.ellipse(a, b, r, r * s, t, 0, 7); x.fill(); }; if (k < 3) { for (let i = 0; i < 16; i++) R(32 + rnd(-7, 7), 32 + rnd(-7, 7), rnd(4, 10), rnd(0.6, 1)); for (let i = 0; i < 34; i++) { const t = rnd(6.3), d = rnd(11, 29); R(32 + Math.cos(t) * d, 32 + Math.sin(t) * d, rnd(0.6, 2.6), rnd(0.3, 0.9), t); } for (let i = 0; i < 9; i++) { const t = rnd(6.3); for (let d = 8; d < 24; d += 2) R(32 + Math.cos(t) * d, 32 + Math.sin(t) * d, 3 - d * 0.1); } } else for (let i = 0; i < 26; i++) R(rnd(8, 56), rnd(6, 58), rnd(0.8, 3), rnd(0.7, 1.3)); }, { repeat: false }),
+  pool: () => make('pool', 128, 128, (x) => { for (let a = 0; a < 6.3; a += 0.05) { const r = 46 + Math.sin(a * 3 + 1) * 6 + Math.sin(a * 5) * 4 + Math.sin(a * 11) * 2; x.fillStyle = '#4a0508'; x.beginPath(); x.moveTo(64, 64); x.arc(64, 64, r, a, a + 0.08); x.fill(); } const g = x.createRadialGradient(56, 54, 3, 64, 64, 46); g.addColorStop(0, 'rgba(150,20,24,.7)'); g.addColorStop(0.7, 'rgba(90,8,12,.35)'); g.addColorStop(1, 'rgba(40,2,4,0)'); x.globalCompositeOperation = 'source-atop'; x.fillStyle = g; x.fillRect(0, 0, 128, 128); x.fillStyle = 'rgba(255,220,210,.5)'; x.fillRect(42, 40, 20, 3); x.fillRect(38, 45, 8, 2); x.fillRect(70, 78, 12, 2); }, { repeat: false }),
+  smear: () => make('smear', 64, 64, (x) => { for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${rnd(70, 116) | 0},6,10,${rnd(0.35, 0.9)})`; x.fillRect(rnd(14, 48), rnd(-10, 50), rnd(1, 4), rnd(10, 40)); } }, { repeat: false }),
   stand: () => make('stand', 32, 32, (x) => { x.fillStyle = '#74757b'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#4c4d55'; x.fillRect(0, 0, 32, 3); x.fillStyle = '#8c8d92'; x.fillRect(0, 3, 32, 2); speckle(x, 32, 32, 16); }),
 };
 function win(x, a, b) { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.fillStyle = '#d8d4c4'; for (const p of [0, 30, 60]) { x.fillRect(p, 0, 4, 64); x.fillRect(0, p, 64, 4); } }
 
-// ---- the court --------------------------------------------------------------------------------------------------
-export const COURT_W = 20, COURT_L = 40;
-export function courtTex(kind, { odd = 0, faded = 0 } = {}) {
-  const S = 51.2, w = 1024, h = 2048, [c, x] = canvas(w, h); srand(kind.length * 991 + odd);
-  const P = { grass: ['#66774f', '#5b6c49', '90,84,54'], hard: ['#4a6f72', '#4a6f72', '30,48,52'], clay: ['#a4543a', '#a4543a', '96,40,26'], sand: ['#55555e', '#55555e', '30,32,42'], old: ['#6a7a6c', '#6a7a6c', '52,56,48'] }[kind];
-  x.fillStyle = P[0]; x.fillRect(0, 0, w, h);
-  const X = m => w / 2 + m * S, Z = m => h / 2 + m * S;
-  if (kind === 'grass') for (let i = 0; i < 20; i++) if (i % 2) { x.fillStyle = P[1]; x.fillRect(0, i * h / 20, w, h / 20); }
-  if (kind === 'hard' || kind === 'old') { x.fillStyle = kind === 'hard' ? '#35555c' : '#58695e'; x.fillRect(0, 0, w, h); x.fillStyle = P[0]; x.fillRect(X(-COURT.DW), Z(-COURT.HL), COURT.DW * 2 * S, COURT.HL * 2 * S); }
-  blot(x, w, h, 60, P[2], 30, 150, 0.12); blot(x, w, h, 30, '235,230,210', 20, 110, 0.05);
-  if (kind === 'grass') for (const s of [-1, 1]) for (let i = 0; i < 46; i++) { // worn baselines
-    const px = X(rnd(-3.4, 3.4)), py = Z(s * rnd(11.3, 13.2)), r = rnd(18, 56), g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(142,126,88,.3)'); g.addColorStop(1, 'rgba(142,126,88,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); }
-  if (kind === 'clay') { x.lineWidth = 2; for (let i = 0; i < 150; i++) { x.strokeStyle = `rgba(${rnd() < 0.5 ? '205,120,86' : '88,38,26'},.22)`; const a = X(rnd(-7, 7)), b = Z(rnd(-14, 14)); x.beginPath(); x.moveTo(a, b); x.lineTo(a + rnd(-60, 60), b + rnd(-14, 14)); x.stroke(); } }
-  if (kind === 'sand') for (let j = 0; j < h; j += 4) { const v = Math.sin(j * 0.21 + Math.sin(j * 0.013) * 4); x.fillStyle = v > 0 ? `rgba(170,168,180,${v * 0.1})` : `rgba(16,18,28,${-v * 0.16})`; x.fillRect(0, j, w, 3); }
-  if (kind === 'old') { x.strokeStyle = 'rgba(30,34,30,.55)'; x.lineWidth = 2; for (let i = 0; i < 16; i++) { let a = rnd(w), b = rnd(h); x.beginPath(); x.moveTo(a, b); for (let k = 0; k < 9; k++) x.lineTo(a += rnd(-40, 40), b += rnd(-10, 50)); x.stroke(); } }
-  // lines. A little wider than regulation so they survive the resolution.
-  const lx = (m, a, b, t = 0.1) => { x.fillRect(X(m) - t * S / 2, Z(a), t * S, (b - a) * S); };
-  const lz = (m, a, b, t = 0.16) => { x.fillRect(X(a) - 2, Z(m) - t * S / 2, (b - a) * S + 4, t * S); };
-  x.fillStyle = kind === 'old' ? '#c9c8b6' : kind === 'sand' ? '#d6d4d6' : '#ece9dc'; x.globalAlpha = 1 - faded;
-  for (const s of [-1, 1]) { lx(s * COURT.HW, -COURT.HL, COURT.HL); lx(s * COURT.DW, -COURT.HL, COURT.HL); lz(s * COURT.HL, -COURT.DW, COURT.DW, 0.2); lz(s * COURT.SL, -COURT.HW, COURT.HW); lx(0, s * COURT.HL - (s > 0 ? 0.3 : 0), s * COURT.HL + (s > 0 ? 0 : 0.3)); }
-  lx(0, -COURT.SL, COURT.SL);
-  if (odd & 1) { lz(9.1, -COURT.HW, COURT.HW); }                       // a service line that should not be there
-  if (odd & 2) { lx(0, COURT.SL, COURT.HL); lx(2.05, -COURT.HL, -COURT.SL); }
-  x.globalAlpha = 1;
-  if (kind !== 'hard') { const d = x.getImageData(0, 0, w, h), a = d.data; for (let i = 0; i < a.length; i += 4) { const n = (rnd() - 0.5) * (kind === 'sand' ? 16 : 24); a[i] += n; a[i + 1] += n; a[i + 2] += n; } x.putImageData(d, 0, 0); } else speckle(x, w, h, 12);
-  return toTex(c, { linear: true, repeat: false });
-}
-
 // ---- faces --------------------------------------------------------------------------------------------------------
-// The head's front half shows the middle of this texture. mood: 'calm' | 'smile' | 'blank' | 'still'
-export function faceTex(f, mood = 'calm') {
-  const [c, x] = canvas(64, 64); srand((f.seed || 3) * 131);
-  const sk = f.skin, sh = (a) => `rgba(40,16,20,${a})`;
-  x.fillStyle = sk; x.fillRect(0, 0, 64, 64);
-  const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,240,220,.12)'); g.addColorStop(1, sh(0.28)); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-  if (mood !== 'blank') {
-    x.fillStyle = sh(mood === 'still' ? 0.5 : 0.34); x.fillRect(17, 25, 13, 10); x.fillRect(34, 25, 13, 10);           // sockets
-    const eye = (ex) => { x.fillStyle = mood === 'still' ? '#f0eee6' : '#e9e4d8'; x.fillRect(ex, 28, 9, 5); x.fillStyle = f.eyes || '#1c1412'; if (mood === 'still') x.fillRect(ex + 4, 30, 2, 2); else x.fillRect(ex + 3, 28, 4, 5); x.fillStyle = sh(0.85); x.fillRect(ex, 27, 9, 1); };
-    eye(19); eye(36);
-    x.fillStyle = f.hair || '#3a2a20'; x.globalAlpha = 0.9; x.fillRect(18, 22, 11, 3); x.fillRect(35, 22, 11, 3); x.globalAlpha = 1;
-    x.fillStyle = sh(0.22); x.fillRect(30, 26, 3, 12); x.fillStyle = sh(0.45); x.fillRect(28, 38, 8, 2);
-    x.fillStyle = f.lips || 'rgba(104,34,34,.9)';
-    if (mood === 'smile') { x.fillRect(23, 44, 18, 4); x.fillRect(21, 41, 3, 4); x.fillRect(40, 41, 3, 4); x.fillStyle = '#e9e4d8'; x.fillRect(24, 45, 16, 2); }
-    else if (mood === 'still') { x.fillRect(26, 45, 13, 2); }
-    else { x.fillRect(25, 45, 14, 3); x.fillStyle = sh(0.3); x.fillRect(27, 49, 10, 1); }
-    if (f.age) { x.fillStyle = sh(0.25); x.fillRect(20, 34, 7, 1); x.fillRect(37, 34, 7, 1); x.fillRect(22, 40, 2, 5); x.fillRect(40, 40, 2, 5); x.fillRect(24, 18, 16, 1); }
-    if (f.beard) { x.fillStyle = f.hair; x.globalAlpha = 0.75; x.fillRect(20, 42, 4, 14); x.fillRect(40, 42, 4, 14); x.fillRect(22, 49, 20, 9); x.fillRect(25, 42, 14, 2); x.globalAlpha = 1; }
-  } else { // a thumb has been drawn across it
-    x.globalAlpha = 0.5; x.fillStyle = sh(0.35); x.fillRect(18, 27, 28, 4); x.fillRect(24, 44, 16, 3); x.globalAlpha = 1;
-    for (let i = 0; i < 26; i++) { x.fillStyle = i % 2 ? sh(0.12) : 'rgba(255,235,215,.12)'; x.fillRect(rnd(10, 40), rnd(16, 54), rnd(10, 26), 2); }
-  }
-  speckle(x, 64, 64, 14);
+// b: brows (1 = inner ends up, frightened; -1 = down) e: eye opening p: pupil size m: mouth t: tears s: sweat
+export const MOODS = {
+  calm: { b: 0.05, e: 0.8, p: 1, m: 'flat' }, smile: { b: 0.15, e: 0.7, p: 1, m: 'smile' }, laugh: { b: 0.4, e: 0.3, p: 1, m: 'laugh' }, stern: { b: -0.5, e: 0.55, p: 0.9, m: 'flat' }, grit: { b: -0.7, e: 0.65, p: 0.8, m: 'grit', s: 1 }, numb: { b: 0.2, e: 0.5, p: 1.1, m: 'flat', t: 1 },
+  worry: { b: 0.7, e: 0.95, p: 0.85, m: 'part', s: 1 }, fear: { b: 1, e: 1.25, p: 0.6, m: 'part', s: 1 }, plead: { b: 1.25, e: 1.1, p: 0.75, m: 'open', t: 1, s: 1 }, cry: { b: 1.3, e: 0.3, p: 1, m: 'wail', t: 2 }, shut: { b: 1.1, e: 0, p: 0, m: 'grit', t: 2 }, scream: { b: 1.1, e: 1.4, p: 0.5, m: 'scream', s: 1 },
+  dead: { b: 0.3, e: 0.65, p: 1.5, m: 'slack', up: 1, dead: 1 },
+};
+// wound: which temple it went in at, 'R' or 'L'. blood: 0..1, somebody else's.
+export function faceTex(f, mood = 'calm', { wound = null, blood = 0, talk = false } = {}) {
+  const [c, x] = canvas(128, 128), M = MOODS[mood] || MOODS.calm; srand((f.seed || 3) * 131); x.scale(2, 2); const sh = a => `rgba(40,12,18,${a})`, R = (a, b, w, h) => x.fillRect(a, b, w, h), P = (...q) => { x.beginPath(); q.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); };
+  x.fillStyle = f.skin; R(0, 0, 64, 64); if (M.dead) { x.fillStyle = 'rgba(150,160,170,.4)'; R(0, 0, 64, 64); }
+  const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, 'rgba(255,240,220,.14)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(1, sh(0.35)); x.fillStyle = g; R(0, 0, 64, 64);
+  x.fillStyle = sh(0.14); P([14, 34], [22, 38], [24, 50], [14, 46]); P([50, 34], [42, 38], [40, 50], [50, 46]); if (M.t || mood === 'scream') { x.fillStyle = 'rgba(190,50,50,.2)'; R(17, 26, 13, 12); R(34, 26, 13, 12); R(28, 34, 8, 6); }
+  x.fillStyle = sh(M.dead ? 0.45 : 0.26); P([16, 25], [30, 25], [31, 33], [17, 34]); P([34, 25], [48, 25], [47, 34], [33, 33]);
+  const e = M.e * 3.1; for (const s of [-1, 1]) { const cx = 32 + s * 9, y = 29.8; if (e < 0.4) { x.fillStyle = sh(0.9); P([cx - 5, y], [cx + 5, y], [cx + 4, y + 1.2], [cx - 4, y + 1.2]); x.fillStyle = sh(0.4); for (let i = 0; i < 3; i++) R(cx + s * (4 + i), y - 1 + i, 2, 0.5); continue; }
+    x.fillStyle = M.t ? '#e8d6cf' : '#ece7dc'; P([cx - 5, y + 0.4], [cx - 2.5, y - e], [cx + 2.5, y - e], [cx + 5, y + 0.4], [cx + 2.5, y + e * 0.8], [cx - 2.5, y + e * 0.8]); const r = 1.9 * M.p, py = y + (M.up ? -e * 0.55 : 0); x.save(); x.beginPath(); x.rect(cx - 5, y - e, 10, e * 1.8); x.clip(); x.fillStyle = f.eyes || '#3c2a1e'; x.beginPath(); x.arc(cx, py, Math.max(1.6, r + 0.5), 0, 7); x.fill(); x.fillStyle = '#0b0708'; x.beginPath(); x.arc(cx, py, r * 0.75, 0, 7); x.fill(); x.restore(); if (!M.dead) { x.fillStyle = '#fff'; R(cx - 1.4, y - 1.4, 1, 1); }
+    x.fillStyle = sh(0.9); P([cx - 5.4, y + 0.4], [cx - 2.6, y - e - 0.3], [cx + 2.6, y - e - 0.3], [cx + 5.4, y + 0.4], [cx + 2.4, y - e + 0.8], [cx - 2.4, y - e + 0.8]); x.fillStyle = sh(0.3); R(cx - 3, y + e * 0.8 + 0.8, 6, 0.7); }
+  x.fillStyle = f.hair === '#000000' ? '#111' : f.hair || '#3a2a20'; x.globalAlpha = 0.92; for (const s of [-1, 1]) { const y = 22.6 - (M.e > 1 ? 1.3 : 0), i = -M.b * 2.6, o = M.b * 1.6; P([32 + s * 3.6, y + i], [32 + s * 15, y + o - 0.6], [32 + s * 15, y + o + 1], [32 + s * 3.6, y + i + 2.2]); } x.globalAlpha = 1;
+  if (M.b > 0.6) { x.fillStyle = sh(0.3); for (let i = 0; i < 3; i++) R(26 + i, 13 + i * 2.1, 12 - i * 2, 0.7); } if (M.b < -0.4) { x.fillStyle = sh(0.4); R(30.4, 20, 0.8, 4); R(33, 20, 0.8, 4); }
+  x.fillStyle = sh(0.2); P([31, 26], [33, 26], [35, 38], [29, 38]); x.fillStyle = 'rgba(255,235,215,.18)'; R(31.4, 27, 1.2, 9); x.fillStyle = sh(0.6); R(28.6, 38, 2.2, 1.2); R(33.2, 38, 2.2, 1.2); x.fillStyle = sh(0.2); R(27.6, 36.6, 1, 2.4); R(35.6, 36.6, 1, 2.4);
+  const lip = f.lips || 'rgba(134,62,58,.95)', in_ = '#2a0a0c', T_ = '#e4decd'; let m = M.m; if (talk) m = { flat: 'open', smile: 'laugh', part: 'open', open: 'part', grit: 'open', wail: 'open', scream: 'open', laugh: 'smile' }[m] || m;
+  const mouth = (w, h, y, curve = 0, teeth = 0) => { x.fillStyle = lip; P([32 - w - 1, y - curve], [32 - w * 0.4, y - h - 1.1], [32 + w * 0.4, y - h - 1.1], [32 + w + 1, y - curve], [32 + w * 0.5, y + h + 1.6], [32 - w * 0.5, y + h + 1.6]); x.fillStyle = in_; P([32 - w, y - curve], [32 - w * 0.4, y - h], [32 + w * 0.4, y - h], [32 + w, y - curve], [32 + w * 0.5, y + h], [32 - w * 0.5, y + h]); if (teeth) { x.fillStyle = T_; P([32 - w * 0.7, y - h * 0.55 - curve * 0.4], [32 - w * 0.4, y - h], [32 + w * 0.4, y - h], [32 + w * 0.7, y - h * 0.55 - curve * 0.4], [32 + w * 0.5, y - h + teeth], [32 - w * 0.5, y - h + teeth]); } };
+  if (m === 'flat') { x.fillStyle = lip; P([25, 45.4], [30, 44.4], [32, 45], [34, 44.4], [39, 45.4], [35, 47.6], [29, 47.6]); x.fillStyle = in_; R(25.5, 45.5, 13, 0.7); } else if (m === 'part') mouth(5.5, 1.1, 46.2, -1, 0.9); else if (m === 'open') mouth(5.2, 3, 47, -0.8, 1.5); else if (m === 'scream') mouth(6.2, 6.4, 49, 0, 2); else if (m === 'wail') { mouth(8, 3.4, 47.6, -3, 1.8); } else if (m === 'laugh') mouth(8, 3, 46.4, 2.6, 2.4); else if (m === 'slack') mouth(4.6, 2.6, 48, -1, 0);
+  else if (m === 'smile') { x.fillStyle = in_; P([22, 43], [32, 46], [42, 43], [38, 47.4], [32, 48.6], [26, 47.4]); x.fillStyle = T_; P([24.5, 44.2], [32, 46.4], [39.5, 44.2], [37, 46.8], [32, 47.6], [27, 46.8]); }
+  else if (m === 'grit') { x.fillStyle = in_; P([23, 47.5], [27, 43.8], [37, 43.8], [41, 47.5], [37, 49], [27, 49]); x.fillStyle = T_; R(26, 44.6, 12, 3.8); x.fillStyle = sh(0.6); for (let i = 1; i < 6; i++) R(26 + i * 2, 44.6, 0.5, 3.8); R(26, 46.3, 12, 0.6); }
+  x.fillStyle = sh(0.25); if (['smile', 'laugh', 'wail', 'grit', 'scream'].includes(m)) { P([22, 39], [23, 39], [20.6, 48], [19.6, 47]); P([42, 39], [41, 39], [43.4, 48], [44.4, 47]); } R(28, 51.5, 8, 0.8);
+  if (f.age) { x.fillStyle = sh(0.26); for (const s of [-1, 1]) { R(32 + s * 9 - 4, 34.6, 8, 0.7); R(32 + s * 9 - 3, 36, 6, 0.6); R(32 + s * 9.5 - 0.5, 40, 0.9, 7); for (let i = 0; i < 3; i++) R(32 + s * 16 - 1.5, 27 + i * 2, 3, 0.5); } R(23, 15, 18, 0.7); R(25, 18, 14, 0.7); }
+  if (f.beard) { x.fillStyle = f.hair; for (let i = 0; i < 700; i++) { const a = rnd(18, 46), b = rnd(39, 60), in2 = a > 24 && a < 40 && b > 43 && b < 50; if (!in2 && (b > 48 || a < 24 || a > 40 || b < 43)) R(a, b, 0.6, 1.3); } }
+  if (M.s) for (let i = 0; i < 16; i++) { const a = rnd(16, 48), b = rnd(10, 22); x.fillStyle = 'rgba(255,255,255,.75)'; R(a, b, 0.6, 0.9); }
+  if (M.t) for (const s of [-1, 1]) for (let k = 0; k < M.t; k++) { const a = 32 + s * (7 + k * 5); x.fillStyle = 'rgba(214,236,255,.6)'; let px = a; for (let y = 33; y < 45 + rnd(4, 14); y += 1) { px += rnd(-0.25, 0.25); R(px, y, 0.9, 1); } x.fillStyle = '#fff'; R(px - 0.2, 50, 1.2, 1.4); }
+  const run = (a, b, l, w) => { let px = a; for (let y = b; y < b + l; y++) { px += rnd(-0.4, 0.4); x.fillStyle = `rgb(${rnd(92, 128) | 0},${rnd(4, 14) | 0},${rnd(8, 16) | 0})`; R(px - w / 2, y, w, 1.1); w *= 0.985; } };
+  if (blood) for (let i = 0; i < 60 * blood; i++) { x.fillStyle = `rgb(${rnd(96, 140) | 0},8,12)`; const r = rnd(0.3, 1.5); x.beginPath(); x.ellipse(rnd(12, 52), rnd(8, 60), r, r * rnd(1, 1.7), 0, 0, 7); x.fill(); if (r > 1.2) run(rnd(14, 50), rnd(20, 40), rnd(4, 12), 0.8); }
+  if (wound) { const a = wound === 'R' ? 13 : 51, s = wound === 'R' ? 1 : -1; x.fillStyle = '#5a0a0c'; for (let i = 0; i < 14; i++) { const t = rnd(6.3), r = rnd(2, 6); x.beginPath(); x.arc(a + Math.cos(t) * r, 20 + Math.sin(t) * r, rnd(0.6, 2.2), 0, 7); x.fill(); } x.fillStyle = '#a01418'; x.beginPath(); x.arc(a, 20, 3.4, 0, 7); x.fill(); x.fillStyle = '#120203'; x.beginPath(); x.arc(a, 20, 2.1, 0, 7); x.fill(); run(a, 22, 40, 3.4); run(a + s * 3, 22, 30, 2); run(a + s * 7, 25, 26, 1.4); run(30.4, 40, 14, 1.6); run(34, 40, 9, 1.4); run(29, 50, 12, 1.4); x.fillStyle = 'rgba(110,8,12,.55)'; R(wound === 'R' ? 34 : 15, 27, 13, 7); }
+  speckle(x, 128, 128, 10);
   return toTex(c, { repeat: false });
 }
 

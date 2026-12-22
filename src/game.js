@@ -1,12 +1,12 @@
 // The loop, game-time waits, fades, and saved state.
-import { Screen, dispose, clamp, smooth, lerp } from './gfx/core.js';
+import { Screen, dispose, clamp, smooth, lerp, blood } from './gfx/core.js';
 import { input } from './input.js';
 import { ui } from './ui.js';
 import { audio } from './audio/audio.js';
 
-const KEY = 'one-court-one-life';
-export const DEFAULT = { chapter: 0, name: 'ARLEN', stats: { power: 0, control: 0, legs: 0 }, found: [], lets: 0, log: [], flags: {}, best: 0 };
-export const SETTINGS = { volume: 0.8, sens: 1, assist: 1, invert: false, calm: false, length: 0 };
+const KEY = 'one-court-one-life-2';
+export const DEFAULT = { chapter: 0, name: 'ARLEN', found: [], deaths: 0, flags: {}, best: 0 };
+export const SETTINGS = { volume: 0.8, sens: 1, assist: 1, invert: false, calm: false, to: 5, gore: 1 };
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
 export const game = {
@@ -16,9 +16,8 @@ export const game = {
     let last = performance.now(); const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; this.tick(dt); }; requestAnimationFrame(loop);
     input.onBlur = () => { if (this.view?.pausable && !this.paused) this.pause?.(); };
   },
-  apply() { audio.volume(this.settings.volume); input.sens = this.settings.sens; },
+  apply() { blood.k = this.settings.gore; audio.volume(this.settings.volume); input.sens = this.settings.sens; },
   store() { try { localStorage.setItem(KEY, JSON.stringify({ save: this.stored, settings: this.settings, endings: this.endings })); } catch { /* private window: play on without saving */ } },
-  get nerve() { return Math.min(5, Math.floor((this.save?.found.length || 0) * 0.65)); },
 
   tick(dt) {
     const f = input.frame(dt); for (const k of f.q) { if (ui.nav && k !== 'act' && k !== 'pause') ui.nav(k); else if (k === 'act') ui.act(); else if (k === 'tap' && !ui.nav && !ui.act() && input.touch && input.mode === 'walk') f.q.push('act'); } if (this.paused) return this.draw(0);

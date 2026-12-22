@@ -1,4 +1,5 @@
 // Words on the screen.
+import { blood } from './gfx/core.js';
 import { letter, measure, strokes } from './gfx/lettering.js';
 import { SERIF, srand, speckle, rnd } from './gfx/textures.js';
 import { audio } from './audio/audio.js';
@@ -6,7 +7,7 @@ import { input } from './input.js';
 
 const $ = id => document.getElementById(id);
 const el = (t, props = {}, ...kids) => { const e = Object.assign(document.createElement(t), props); e.append(...kids); return e; };
-const VOICE = { 'Mrs Pell': 1.5, Billie: 1.75, Pruitt: 0.95, Varga: 1.4, Moss: 0.8, Coyle: 0.7, Kitts: 1.3, Takeda: 1.25, Rourke: 0.85, Osei: 1, Szabo: 1.6, Duarte: 1.1, You: 1.2 };
+const VOICE = { 'Mrs Pell': 1.5, Billie: 1.7, Pruitt: 0.9, Varga: 1.45, Moss: 0.95, Kitts: 1.05, Takeda: 1.6, Rourke: 0.8, Osei: 1.4, Szabo: 1.55, Duarte: 1, Abendroth: 1.35, Fenwick: 1.75, Lindgren: 0.95, Oyelaran: 0.85, Pelletier: 1.6, You: 1.2 };
 
 export const ui = {
   wait: null, // resolver for whatever currently wants the 'act' key
@@ -16,11 +17,21 @@ export const ui = {
   // ---- scoreboard: rows = [{name, live, serve, games, points}] , note
   bug(rows, note, noteY) {
     const b = $('bug'); if (!rows) { b.hidden = true; return; } b.hidden = false; const key = JSON.stringify([rows, note, noteY]); if (this.bugKey === key) return; this.bugKey = key;
-    b.replaceChildren(...rows.map(r => el('div', { className: 'r' }, el('i', { className: 's' + (r.serve ? ' on' : '') }), el('span', { className: 'n' + (r.live ? ' live' : ''), textContent: r.name }), el('b', { textContent: r.games }), el('b', { className: 'p', textContent: r.points }))));
+    b.replaceChildren(...rows.map(r => el('div', { className: 'r' }, el('i', { className: 's' + (r.serve ? ' on' : '') }), el('span', { className: 'n' + (r.live ? ' live' : ''), textContent: r.name }), el('b', { textContent: r.games }), el('b', { className: 'p', textContent: r.points }), el('u', { title: `${r.risk} of 6 chambers` }, ...Array.from({ length: 6 }, (_, i) => el('i', { className: i < r.risk ? 'on' : '' }))))));
     if (note) b.append(el('div', { className: 'c' + (noteY ? ' y' : ''), textContent: note }));
   },
   tip(title, body) { const t = $('tip'); if (!title) { t.hidden = true; return; } t.hidden = false; t.replaceChildren(el('h3', { textContent: title })); const p = el('p'); body.split(/(\[[^\]]+\])/).forEach(s => p.append(s[0] === '[' ? el('kbd', { textContent: s.slice(1, -1) }) : s)); t.append(p); },
   prompt(text) { const p = $('prompt'); if (!text) { p.hidden = true; return; } if (this.pt !== text || p.hidden) { this.pt = text; p.replaceChildren(el('kbd', { textContent: input.touch ? 'Look' : 'E' }), ' ' + text); } p.hidden = false; },
+
+  foot(text) { const f = $('foot'); f.hidden = !text; f.textContent = text || ''; },
+
+  // ---- eyelids, and whatever is on the front of your eyes
+  lids(on) { $('lids').classList.toggle('on', !!on); },
+  lens(n) { // n drops of somebody else. 0 wipes it
+    n = Math.round(n * blood.k); const c = $('lens'), x = c.getContext('2d'); if (!n) { cancelAnimationFrame(this.lf); this.lf = 0; this.ld = []; c.hidden = true; return; }
+    const h = 270, w = c.width = Math.round(h * innerWidth / innerHeight); c.height = h; c.hidden = false; this.ld ||= []; for (let i = 0; i < n; i++) { const r = Math.random() ** 3 * 13 + 1.2; this.ld.push({ x: Math.random() * w, y: Math.random() * h * 0.95, r, v: r > 5 ? 5 + Math.random() * 16 : 0, l: 0, b: Array.from({ length: 7 }, () => [Math.random() * 6.3, 0.5 + Math.random() * 0.8, Math.random() * 0.55]) }); }
+    const t0 = performance.now(), dur = 5200; let last = t0; cancelAnimationFrame(this.lf); const f = now => { const dt = Math.min(0.05, (now - last) / 1000), k = Math.min(1, (now - t0) / dur); last = now; x.clearRect(0, 0, w, h); x.globalAlpha = k < 0.6 ? 0.9 : 0.9 * (1 - (k - 0.6) / 0.4); for (const d of this.ld) { d.l += d.v * dt * (1 - k * 0.6); x.fillStyle = '#7a060b'; if (d.l > 1) { x.fillRect(d.x - d.r * 0.22, d.y, d.r * 0.44, d.l + d.r * 0.4); x.beginPath(); x.arc(d.x, d.y + d.l, d.r * 0.42, 0, 7); x.fill(); } x.beginPath(); x.arc(d.x, d.y, d.r, 0, 7); for (const [a, q, s] of d.b) { const e = d.r * (0.8 + q); x.moveTo(d.x + Math.cos(a) * e, d.y + Math.sin(a) * e); x.arc(d.x + Math.cos(a) * e, d.y + Math.sin(a) * e, d.r * s, 0, 7); } x.fill(); x.fillStyle = 'rgba(200,40,44,.55)'; if (d.r > 3) x.fillRect(d.x - d.r * 0.4, d.y - d.r * 0.5, d.r * 0.45, d.r * 0.2); } if (k < 1) this.lf = requestAnimationFrame(f); else this.lens(0); }; this.lf = requestAnimationFrame(f);
+  },
 
   // ---- timed subtitle, does not block
   sub(text, { who = '', ms = 0, y = false } = {}) {
@@ -82,5 +93,5 @@ export const ui = {
     }
     $('doc').hidden = true; this.busy = false;
   },
-  clear() { for (const i of ['bug', 'tip', 'prompt', 'sub', 'talk', 'doc', 'menu']) $(i).hidden = true; this.nocard(); this.bars(false); this.wait = null; this.nav = null; this.busy = false; },
+  clear() { for (const i of ['bug', 'tip', 'prompt', 'sub', 'talk', 'doc', 'menu']) $(i).hidden = true; this.nocard(); this.bars(false); this.lids(false); this.lens(0); this.wait = null; this.nav = null; this.busy = false; },
 };

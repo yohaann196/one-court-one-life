@@ -11,6 +11,7 @@ const c3 = h => new THREE.Color().setHex(h, THREE.LinearSRGBColorSpace); // we w
 export const color = c3;
 
 // ---- environment: lights, ambience and fog shared by everything in one place ----------------------------------
+export const blood = { k: 1 }; // Options > Blood: 1, less, 0
 export class Env {
   constructor(o = {}) {
     this.u = {
@@ -136,10 +137,11 @@ void main(){
   vec3 c = texture2D(tex,uv).rgb;
   float sp=(uVhs*1.6+uSplit)/uRes.x;
   if(sp>0.){ c.r=texture2D(tex,uv+vec2(sp,0.)).r; c.b=texture2D(tex,uv-vec2(sp*1.4,0.)).b; }
-  // Desaturate everything except optic yellow.
+  // Desaturate everything except optic yellow and blood.
   float l=dot(c,vec3(.3,.59,.11));
   float yel=smoothstep(.12,.42,min(c.r,c.g)-c.b)*smoothstep(.5,.75,c.g);
-  c=mix(vec3(l),c,mix(uSat,1.15,yel));
+  float red=smoothstep(.09,.26,c.r-max(c.g,c.b)*1.35);
+  c=mix(vec3(l),c,mix(mix(uSat,1.15,yel),1.3,red));
   c = c + uShadow*(1.-l)*(1.-l) + (uHigh-1.)*c*l*(1.-yel);
   vec2 q=vUv-.5; c*=1.-dot(q,q)*uVig;
   float g=h(px+fract(t*13.)*91.)-.5; c+=g*uGrain*(1.2-l);
@@ -155,7 +157,7 @@ export class Screen {
   constructor(canvas) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.autoClear = true;
-    this.lines = 300;
+    this.lines = 360;
     this.rt = new THREE.WebGLRenderTarget(16, 16, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.u = {
       tex: { value: this.rt.texture }, uRes: { value: new THREE.Vector2() }, uTime: shared.uTime, uFade: { value: 0 }, uVhs: { value: 0 },

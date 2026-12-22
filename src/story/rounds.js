@@ -1,71 +1,95 @@
-// What goes wrong, and when. Each round is a set of hooks into the match view.
+// Four matches. What is said across the table, and what happens at the other ones.
 import { audio } from '../audio/audio.js';
 import { ui } from '../ui.js';
 import { game } from '../game.js';
-import { clamp } from '../gfx/core.js';
-import { animatePlayer } from '../gfx/person.js';
-import { SAY } from './texts.js';
+import { clamp, blood } from '../gfx/core.js';
+import { POSE, fall, falling, legs } from '../gfx/person.js';
+import { CAST } from './cast.js';
+import { wait, run, speak, go, V3, tween } from './stage.js';
 
-const chatter = (v, id) => { // lines between points
-  const n = v.sim.score.total; if (v.said === n) return; const l = SAY[id]?.find(q => q[0] === n); if (l && v.sim.phase === 'ready' && v.sim.timer < 0.75) { v.said = n; v.sim.timer += 1.6; ui.sub(l[2], { who: l[1], ms: 3400 }); }
-};
-const after = (v, s, fn) => { let t = s; game.run(dt => { if (v.dead) return true; if ((t -= dt) > 0) return false; fn(); return true; }); };
+const later = (v, s, fn) => game.wait(s).then(() => { if (!v.dead) fn(); });
+// A line between points: the game leans in, they say it, play goes on.
+export function lean(v, text, who, mood, s = 0.4) { if (v.leaning) return; v.leaning = true; v.sim.hold = true; if (mood) v.far.setMood(mood); v.focus = { at: () => v.head().add(V3(0, -0.06, 0)), fov: 22, k: 0.004, eye: [0, 1.5, 1.35] }; const t = v.say(v.far, who, text); if (v.crying && Math.random() < 0.6) later(v, t * 0.7, () => audio.sob(CAST[v.far.id].voice)); later(v, t + s, () => { v.focus = null; v.sim.hold = false; v.leaning = false; }); }
+const chatter = (v, who, list) => { const s = v.sim, n = s.score.total; if (v.busy || v.said === n || s.phase !== 'ready' || s.hold) return; const l = list.find(q => q[0] === n && !q.done); if (l) { v.said = n; lean(v, l[1], who, l[2]); } };
+// Everything stops, everybody looks.
+export async function turn(v, at, s, fov = 34) { v.focus = { at: () => (typeof at === 'function' ? at() : at), fov, k: 0.003 }; await wait(s); }
 
 export const ROUNDS = [
-  { id: 'pruitt', court: 'nine', games: 2, title: 'ROUND ONE', where: 'Court Nine', sim: {}, nerves: 0,
+  { id: 'pruitt', title: 'ROUND ONE', who: 'Pruitt', left: 'Eight tables. Sixteen players.', server: 0,
+    intro: ['smile', 'Pruitt: Evening! Gerald. I shan\u2019t lie to you, I\u2019m fifty-four and I had the fish.'],
+    before: [[1, 'Oh, well played. Well played!', 'smile'], [4, 'My wife\u2019s driving up for the quarters. If there\u2019s quarters. Ha!', 'laugh'], [6, 'Is that chap holding a gun? \u2026Starting pistol, I expect.', 'calm']],
+    since: ['That lad. That lad\u2019s HEAD.', 'I don\u2019t want to play any more. Excuse me? I don\u2019t want to play.', 'I\u2019ve got two granddaughters. I\u2019ve got \u2014 they took my wallet. I\u2019d show you.', 'Hit one out. Please. Just one. Nobody would know.', 'I sell conservatories. I only sell conservatories.', 'She\u2019ll be in the car park by now. She does sandwiches.', 'I\u2019m sorry. I\u2019m sorry. You seem so nice.'],
+    pull: [
+      { mood: 'smile', pose: 'smile', relief: 'laugh', lines: ['Pruitt: Oh! Is this a bit? Is it a murder mystery?', 'Pruitt: Marjorie said there\u2019d be a theme.'], after: ['Pruitt: Ha! Very good. You had me there. My heart!'], never: true },
+      { lines: ['Pruitt: No. No no no. I\u2019ve been no trouble. I\u2019ve been no trouble to anyone.', 'Pruitt: Please. Tell them. Tell them I\u2019ve been nice.'], after: ['Pruitt: Oh God. Oh thank God. Oh, I\u2019ve wet myself. I\u2019m so sorry.'], pose: 'shield' },
+      { lines: ['Pruitt: It\u2019s all right. You had to. I\u2019d have \u2014 no. I wouldn\u2019t. I don\u2019t think I would.'], cut: ['Pruitt', 'Would you tell Marjorie I was winn', 1.25], pose: 'beg' }],
+    you: [{ after: ['Pruitt: I say. That\u2019s a bit much. It is only a starting pistol, isn\u2019t it?'], mood: 'worry' }, { after: ['Pruitt: Thank God. Thank God. \u2026I wanted it to be you. I did. I\u2019m sorry.'], mood: 'cry' }],
     hooks: {
-      tick(v) {
-        chatter(v, 'pruitt'); const mp = v.sim.score.matchPoint() === 0 && v.sim.phase !== 'over'; if (mp && !v.mp) { v.mp = true; v.boardFoot = 'THANK YOU'; after(v, 0.4, () => { v.crowdMode = 'you'; }); after(v, 4, () => { v.crowdMode = 'ball'; }); }
+      tick(v) { chatter(v, 'Pruitt', v.known ? [[v.sim.score.total, ROUNDS[0].since[v.li || 0], ['fear', 'plead', 'cry'][(v.li || 0) % 3]]].filter(l => l[1] && (v.sim.score.total - (v.lt ?? -9)) >= 2) : ROUNDS[0].before); if (v.leaning && v.known && v.lt !== v.sim.score.total) { v.lt = v.sim.score.total; v.li = (v.li || 0) + 1; } if (v.known) v.jit = 1; },
+      event(v, e) { const s = v.sim; if (!v.known && !v.busy && e.type === 'hit' && s.strokes === 2 && (s.score.games[0] + s.score.games[1] > 0 || s.score.total >= 9)) { v.busy = true; go(kitts(v)); } } } },
+  { id: 'varga', title: 'QUARTER-FINAL', who: 'Varga', left: 'Four tables. Eight players.', server: 1,
+    intro: ['numb', 'Varga: I watched you with the old man. It is all right. I did mine also.'],
+    before: [[2, 'I have a daughter. Zsofi. She is six.', 'plead'], [4, 'She thinks I am at a conference.', 'numb'], [6, 'Do you have children? \u2026No. Do not tell me.', 'worry'], [9, 'Look. Look at her. Please look at her.', 'cry', 'photo'], [12, 'I am not better than you. I only need it more.', 'grit'], [15, 'I have money. There is a flat. You can have the flat.', 'plead'], [18, 'Stop being good. Please. Please stop being good.', 'cry'], [22, 'She will not remember my voice. Six is too small.', 'cry']],
+    pull: [
+      { lines: ['Varga: Zsofi. Zsofi, Zsofi, Zsofi, Zsofi \u2014'], after: ['Varga: Play. Play now, before I think.'], pose: 'beg' },
+      { lines: ['Varga: I am calm. Look at my hand. It is a calm hand.', 'Varga: It is not. It is not calm.'], after: ['Varga: Again. God. He makes me do it again.'], pose: 'beg' },
+      { lines: ['Varga: She likes the crusts cut off. Somebody has to know that.', 'Varga: The crusts. Say it back to me.', 'You: \u2026The crusts.'], how: 'table', pose: 'lean', mood: 'cry' }],
+    you: [{ after: ['Varga: I prayed for it. I am sorry. I prayed for it.'], mood: 'cry' }, { before: ['Varga: Do not look at me. Look at something nice.'], after: ['Varga: \u2026How are you still here.'], mood: 'numb' }],
+    hooks: { start(v) { v.jit = 0.5; v.crying = true; }, tick(v) { if (v.sim.score.total >= 9 && !v.photo && v.leaning) photo(v); chatter(v, 'Varga', ROUNDS[1].before); },
+      event(v, e) { const s = v.sim; if (e.type === 'game' && e.w === 0) { s.opp.speed *= 1.09; s.opp.pace *= 1.05; s.opp.flub *= 0.9; } if (!v.known && !v.busy && e.type === 'hit' && s.strokes === 3 && s.score.total >= 7) { v.busy = true; go(szabo(v)); } } } },
+  { id: 'moss', title: 'SEMI-FINAL', who: 'Moss', left: 'Two tables. Four players.', server: 0,
+    intro: ['stern', 'Moss: I\u2019ve thought about it and it\u2019s going to be you. Nothing personal.'],
+    before: [[1, 'I\u2019ve got two boys. How many have you got?', 'stern'], [3, 'Don\u2019t talk to me. Don\u2019t look at me like that.', 'grit'], [5, 'I did this every lunchtime for five years. Every single lunchtime.', 'grit'], [8, 'Ollie and Sam. OLLIE AND SAM. Say it when you hit it.', 'scream']],
+    since: ['I can\u2019t feel my foot. Is it bad? Don\u2019t tell me if it\u2019s bad.', 'You could just stand still. Why won\u2019t you stand STILL?', 'I told them I\u2019d be back Sunday. I pinky promised.', 'I wasn\u2019t going to be horrible. I was going to be quick about it.', 'Please. I can\u2019t \u2014 I can\u2019t move to that one. Not that side. Please.', 'It\u2019s cold. Is it cold?'],
+    pull: [
+      { lines: ['Moss: Do it, then. DO IT. You\u2019ve got nothing.'], after: ['Moss: Ha. HA! \u2026Oh Jesus. Oh Jesus Christ.'], pose: 'stand', mood: 'grit' },
+      { lines: ['Moss: Boys. It\u2019s Daddy. It\u2019s only Daddy.', 'Moss: No. No, no, no, wait. Wait \u2014'], after: ['Moss: I\u2019m still \u2014 am I? I\u2019m still here. Serve it. SERVE IT.'], pose: 'shield' },
+      { lines: ['Moss: I was going to be you. I\u2019d really made up my mind.', 'Moss: Don\u2019t shut your eyes. Somebody ought to have to look.'], how: 'right', pose: 'lean', mood: 'cry' }],
+    you: [{ after: ['Moss: Shame.'], mood: 'grit' }, { before: ['Moss: Come on. Come on come on come on.'], after: ['Moss: Why won\u2019t you DIE?'], mood: 'scream' }],
+    hooks: { start(v) { v.jit = 0.4; }, tick(v) { if (v.known) { v.jit = 1.2; v.dripT = (v.dripT || 0) + 1; if (v.dripT % 9 === 0 && !v.far.fall && v.live) { const r = v.far.root.position; v.gore.drop(r.x + 0.12, 0.42, r.z, 0, 0, 0, 0.011); } } chatter(v, 'Moss', v.known ? [[v.sim.score.total, ROUNDS[2].since[v.li || 0], ['cry', 'scream', 'plead'][(v.li || 0) % 3]]].filter(l => l[1] && (v.sim.score.total - (v.lt ?? -9)) >= 2) : ROUNDS[2].before); if (v.leaning && v.known && v.lt !== v.sim.score.total) { v.lt = v.sim.score.total; v.li = (v.li || 0) + 1; } if (!v.taked && v.known && v.sim.score.total >= 15 && v.sim.phase === 'ready' && !v.leaning && !v.busy) { v.taked = true; go(v.H.sides[0].gun(1, true, game)); } } },
+    between: async v => { if (!v.known && v.sim.score.games[0] >= 1 && !v.far.fall) { v.known = true; await kneecap(v); } } },
+  { id: 'billie', title: 'THE FINAL', who: 'Billie', left: 'One table.', server: 0, kind: true,
+    intro: ['numb', 'Billie: Hi. \u2026I\u2019m not going to say anything clever. I\u2019ve been trying since five.'],
+    before: [[1, 'Good shot. \u2026God. Sorry. Habit.', 'numb'], [3, 'My mum thinks it\u2019s a cruise.', 'worry'], [5, 'Don\u2019t go for the corners, you idiot. Hit it to me.', 'plead'], [7, 'They never do it while the ball\u2019s going. Have you noticed? They wait.', 'worry'], [10, 'So what happens if nobody misses?', 'calm'], [13, 'I can do this all day. I mean it. ALL day.', 'cry'], [17, 'Just keep hitting it back. I\u2019ll just keep hitting it back.', 'plead'], [21, 'Please. To me. Hit it to me.', 'cry']],
+    pull: [
+      { lines: ['Billie: Look at me. Not at it. At me.'], after: ['Billie: Okay. Okay. Still me.'], never: true, pose: 'stand' },
+      { lines: ['Billie: I\u2019m not cross. I want you to know I\u2019m not cross.'], after: ['Billie: That\u2019s two. We\u2019re all right. We\u2019re all right, aren\u2019t we?'], never: true, pose: 'beg', mood: 'cry' },
+      { lines: ['Billie: \u2026You hit it where I wasn\u2019t.', 'Billie: No, it\u2019s all right. You see a gap and you hit it there. It\u2019s just what you do.', 'Billie: Tell my mum it was a cruise.'], how: 'left', pose: 'stand', mood: 'cry' }],
+    you: [{ before: ['Billie: No. No, don\u2019t. I didn\u2019t mean to. I didn\u2019t MEAN to.'], after: ['Billie: I\u2019m sorry. I\u2019m sorry I\u2019m sorry I\u2019m sorry.'], mood: 'plead' }, { before: ['Billie: Do me. DO ME. I\u2019ll swap. Can we swap?'], after: ['Billie: I\u2019m going to miss the next one. I\u2019m going to miss all of them.'], mood: 'cry' }],
+    lost: ['Billie: No. No no no no. I tried to lose! You SAW me trying to lose!'],
+    hooks: {
+      start(v) { v.noteMax = 0.6; v.jit = 0.3; v.warm = 0; }, tick(v, dt) { chatter(v, 'Billie', ROUNDS[3].before); const k = v.sim.phase === 'rally' ? clamp((v.sim.strokes - 9) / 31) : 0; v.warm += (k - v.warm) * Math.min(1, dt * 1.3); v.base = v.sim.strokes > 9 ? -0.6 : 0.22; v.grade.high = [1.05 + v.warm * 0.2, 1.02 + v.warm * 0.15, 0.95]; v.grade.sat = 0.72 + v.warm * 0.3; v.H.power(1 + v.warm * 0.4); },
+      event(v, e) {
+        const n = v.sim.strokes, S = v.H.stewards[0]; if (e.type === 'mercy') { v.mercies = (v.mercies || 0) + 1; v.sim.hold = true; go((async () => { await wait(0.5); v.focus = { at: () => v.head(), fov: 24, k: 0.01 }; await speak(v, v.mercies === 1 ? ['Billie: Oops. Net. Silly me. Doesn\u2019t count, I wasn\u2019t ready.', 'Umpire: Let. Miss Marsh will try.'] : ['Billie: I can\u2019t. Don\u2019t make me win. I won\u2019t.', 'Umpire: Miss Marsh will play properly, or we shall do both.']); v.focus = null; v.sim.hold = false; })()); }
+        if (e.type === 'hit') {
+          const L = { 9: ['Billie', 'Oh. This is a good one.'], 13: ['Billie', 'Don\u2019t stop.'], 16: ['Umpire', 'Miss Marsh. Play properly.'], 19: ['Billie', 'I am.'], 21: ['Umpire', 'Steward.'], 25: ['Billie', 'It didn\u2019t \u2014 did you hear that? It didn\u2019t go!'], 29: ['Umpire', 'Again.'], 32: ['Billie', 'They can\u2019t. They can\u2019t do it while it\u2019s going!'], 35: ['', 'On the stage, somebody has stood up.'], 38: ['Billie', 'Hit it to me. Hit it to me.'] }[n]; if (L) { ui.sub(L[1], { who: L[0], ms: 2300, y: L[0] === 'Billie' }); if (L[0] === 'Umpire') audio.say({ 16: 'play properly', 21: 'steward', 29: 'again' }[n], { pitch: 84, wrong: n > 20 ? 0.7 : 0 }); else if (L[0]) v.far.talking = 1; } if (n === 13) v.far.setMood('worry'); if (n === 25) v.far.setMood('laugh');
+          if (n === 21) { const s = S.spot(V3(0, 1.62, -1.95), -Math.PI / 2); go(S.go(s.x + 0.25, s.z, s.ry, 1.7).then(() => { if (v.sim.phase === 'rally' && v.sim.strokes > 20) { S.aim(v.head()); v.aiming = true; } })); } if (v.aiming) { S.aim(v.head()); if (n >= 24 && n % 2 === 0) { audio.click(0.3); S.kick = 0.05; } } if (n >= 33) { const d = Object.values(v.H.dead); const g = d[(n - 33) * 2], g2 = d[(n - 33) * 2 + 1]; for (const q of [g, g2]) if (q) go(tween(1.2, k => { q.position.y = 0.34 * k; q.scale.y = 1 + 0.12 * k; })); } if (n === 40) v.love = true;
+        }
+        if ((e.type === 'point' || e.type === 'mercy') && v.sim.strokes >= 9) { v.aiming = false; S.aim(null); if (v.sim.strokes > 20) go(S.go(S.home.x, S.home.z, S.home.ry, 1.6)); for (const q of Object.values(v.H.dead)) { q.position.y = 0; q.scale.y = 1; } }
       } } },
-  { id: 'varga', court: 'shed', games: 3, title: 'QUARTER-FINAL', where: 'The Shed', sim: { server: 1 }, nerves: 0.25,
-    hooks: {
-      start(v) { v.farSilent = true; v.nextBlink = 0.5; v.C.tubes[3].sick = true; v.far.snapHead = true; },
-      event(v, e) {
-        if (e.type === 'hit' && e.i === 1) { e.muted = true; v.blink = true; } if (e.type === 'hit' && e.i === 0) v.nextBlink = Math.min(v.nextBlink, 0.12); if (e.type === 'bounce' && e.z < 0) e.muted = true;
-        if (e.type === 'game') { const on = v.C.tubes.filter(t => t.on > 0 && Math.abs(t.z) > 6), n = v.sim.score.games[0] + v.sim.score.games[1]; for (const [i, t] of on.sort(() => Math.random() - 0.5).slice(0, n > 1 ? 3 : 2).entries()) after(v, 0.8 + i * 0.5, () => { v.C.setTube(t, 0); audio.clunk(0.5, t.side ? -0.2 : 0.3); }); }
-        if (e.type === 'match') for (const t of v.C.tubes) t.sick = false;
-      },
-      tick(v, dt) { chatter(v, 'varga'); v.nextBlink -= dt; if (v.nextBlink <= 0) { v.blink = true; v.nextBlink = 0.45 + Math.random() * 0.5; } v.C.strobe = v.dark > 0 ? (game.settings.calm ? 0.88 : 0.4) : 1; v.dark = (v.dark || 0) - dt; },
-      far(v, q, dt) { // she is never seen to move
-        v.held = (v.held || 0) + dt; if (!v.blink && v.sim.phase === 'rally') { v.far.lookAt(v.near.root.position, 1, 2.6); return; } if (v.blink) { v.dark = 0.07; v.blink = false; }
-        animatePlayer(v.far, { ...q, vx: 0, vz: 0 }, v.sim.ball, Math.max(v.held, 0.3), { plan: q.plan, still: true, tossing: v.sim.phase === 'toss' && v.sim.score.server === 1 }); v.held = 0; v.far.lookAt(v.near.root.position, 1, 2.6);
-      },
-      board(v, r) { const n = v.sim.score.total; if (n < 6) return r; const k = Math.floor(n / 2) % 5; if (k === 1) return [r[1], r[0]]; if (k === 2) return [{ ...r[0], points: 45 }, { ...r[1], games: 31, points: 0 }]; if (k === 3) return [{ ...r[0], name: 'VARGA' }, { ...r[1], name: 'VARGA' }]; if (k === 4) return [{ ...r[0], games: 0, points: 0 }, { ...r[1], games: 1974, points: '' }]; return r; },
-      call(v, e) { if (e.res === 'point' && v.sim.score.call() === 'deuce' && !v.deuced) { v.deuced = true; v.ump('Deuce'); after(v, 1.5, () => v.ump('Deuce', 'deuce', { pitch: 74 })); after(v, 3, () => v.ump('Deuce', 'deuce', { pitch: 58, rate: 0.75, wrong: 0.5 })); return false; } },
-    } },
-  { id: 'moss', court: 'red', games: 3, title: 'SEMI-FINAL', where: 'The Red Court', sim: { multiply: true }, nerves: 0.5,
-    hooks: {
-      start(v) { v.farFps = 12; },
-      event(v, e) {
-        if (e.type === 'hit' && e.i === 1 && v.pre === v.sim.strokes - 1) { e.muted = true; v.pre = -1; }
-        if (e.type === 'extra' && e.n === 1) after(v, 0.9, () => ui.sub('He walks back to the baseline. He is also still standing where he was.', { ms: 3600 }));
-        if (e.type === 'game') after(v, 1.6, () => { v.C.power(0); audio.clunk(1); after(v, 0.55, () => { v.C.power(1); audio.clunk(0.6); }); });
-        if (e.type === 'point') { v.env.u.uFogR.value.y = Math.max(58, 84 - v.sim.score.total * 1.2); v.crowdMode = v.sim.score.total > 12 ? 'you' : v.sim.score.total > 6 ? 'some' : 'ball'; }
-      },
-      tick(v) { // the sound of him hitting it begins to arrive before he hits it
-        chatter(v, 'moss'); const s = v.sim, q = s.p[1]; if (s.phase === 'rally' && s.last === 0 && s.score.total >= 6 && !q.leave && q.plan && q.eta < 0.26 && v.pre !== s.strokes) { v.pre = s.strokes; audio.hit({ power: 0.5, pan: clamp(q.x / 7, -0.8, 0.8), dist: 0.75 }); }
-      },
-    } },
-  { id: 'billie', court: 'centre', games: 3, title: 'THE FINAL', where: 'Centre Court', sim: { kind: true }, nerves: 0,
-    hooks: {
-      start(v) { v.names[1] = 'MARSH'; v.noteMax = 0.55; v.warm = 0; v.o.farLive = true; },
-      event(v, e) {
-        const n = v.sim.strokes;
-        if (e.type === 'mercy') { v.mercies = (v.mercies || 0) + 1; v.ump('Let', 'let', { rate: 0.8 }); after(v, 1.3, () => ui.sub(['My fault. I moved. Play it again.', 'No. Hindrance. Something in my eye. Again.', 'I told you I wasn\u2019t going to win.', 'Again.'][Math.min(3, v.mercies - 1)], { who: 'Billie', ms: 2800 })); }
-        if (e.type === 'hit' && n >= 8) { const L = { 8: ['Billie', 'Oh. This is a good one.'], 12: ['Billie', 'Don\u2019t stop.'], 17: ['Umpire', 'Miss Marsh. Play properly.'], 21: ['Billie', 'I am.'], 25: ['', 'People are standing up. People are leaving.'], 29: ['Umpire', 'Somebody has to\u2014'], 33: ['Billie', 'I can hear the sea. Can you hear it?'], 37: ['Billie', 'Hit it to me. Hit it to me.'] }[n]; if (L) ui.sub(L[1], { who: L[0], ms: 2400, y: L[0] === 'Billie' }); if (L?.[0] === 'Umpire') audio.say(n === 17 ? 'play play' : 'no no', { pitch: 70, wrong: 0.8 }); const S = v.C.seats, k = Math.ceil(S.length / 31); for (let i = 0, c = 0; i < S.length && c < k; i++) { const s = S[(i * 37) % S.length]; if (!s.gone) { s.gone = true; c++; } } audio.bed('crowd', 0.16 * clamp(1 - (n - 8) / 22), 0.5); }
-        if (e.type === 'hit' && n === 40) { v.love = true; }
-        if (e.type === 'ready' && v.emptied) { for (const s of v.C.seats) if (!s.next) s.gone = false; audio.seat(0, 1); audio.seat(0.4, 0.8); audio.bed('crowd', 0.16, 0.4); v.emptied = false; if (!v.toldBack) { v.toldBack = true; after(v, 0.6, () => ui.sub('They have all come back.', { ms: 2200 })); } }
-        if (e.type === 'point' || e.type === 'mercy') v.emptied = v.sim.strokes >= 8;
-      },
-      tick(v, dt) { chatter(v, 'billie'); const k = v.sim.phase === 'rally' ? clamp((v.sim.strokes - 7) / 33) : 0; v.warm += (k - v.warm) * Math.min(1, dt * 1.5); v.C.warm(v.warm); v.grade.high = [1.06 + v.warm * 0.12, 1.02 + v.warm * 0.08, 0.95 - v.warm * 0.05]; },
-    } },
-  { id: 'champion', court: 'flat', games: 3, title: '', where: 'The Flat', sim: { server: 1 }, nerves: 0.7, voice: { pitch: 60, rate: 0.72, wrong: 0.9 },
-    hooks: {
-      voice: { pitch: 60, rate: 0.72, wrong: 0.9 },
-      start(v) { v.names[1] = v.names[0]; v.noteWrong = 1; v.noteMax = 0.2; v.camBreath = 1; v.crowdMode = 'you'; v.unison = 1; v.boardFoot = 'ONE COURT'; v.far.setMood('blank'); v.far.drain(1); v.heart = 0.35; v.heartRate = 1.25; },
-      event(v, e) { if (e.type === 'hit') audio.heart(0.7); if (e.type === 'game') { v.boardFoot = ['ONE COURT', 'ONE LIFE', 'ONE COURT', 'SIT DOWN', 'ONE LIFE'][(v.sim.score.games[0] + v.sim.score.games[1]) % 5]; } if (e.type === 'point') { v.wet = clamp(v.sim.score.total / 24); v.heartRate = 1.25 - v.wet * 0.6; } },
-      tick(v, dt) { chatter(v, 'champion'); v.w = (v.w || 0) + ((v.wet || 0) - (v.w || 0)) * dt * 0.3; v.C.water(v.w); v.noRing = v.sim.score.games[0] + v.sim.score.games[1] >= 2; if (v.sim.phase === 'ready' && v.breathN !== v.sim.score.total) { v.breathN = v.sim.score.total; audio.breath(true, 0.8, 0.2); after(v, 0.9, () => audio.breath(false, 0.8, 0.2)); } },
-      hud(v, r) { return { rows: [{ ...r[0], live: true }, { ...r[1], live: false }] }; },
-    } },
 ];
-export { after };
+
+// The table on the right. Sonny Kitts, twenty-two, one game down. One round in the gun.
+async function kitts(v) {
+  const T = v.H.sides[1], K = T.P[1], s = v.sim; await run(() => s.phase !== 'rally' || s.strokes > 3); const g = T.gun(1, true, game, { quick: true }); let bang = false; run(() => T.over || v.dead).then(() => { bang = true; }).catch(() => {}); await run(() => bang); if (v.dead) return; s.hold = true; v.frozen = true; v.mute = true; v.noPulse = true; v.play(0); v.shake = 0.05; ui.sub(null);
+  audio.panic(9); for (const x of v.H.sides) if (x !== T) { x.on = false; x.react(0, ['cover', 'stand', 'up'][x.x & 1 ? 0 : 1], 'scream'); x.react(1, ['stand', 'cover'][x.z < -2 ? 1 : 0], 'scream'); x.P[0].look3 = x.P[1].look3 = { x: 3.4, y: 0.6, z: -1.9 }; } v.manual = true; v.far.setMood('fear'); v.far.set(POSE.stand(0), 1); for (let i = 0; i < 20; i++) v.far.lookAt({ x: 3.4, y: 0.6, z: -1.9 }, 1);
+  await turn(v, () => K.head.getWorldPosition(V3()), 3.1, 30); ui.lens(5); v.focus = { at: () => v.head(), fov: 22, k: 0.01 }; v.far.lookAt(v.eye, 1); await wait(0.6); for (let i = 0; i < 12; i++) v.far.lookAt(v.eye, 1); await speak(v, ['Pruitt: That\u2019s \u2014 that isn\u2019t a \u2014', 'Pruitt: That\u2019s a real one.']); v.focus = { at: () => V3(-1.75, 1.25, 0), fov: 26, k: 0.01 }; audio.say('quiet please', { pitch: 82, pan: -0.4 }); await speak(v, ['Umpire: Quiet, please. A game lost is one round. Two games, two. The match, all six.', 'Umpire: Nobody is to leave the table. Play a let.']);
+  for (const x of v.H.sides) if (x !== T) { x.react(0, null, 'fear'); x.react(1, null, 'cry'); x.on = true; x.wait = 1.5; } v.known = true; v.focus = null; v.manual = false; v.frozen = false; v.mute = false; v.noPulse = false; v.base = 0.34; v.play(1); s.phase = 'dead'; s.hold = false; s.timer = 0.5; s.next = () => s.startPoint(); v.busy = false; void g;
+  later(v, 16, () => go(v.H.sides[2].gun(1, true, game))); later(v, 38, () => go(v.H.sides[0].gun(1, false, game))); later(v, 62, () => go(v.H.sides[4].gun(1, true, game))); later(v, 84, () => go(v.H.sides[0].gun(1, true, game).then(() => v.H.sides[0].P[0].setMood('cry')))); later(v, 105, () => go(v.H.sides[3].gun(1, true, game)));
+}
+// Nora Szabo makes a run for it.
+async function szabo(v) {
+  const T = v.H.sides[2], P = T.P[1], S = T.st, s = v.sim; await run(() => s.phase !== 'rally' || s.strokes > 4); T.on = false; T.over = true; P.gone = true; P.setMood('scream'); audio.scream(CAST.szabo.voice * 1.4, { dist: 0.4 }); v.frozen = true; v.play(0); v.noPulse = true; v.focus = { at: () => P.head.getWorldPosition(V3()), fov: 36, k: 0.002 }; ui.sub('No. No. I\u2019m not. I\u2019m NOT.', { who: 'Szabo', ms: 2200 }); let t = 0, st = 0; const A = V3(0, 0, -7.2), W = [V3(-1.7, 0, -5.4), V3(-1.25, 0, -1.4)]; P.root.position.copy(A); let i = 0; S.look = P.root.position; const face = Math.atan2(-1, 1);
+  await run(dt => { t += dt; const g = W[i], p = P.root.position, d = g.clone().sub(p); if (d.length() < 0.12) { if (++i > 1) return true; return false; } p.addScaledVector(d.normalize(), dt * 4.4); P.root.rotation.y = Math.atan2(d.x, d.z); P.ph = (P.ph || 0) + dt * 15; P.t += dt; P.set({ ...legs(P.ph, 4.6, 0), spine: [0.3, 0, 0], shR: [Math.sin(P.ph) * 0.9, 0, -0.2], shL: [-Math.sin(P.ph) * 0.9, 0, 0.2], elR: [-1.3, 0, 0], elL: [-1.3, 0, 0] }, 0.6); if ((st += dt) > 0.22) { st = 0; audio.step('wood', 1, -0.3); } if (i === 1 && !S.head) { S.P.root.rotation.y = 0.25; S.aim(P.head.getWorldPosition(V3())); } if (S.head) S.aim(P.head.getWorldPosition(V3())); return false; });
+  void face; S.fire(); audio.shot({ pan: -0.2, dist: 0.1 }); audio.splat(-0.2, 1.2); const h = P.head.getWorldPosition(V3()); P.shoot('R'); v.gore.shot(h, { x: 0.25, y: 0.1, z: 0.95 }); ui.lens(18); v.shake = 0.06; fall(P, 'front'); P.gone = true; v.bleed(); S.aim(null); audio.panic(4); v.far.setMood('scream'); v.focus = { at: () => P.head.getWorldPosition(V3()), fov: 34, k: 0.004 }; T.react(0, 'cover', 'cry'); await wait(2.6); v.focus = { at: () => V3(-1.75, 1.6, 0), fov: 28, k: 0.01 }; await speak(v, ['Umpire: Miss Szabo retires. Play a let.']); v.focus = null; v.known = true; v.noPulse = false; v.frozen = false; v.play(1); s.phase = 'dead'; s.timer = 0.4; s.hold = false; s.next = () => s.startPoint(); v.busy = false; v.far.setMood('fear');
+  later(v, 25, () => go(v.H.sides[1].gun(1, false, game))); later(v, 48, () => go(v.H.sides[0].gun(1, true, game))); later(v, 70, () => go(v.H.sides[1].gun(1, true, game)));
+}
+// Moss goes for the window. They do not kill him: he has a match to finish.
+async function kneecap(v) {
+  const F = v.far, S = v.H.stewards[0]; v.manual = true; v.play(0); v.noHand = true; v.focus = { at: () => v.head().add(V3(0, -0.3, 0)), fov: 40, k: 0.003, eye: [0.7, 1.5, 0.2] }; F.setMood('grit'); await speak(v, ['Moss: Sod this. SOD this \u2014']); F.setMood('scream'); let st = 0; const W = V3(3.1, 0, -4.6);
+  await run(dt => { const p = F.root.position, d = W.clone().sub(p); if (d.length() < 0.15) return true; p.addScaledVector(d.normalize(), dt * 4.2); F.root.rotation.y = Math.atan2(d.x, d.z); F.ph = (F.ph || 0) + dt * 15; F.set({ ...legs(F.ph, 4.6, 0), spine: [0.3, 0, 0], shR: [Math.sin(F.ph) * 0.9, 0, -0.2], shL: [-Math.sin(F.ph) * 0.9, 0, 0.2], elR: [-1.3, 0, 0], elL: [-1.3, 0, 0] }, 0.6); if ((st += dt) > 0.22) { st = 0; audio.step('wood', 1, 0.4); } const k = F.j.knL.getWorldPosition(V3()), r = S.P.root; r.rotation.y = Math.atan2(k.x - r.position.x, k.z - r.position.z) + 0.1; S.aim(k); return false; });
+  const k = F.j.knL.getWorldPosition(V3()); S.fire(); audio.shot({ pan: 0.4, dist: 0.12 }); audio.splat(0.4); v.gore.burst(k, { x: 0.5, y: 0.2, z: -0.8 }, 130, 4.5, 0.5); v.gore.chunks(k, { x: 0.4, y: 0.4, z: -0.6 }, 12); v.gore.pool(k.x, 0, k.z, 0.8, 5); audio.scream(CAST.moss.voice * 2.1, { g: 0.6 }); v.focus = { at: () => F.root.position.clone().add(V3(0, 0.62, 0)), fov: 42, k: 0.004, eye: [1.75, 0.95, -2.7], ek: 0.01 }; v.env.light(2.6, 2.6, -4.2, 0xfff0d2, 1.9, 5); v.env.sync(); v.shake = 0.05; for (const n of ['knL', 'hpL', 'anL']) for (const o of F.parts[n] || []) { const c = o.geometry.attributes.color; for (let i = 0; i < c.count; i++) if (Math.random() < 0.6 * blood.k) c.setXYZ(i, 0.42, 0.03, 0.05); c.needsUpdate = true; } let t = 0; const y = Math.atan2(1.75 - F.root.position.x, -2.7 - F.root.position.z) - 0.5; await run(dt => { t += dt; F.t += dt; F.set({ ...POSE.kneel(F.t), spine: [0.45, 0, 0], shL: [-0.35, -0.2, 0], shR: [-0.55, 0.6, 0], elL: [-0.7, 0, 0], elR: [-0.9, 0, 0], neck: [-0.5, 0, 0] }, 0.25); F.root.rotation.y += (y - F.root.rotation.y) * Math.min(1, dt * 7); return t > 1.7; }); S.aim(null); audio.scream(CAST.moss.voice * 1.8, { g: 0.4 }); await speak(v, ['Moss: My leg my leg my LEG \u2014', 'Umpire: Mr Moss will continue.']); await tween(0.5, q => { game.fade = 1 - q; }); for (let i = 0; i < 12; i++) v.gore.smear(3 - i * 0.26, -4.4 + i * 0.2, 0.9, 0.35); v.limp = 1; v.sim.opp.speed *= 0.74; v.sim.opp.flub *= 1.15; F.at(0, -1.95, 0); F.setMood('cry'); v.sim.p[1].x = 0; v.manual = false; v.noHand = false; v.focus = null; audio.dragging(1.4); await wait(1.5); await tween(0.5, q => { game.fade = q; }); v.crying = true;
+}
+// A photograph, propped on her side of the net.
+function photo(v) { v.photo = v.H.picture?.(0.42, -0.22); }
+void falling;
