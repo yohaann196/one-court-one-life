@@ -4,9 +4,9 @@ import { input } from './input.js';
 import { ui } from './ui.js';
 import { audio } from './audio/audio.js';
 
-const KEY = 'one-court-one-life-2';
+const KEY = 'one-court-one-life-3';
 export const DEFAULT = { chapter: 0, name: 'ARLEN', found: [], deaths: 0, flags: {}, best: 0 };
-export const SETTINGS = { volume: 0.8, sens: 1, assist: 1, invert: false, calm: false, to: 5, gore: 1 };
+export const SETTINGS = { volume: 0.8, music: 0.7, sens: 1, big: 0, invert: false, calm: false, to: 5, gore: 1 };
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
 export const game = {
@@ -16,7 +16,7 @@ export const game = {
     let last = performance.now(); const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; this.tick(dt); }; requestAnimationFrame(loop);
     input.onBlur = () => { if (this.view?.pausable && !this.paused) this.pause?.(); };
   },
-  apply() { blood.k = this.settings.gore; audio.volume(this.settings.volume); input.sens = this.settings.sens; },
+  apply() { blood.k = this.settings.gore; audio.volume(this.settings.volume); audio.musicVolume(this.settings.music); input.sens = this.settings.sens; },
   store() { try { localStorage.setItem(KEY, JSON.stringify({ save: this.stored, settings: this.settings, endings: this.endings })); } catch { /* private window: play on without saving */ } },
 
   tick(dt) {

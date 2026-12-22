@@ -77,6 +77,14 @@ export const ui = {
   },
   nocard() { $('card').hidden = true; $('cardtext').hidden = true; this.ct = null; },
 
+  // ---- the credits. Going up. Any key hurries them along.
+  async credits(blocks) {
+    const c = $('credits'), box = el('div'); let k = 1; this.busy = true; box.append(...blocks.map(b => b.big ? el('h1', { textContent: b.big }) : b.h ? el('h2', { textContent: b.h }) : b.p ? el('p', { textContent: b.p }) : b.gap ? el('p', { className: 'gap' }) : el('div', { className: 'who' }, el('b', { textContent: b.a }), el('span', { textContent: b.b }), ...(b.c ? [el('em', { textContent: b.c })] : [])))); c.replaceChildren(box); c.hidden = false;
+    const H = innerHeight, L = box.offsetHeight, v = H / 11; let y = H, last = performance.now(); const arm = () => { this.wait = () => { k = k === 1 ? 7 : 1; arm(); }; }; arm(); c.onclick = () => this.act();
+    await new Promise(r => { const f = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; y -= v * dt * k; box.style.transform = `translateY(${y}px)`; if (c.hidden) return r(); if (y > (H - 0) / 2 - L) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
+    let go; const t = setTimeout(() => go(), 3200); await new Promise(r => { go = r; this.wait = () => { clearTimeout(t); r(); }; }); this.wait = null; c.hidden = true; this.busy = false;
+  },
+
   // ---- a document: set in type, at document-texture resolution
   async doc(d) {
     const W = 250, H = 330, c = $('doc').querySelector('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = W; c.height = H; this.busy = true; audio.paper();
@@ -93,5 +101,5 @@ export const ui = {
     }
     $('doc').hidden = true; this.busy = false;
   },
-  clear() { for (const i of ['bug', 'tip', 'prompt', 'sub', 'talk', 'doc', 'menu']) $(i).hidden = true; this.nocard(); this.bars(false); this.lids(false); this.lens(0); this.wait = null; this.nav = null; this.busy = false; },
+  clear() { for (const i of ['credits', 'bug', 'tip', 'prompt', 'sub', 'talk', 'doc', 'menu']) $(i).hidden = true; this.nocard(); this.bars(false); this.lids(false); this.lens(0); this.wait = null; this.nav = null; this.busy = false; },
 };

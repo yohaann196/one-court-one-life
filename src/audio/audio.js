@@ -1,18 +1,12 @@
-// All sound in the game is made here, at run time.
+// Every sound is made here, at run time, except the music: that is Kevin MacLeod's (see assets/music/CREDITS.txt).
 import { speak } from './voice.js';
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
-const mtof = m => 440 * 2 ** ((m - 69) / 12);
-
-// Forty notes. One per stroke. [melody, chord] with a chord every fourth.
-const MEL = [66, 74, 73, 71, 71, 74, 79, 78, 78, 69, 74, 76, 73, 76, 69, 73, 71, 76, 79, 78, 74, 78, 71, 74, 79, 78, 74, 71, 73, 76, 78, 81, 83, 79, 74, 76, 78, 76, 74, 74];
-const CH = [[47, 54, 62], [43, 50, 59], [50, 57, 66], [45, 52, 61], [40, 52, 59], [47, 54, 62], [43, 55, 62], [45, 57, 64], [43, 50, 59], [38, 50, 57]];
-
 class Audio {
-  constructor() { this.vol = 0.8; this.loops = {}; this.voices = new Map(); }
+  constructor() { this.vol = 0.8; this.mvol = 0.8; this.loops = {}; this.tracks = new Map(); this.voices = new Map(); }
   start() {
     if (this.c) { this.c.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    this.build(new C()); if (this.wantSpace) this.space(this.wantSpace); if (this.want) this.beds(this.want);
+    this.build(new C()); if (this.wantSpace) this.space(this.wantSpace); if (this.want) this.beds(this.want); if (this.wantMus) { const w = this.wantMus; this.wantMus = null; this.music(...w); }
   }
   build(c) {
     this.c = c; const g = (v, to) => { const n = c.createGain(); n.gain.value = v; n.connect(to); return n; };
@@ -21,11 +15,8 @@ class Audio {
     lim.curve = cv; const half = c.createGain(); half.gain.value = 0.5; this.comp.connect(half).connect(lim).connect(c.destination);
     this.master = g(this.vol, this.comp);
     this.wet = g(0.9, this.master); this.rev = c.createConvolver(); this.rev.connect(this.wet);
-    this.sfx = g(1, this.master); this.sfxSend = g(0.25, this.rev); this.amb = g(0.9, this.master); this.mus = g(0.75, this.master); this.musSend = g(0.5, this.rev);
-    // tape: everything musical goes through a slightly wrong transport
-    this.tape = c.createDelay(0.1); this.tape.delayTime.value = 0.03; this.wow = c.createOscillator(); this.wow.frequency.value = 0.43; this.wowG = c.createGain(); this.wowG.gain.value = 0.0011; this.wow.connect(this.wowG).connect(this.tape.delayTime); this.wow.start();
-    this.flut = c.createOscillator(); this.flut.frequency.value = 6.1; const fg = c.createGain(); fg.gain.value = 0.00007; this.flut.connect(fg).connect(this.tape.delayTime); this.flut.start();
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600; this.tape.connect(lp); lp.connect(this.mus); lp.connect(this.musSend);
+    this.sfx = g(1, this.master); this.sfxSend = g(0.25, this.rev); this.amb = g(0.9, this.master); this.musV = g(this.mvol * 0.8, this.master); this.mus = g(1, this.musV); // volume; then whatever a gunshot does to it
+    this.musF = c.createBiquadFilter(); this.musF.type = 'lowpass'; this.musF.frequency.value = 16000; this.musF.Q.value = 0.5; this.musT = g(1, this.mus); this.musF.connect(this.musT);
     this.white = this.noise(2, 0); this.brown = this.noise(4, 1); this.space('room');
   }
   noise(sec, brown) { const c = this.c, b = c.createBuffer(1, sec * c.sampleRate, c.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + 0.02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w; }
@@ -39,6 +30,7 @@ class Audio {
     this.rev.buffer = b; this.sfxSend.gain.value = send;
   }
   volume(v) { this.vol = v; if (this.c) this.master.gain.setTargetAtTime(v, this.c.currentTime, 0.05); }
+  musicVolume(v) { this.mvol = v; if (this.c) this.musV.gain.setTargetAtTime(v * 0.8, this.c.currentTime, 0.05); }
   duck(v, t = 0.4) { if (this.c) { this.amb.gain.setTargetAtTime(v * 0.9, this.c.currentTime, t); } }
 
   out(gain, pan = 0, bus = this.sfx, send = this.sfxSend, sendK = 1) { const c = this.c, g = c.createGain(); g.gain.value = gain; let n = g; if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); n = p; } n.connect(bus); if (send && sendK) { const s = c.createGain(); s.gain.value = sendK; n.connect(s); s.connect(send); } return g; }
@@ -69,7 +61,7 @@ class Audio {
     if (far < 0.4) this.deafen(far < 0.12 ? 1 : 0.5);
   }
   deafen(k = 1) { // everything goes underwater, and one note stays
-    const c = this.c, t = c.currentTime, d = 3.6 * k; for (const b of [this.amb, this.mus]) { b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0.05, t, 0.02); b.gain.setTargetAtTime(b === this.amb ? 0.9 : 0.75, t + d * 0.6, 0.9); } const o = this.out(0.09 * k, 0, this.sfx, null); this.tone(o, t + 0.05, { f: 4130, a: 0.08, d, g: 1 }); this.tone(o, t + 0.05, { f: 4137, a: 0.1, d: d * 0.8, g: 0.7 });
+    const c = this.c, t = c.currentTime, d = 3.6 * k; for (const b of [this.amb, this.mus]) { b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0.05, t, 0.02); b.gain.setTargetAtTime(b === this.amb ? 0.9 : 1, t + d * 0.6, 0.9); } const o = this.out(0.09 * k, 0, this.sfx, null); this.tone(o, t + 0.05, { f: 4130, a: 0.08, d, g: 1 }); this.tone(o, t + 0.05, { f: 4137, a: 0.1, d: d * 0.8, g: 0.7 });
   }
   click(pan = 0) { if (!this.c) return; const t = this.c.currentTime, o = this.out(1.5, pan, this.sfx, this.sfxSend, 2.4); this.burst(o, t, { f: 3100, q: 2.5, a: 0.0004, d: 0.014, g: 1.2 }); this.tone(o, t, { f: 1450, f2: 900, d: 0.02, g: 0.7, type: 'square' }); this.tone(o, t, { f: 420, d: 0.05, g: 0.5 }); this.tone(o, t + 0.004, { f: 5200, d: 0.12, g: 0.06 }); }
   cock(pan = 0) { if (!this.c) return; const t = this.c.currentTime, o = this.out(0.95, pan, this.sfx, this.sfxSend, 1.8); for (const [d, f, g] of [[0, 2300, 0.6], [0.055, 1700, 0.8], [0.13, 2700, 1.1]]) { this.burst(o, t + d, { f, q: 4, a: 0.0005, d: 0.016, g }); this.tone(o, t + d, { f: f * 0.4, d: 0.022, g: g * 0.5, type: 'square' }); } }
@@ -90,8 +82,6 @@ class Audio {
   yelp(f = 260, o = {}) { this.throat([[0.03, 1.1, 0.8], [0.09, 1.5, 1], [0.08, 1, 0.1]], { f, v: [720, 1300, 2800], g: 0.4, ...o }); }
   panic(n = 7, spread = 1) { for (let i = 0; i < n; i++) setTimeout(() => Math.random() < 0.6 ? this.scream(230 + Math.random() * 260, { pan: (Math.random() * 2 - 1) * spread, dist: 0.4 + Math.random() * 0.4, g: 0.3 }) : this.yelp(160 + Math.random() * 180, { pan: Math.random() * 2 - 1, dist: 0.5 }), 90 + Math.random() * 900); }
   breathing(g = 1, fast = 1) { this.breath(true, g * 1.4); setTimeout(() => this.breath(false, g * 1.5), 420 / fast); }
-  // ---- the pulse under a match. level 0..1 ----
-  pulse(level) { this.pl = level; if (!this.c || this.pt || !level) return; this.pn = 0; this.pw = this.c.currentTime + 0.05; this.pt = setInterval(() => { if (!this.pl) { clearInterval(this.pt); this.pt = 0; return; } const beat = 60 / (108 + this.pl * 34) / 2; if (this.pw < this.c.currentTime - 0.3) this.pw = this.c.currentTime; while (this.pw < this.c.currentTime + 0.16) { const n = this.pn++ % 16, t = this.pw, L = this.pl, o = this.po ||= this.out(1, 0, this.mus, this.musSend, 0.12); if (n % 8 === 0 || (L > 0.45 && n % 8 === 3) || (L > 0.75 && n % 8 === 6)) this.tone(o, t, { f: 92, f2: 38, d: 0.17, g: 0.5 + L * 0.35 }); if (n % 2 === 1 && L > 0.25) this.burst(o, t, { type: 'highpass', f: 7000, d: 0.018, g: 0.06 + L * 0.1 }); if (L > 0.55 && n % 8 === 4) this.burst(o, t, { f: 1900, q: 1, d: 0.06, g: 0.2 * L }); if (n % 4 === 0) this.tone(o, t, { f: [49, 49, 58.3, 46.2][this.pn >> 6 & 3], d: beat * 3, g: 0.12 + L * 0.12, type: 'sawtooth' }); this.pw += beat; } }, 50); }
 
   step(surf = 'lino', g = 1, pan = 0) {
     if (!this.c) return; const t = this.c.currentTime, o = this.out(0.62 * g * (0.8 + Math.random() * 0.4), pan, this.sfx, this.sfxSend, 1.2), r = 0.9 + Math.random() * 0.2;
@@ -155,20 +145,16 @@ class Audio {
   }
 
   // ---- music ----
-  piano(m, g = 0.4, pan = 0, when = 0, bend = 0) {
-    if (!this.c) return; const c = this.c, t = c.currentTime + when, f = mtof(m) * 2 ** (bend / 1200), p = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); if (p.pan) p.pan.value = pan; p.connect(this.tape);
-    const D = clamp(5.2 - (m - 40) * 0.055, 1.6, 6); [[1, 1], [2.003, 0.42], [3.009, 0.2], [4.02, 0.11], [5.04, 0.05]].forEach(([h, a], i) => { if (f * h > 9000) return; this.tone(p, t, { f: f * h, a: 0.004, d: D / (1 + i * 0.7), g: a * g * 0.34 }); }); this.tone(p, t, { f: f * 1.0018, a: 0.006, d: D * 0.8, g: g * 0.17 }); this.burst(p, t, { f: 900, d: 0.03, g: g * 0.1 });
+  // One piece at a time, looped, each end folded into the beginning so that you cannot hear the join. null: silence.
+  async track(name, once) {
+    if (this.tracks.has(name)) return this.tracks.get(name); const p = (async () => { const r = await fetch(new URL(`../../assets/music/${name}.mp3`, import.meta.url)); if (!r.ok) throw new Error(`music ${name}: ${r.status}`); const b = await this.c.decodeAudioData(await r.arrayBuffer()), F = Math.floor(5 * b.sampleRate), N = b.length; if (once) return b; for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch), head = d.slice(0, F); for (let i = 0; i < F; i++) { const k = i / F * Math.PI / 2; d[N - F + i] = d[N - F + i] * Math.cos(k) + head[i] * Math.sin(k); } } return b; })();
+    this.tracks.set(name, p); p.catch(() => this.tracks.delete(name)); for (const k of [...this.tracks.keys()].slice(0, -2)) this.tracks.delete(k); return p; // keep two in memory
   }
-  // One stroke of a rally. n counts from 1. Alternates ears, like the ball.
-  note(n, { g = 0.3, wrong = 0 } = {}) {
-    if (!this.c || n < 1) return; const i = (n - 1) % 40, last = n === 40, pan = n % 2 ? 0.45 : -0.45, b = wrong ? (Math.random() - 0.5) * 70 * wrong : 0;
-    this.piano(MEL[i] - (wrong ? 12 : 0), g, pan, 0, b); if (i % 4 === 0) CH[i / 4 | 0].forEach((m, k) => this.piano(m, g * 0.7, -pan * 0.3, k * 0.02, b));
-    if (last) [38, 45, 50, 57, 62, 66, 69, 74].forEach((m, k) => this.piano(m, g * 0.9, (k % 2 ? 1 : -1) * 0.3, 0.05 + k * 0.05));
+  async music(name, { fade = 2.5, g = 1, once = false } = {}) {
+    if (!this.c) { this.wantMus = [name, { fade, g, once }]; return; } if (this.playing === name) return; this.playing = name; const c = this.c, old = this.now; this.now = null; if (old) { old.g.gain.cancelScheduledValues(c.currentTime); old.g.gain.setTargetAtTime(0, c.currentTime, fade / 3); old.s.stop(c.currentTime + fade * 2.2); } if (!name) return;
+    try { const b = await this.track(name, once); if (this.playing !== name) return; const s = c.createBufferSource(), e = c.createGain(); s.buffer = b; if (!once) { s.loop = true; s.loopStart = 5; s.loopEnd = b.duration; } e.gain.setValueAtTime(0, c.currentTime); e.gain.linearRampToValueAtTime(g, c.currentTime + fade); s.connect(e).connect(this.musF); s.start(); this.now = { s, g: e }; } catch (e) { console.warn(e); if (this.playing === name) this.playing = null; } // no music is not a reason to stop
   }
-  theme({ from = 1, to = 16, beat = 0.62, g = 0.42, loop = 0, wrong = 0 } = {}) { // the title always breaks off
-    this.stopTheme(); if (!this.c) return; let n = from; const tick = () => { if (n <= to) { this.note(n, { g, wrong }); n++; this.th = setTimeout(tick, beat * 1000 * (0.97 + Math.random() * 0.06)); } else if (loop) { n = from; this.th = setTimeout(tick, loop * 1000); } }; tick();
-  }
-  stopTheme() { clearTimeout(this.th); }
+  // 0..1. How much of it you can hear past your own pulse.
+  tension(k) { if (!this.c || Math.abs(k - (this.tk ?? -1)) < 0.01) return; this.tk = k; const t = this.c.currentTime; this.musF.frequency.setTargetAtTime(900 * 18 ** Math.min(1, k * 1.15), t, 0.25); this.musT.gain.setTargetAtTime(0.5 + 0.5 * k, t, 0.25); }
 }
 export const audio = new Audio();
-export { MEL, CH };

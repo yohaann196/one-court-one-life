@@ -4,7 +4,7 @@ A psychological horror table tennis game for the browser. Sixteen people are inv
 
 Lose a game and one round goes in. Lose two, two. Lose the match and it is all six. This happens to the person across the net, in front of you, and they would very much like it not to.
 
-It is a real table tennis game: fast rallies, spin, chops, drops, smashes, a two-press serve, and four opponents who play differently. Between rounds you walk around the ward where everybody sleeps, while there are still people in it.
+You play by moving the bat. That is the whole of it: no buttons, no timing meter. Between rounds you walk around the ward where everybody sleeps, while there are still people in it, and find out how they came to be here.
 
 One sitting is roughly half an hour. Four endings. It saves as you go.
 
@@ -22,32 +22,35 @@ Then open http://localhost:5173. Any static file server works too; opening `inde
 
 ## Controls
 
-| | Mouse and keyboard | Gamepad |
-|---|---|---|
-| Move the bat | Mouse, or A and D | Left stick |
-| Drive (and toss, and serve) | Left click, J, Space or Z | A |
-| Chop | Right click, K or X | X |
-| Drop shot | Middle click, L or C | B |
-| Aim | Flick the mouse as you hit, or hold a direction | Left stick |
-| Walk, look | WASD, mouse | Left stick, right stick |
-| Look at something, talk | E | A |
-| Pause | Esc or P | Start |
+| | Mouse and keyboard | iPad, phone | Gamepad |
+|---|---|---|---|
+| Move the bat | Mouse, or WASD / arrows | Thumb anywhere: a stick appears under it | Left stick |
+| Walk, look | WASD, mouse | Left thumb, drag on the right | Left stick, right stick |
+| Look at something, talk | E, or click | *Look* | A |
+| Pause | Esc or P | *Pause* | Start |
 
-Phones and tablets get an on-screen stick and buttons, either way up.
+**Hitting the ball:** get the bat in its way. Touch it and you have hit it. The ball goes where you were swinging: swing left and it goes left. Swing fast and it is a smash; barely move and it drops just over the net. Swing too hard at a low ball and it goes long.
 
-**Hitting the ball:** get the bat behind it and press as the big ring closes on the small one. When the ring turns yellow, that is the moment: faster and cleaner. Anything high, you smash. *Options > Help with timing* makes this easier or turns it off.
+The bat's height looks after itself, and that is the only help there is. Your own shots have no luck in them: the same swing at the same ball always does the same thing. *Options > Size of your bat* makes it easier.
 
 ## Working on it
 
 ```
-src/pong/     the sport: ball flight, scoring, rules, opponents, a bot. No graphics, runs in Node
-src/gfx/      the look: low-resolution renderer, materials, figures, the gun, the blood
-src/audio/    all sound, synthesised, including the umpire
-src/world/    the hall, the ward, the road, the match view
-src/story/    running order, executions, rounds, everything anybody says
-test/         npm test, and a balance table: node test/balance.mjs
+src/pong/      the sport: ball flight, scoring, rules, opponents, a bot. No graphics, runs in Node
+src/gfx/       the look: low-resolution renderer, materials, figures, the gun, the blood
+src/audio/     sound effects and the umpire's voice, all synthesised, and the music player
+src/world/     the hall, the ward, the road, the match view
+src/story/     running order, executions, rounds, everything anybody says, the credits
+assets/music/  the soundtrack
+test/          npm test, and a balance table: node test/balance.mjs
 ```
 
-There are no image, model or sound files. `http://localhost:5173/?ch=N` jumps to a chapter, 0 to 9. `DESIGN.md` explains why it is the way it is and **spoils everything**.
+`http://localhost:5173/?ch=N` jumps to a chapter, 0 to 9. `DESIGN.md` explains why it is the way it is and **spoils everything**.
+
+`.github/workflows/pages.yml` publishes `main` to GitHub Pages, once Pages is switched on under *Settings > Pages* with *GitHub Actions* as the source.
+
+## Credits
+
+Music by [Kevin MacLeod](https://incompetech.com): "Darkest Child", "Decline", "Chase Pulse", "Impending Boom", "Volatile Reaction", "Lost Time", "At Rest" and "Gymnopédie No. 1" (Satie). Licensed under [Creative Commons: By Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened, levelled and looped for this game. Which is which is in `assets/music/CREDITS.txt`.
 
 [Three.js](https://threejs.org) (MIT) is in `vendor/`. The typefaces, Jersey 10 and Old Standard TT, are under the SIL Open Font License; the licences are beside them.

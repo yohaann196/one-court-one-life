@@ -9,6 +9,7 @@ const P = {
   D: { n: [3800, 3400], ms: 16, stop: 26, g: 0.3 }, G: { n: [1900, 1400], ms: 18, stop: 28, g: 0.35 }, B: { n: [800, 900], ms: 12, stop: 26, g: 0.3 }, JH: { n: [3200, 2200], ms: 60, stop: 24, g: 0.35 }, SH: { n: [3000, 2000], ms: 100, g: 0.4 }, _: { n: [1000, 100], ms: 60, g: 0 },
 };
 const W = {
+  miss: 'M IH S', marsh: 'M AA SH', number: 'N AH M B ER', will: 'W IH L', pick: 'P IH K', up: 'AH P', her: 'ER', your: 'Y AO', bat: 'B AE T', walk: 'W AO K', over: 'OW V ER',
   two: 'T UW', three: 'TH R IY', four: 'F AO R', five: 'F AY IY V', six: 'S IH K S', seven: 'S EH V EH N', load: 'L OW D', fire: 'F AY IY ER', eyes: 'AY IY Z', front: 'F R AH N T', next: 'N EH K S T', winner: 'W IH N ER', steward: 'S T UW ER D', leave: 'L IY V', table: 'T EY B AH L', properly: 'P R AA P ER L IY',
   love: 'L AH V', all: 'AO L', fifteen: 'F IH F T IY N', thirty: 'TH ER T IY', forty: 'F AO R T IY', deuce: 'D UW S', advantage: 'AE D V AA N T IH JH', server: 'S ER V ER', receiver: 'R IH S IY V ER',
   game: 'G EY M', set: 'S EH T', match: 'M AE T SH', and: 'AE N D', out: 'AW UW T', fault: 'F AO L T', net: 'N EH T', let: 'L EH T', double: 'D AH B AH L', first: 'F ER S T', second: 'S EH K AH N D', service: 'S ER V IH S',

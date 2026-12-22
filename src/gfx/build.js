@@ -31,7 +31,7 @@ export class Builder {
     const q = (u, v) => ({ ...o, u: s ? u / s : 1, v: s ? v / s : 1 });
     this.wall(m, a, e, b, e, y, t, q(w, h)); this.wall(m, b, c, a, c, y, t, q(w, h));
     this.wall(m, b, e, b, c, y, t, q(d, h)); this.wall(m, a, c, a, e, y, t, q(d, h));
-    this.floor(m, a, c, b, e, t, q(w, d));
+    if (!o.open) this.floor(m, a, c, b, e, t, q(w, d));
     if (y > 0.05) this.ceil(m, a, c, b, e, y, q(w, d));
     if (o.solid) this.solid(a, c, b, e);
   }

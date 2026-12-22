@@ -1,0 +1,14 @@
+All music by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0
+http://creativecommons.org/licenses/by/4.0/
+
+title.mp3    "Darkest Child"        the title
+ward.mp3     "Decline"              the ward
+round1.mp3   "Chase Pulse"          round one
+round2.mp3   "Impending Boom"       the quarter-final
+round3.mp3   "Volatile Reaction"    the semi-final
+dawn.mp3     "At Rest"              the ward, dawn
+final.mp3    "Lost Time"            the final
+credits.mp3  "Gymnopedie No. 1"     the credits (composed by Erik Satie, 1888)
+
+Changes made: some pieces shortened, all levelled to a similar loudness and re-encoded as 96 kbit/s MP3. The game loops them.

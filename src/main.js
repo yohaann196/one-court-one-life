@@ -9,9 +9,9 @@ const S = game.settings, pct = v => Math.round(v * 100) + '%', step = (k, list) 
 const range = (k, a, b, s) => ({ value: () => pct(S[k]), change: d => { let v = +(S[k] + d * s).toFixed(2); if (v > b) v = a; if (v < a) v = a; S[k] = v; game.apply(); game.store(); audio.tick(3); } });
 
 async function options() {
-  await ui.menu('Options', [], [{ label: 'Sound', ...range('volume', 0, 1, 0.1) }, { label: 'Help with timing', ...step('assist', [[1, 'Normal'], [2, 'Generous'], [0, 'None']]) }, { label: 'Points in a game', ...step('to', [[5, '5'], [7, '7'], [11, '11']]) }, { label: 'Blood', ...step('gore', [[1, 'Full'], [0.35, 'Less'], [0, 'None']]) }, { label: 'Look speed', ...range('sens', 0.4, 2, 0.2) }, { label: 'Look up and down', ...step('invert', [[false, 'Normal'], [true, 'Inverted']]) }, { label: 'Flashes and flicker', ...step('calm', [[false, 'Full'], [true, 'Reduced']]) }, 'Back'], { panel: true, back: true });
+  await ui.menu('Options', [], [{ label: 'Sound', ...range('volume', 0, 1, 0.1) }, { label: 'Music', ...range('music', 0, 1, 0.1) }, { label: 'Size of your bat', ...step('big', [[0, 'Normal'], [1, 'Large'], [2, 'Enormous']]) }, { label: 'Points in a game', ...step('to', [[5, '5'], [7, '7'], [11, '11']]) }, { label: 'Blood', ...step('gore', [[1, 'Full'], [0.35, 'Less'], [0, 'None']]) }, { label: 'Look speed', ...range('sens', 0.4, 2, 0.2) }, { label: 'Look up and down', ...step('invert', [[false, 'Normal'], [true, 'Inverted']]) }, { label: 'Flashes and flicker', ...step('calm', [[false, 'Full'], [true, 'Reduced']]) }, 'Back'], { panel: true, back: true });
 }
-async function how() { const L = (input.touch ? HOWT : HOW).map(([a, b]) => `<b>${a}.</b> ${b.replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>')}`); L.push('<b>Games.</b> First to three games. A game is five points, two clear, and sudden death at seven.'); if (!input.touch) L.push('<b>Also.</b> Middle click drops. <kbd>Z X C</kbd> work as the three shots. Gamepads work.'); await ui.menu('How to play', L, ['Back'], { panel: true, back: true }); }
+async function how() { const L = (input.touch ? HOWT : HOW).map(([a, b]) => `<b>${a}.</b> ${b.replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>')}`); L.push('<b>Games.</b> First to three games. A game is five points, two clear, and sudden death at seven.'); if (!input.touch) L.push('<b>Also.</b> <kbd>WASD</kbd> or the arrow keys move the bat too, and so does the stick on a gamepad.'); await ui.menu('How to play', L, ['Back'], { panel: true, back: true }); }
 
 game.pause = async () => {
   const v = game.view; if (game.paused || !v?.pausable) return; if (v.stop) { v.stop(); return; } game.paused = true; const mode = input.mode; input.setMode('menu'); const keep = ui.wait, nav = ui.nav; ui.nav = null; let leave = false;
@@ -20,7 +20,7 @@ game.pause = async () => {
 };
 
 async function title() {
-  const t = new Title(S.gore); ui.clear(); game.fade = 0; game.save = null; await game.show(t, 'menu'); audio.space('hall'); audio.beds({ rain: 0.16, buzz: 0.12 }); t.start(); game.fadeTo(1, 1.8);
+  const t = new Title(S.gore); ui.clear(); game.fade = 0; game.save = null; await game.show(t, 'menu'); audio.space('hall'); audio.beds({ rain: 0.12, buzz: 0.08 }); audio.tension(1); audio.music('title', { fade: 3 }); t.start(); game.fadeTo(1, 1.8);
   for (;;) {
     const c = game.stored, items = []; if (c) items.push({ id: 'cont', label: `Continue: ${CHAPTERS[c.chapter]}` }); items.push({ id: 'new', label: c ? 'New entry' : 'Enter the tournament' }, { id: 'ex', label: 'Just the ping-pong' }, { id: 'how', label: 'How to play' }, { id: 'opt', label: 'Options' });
     const k = items[await ui.menu('', game.endings.length ? [`Endings seen: ${game.endings.length} of 4`] : [], items)].id;
@@ -38,7 +38,7 @@ async function boot() {
   try { game.init(document.getElementById('view')); } catch (e) { console.error(e); document.getElementById('boot').textContent = 'This game needs WebGL, and this browser would not start it.'; return; }
   const q = new URLSearchParams(location.search); window.__game = game; Object.assign(window, { __ui: ui, __audio: audio });
   if (q.has('ch')) { ui.boot(true); game.save = { ...structuredClone(DEFAULT), chapter: +q.get('ch'), ...JSON.parse(q.get('save') || '{}') }; await run(); } // ?ch=7 starts at a chapter
-  else { const b = document.getElementById('boot'); b.innerHTML = '<div style="text-align:center;max-width:80vw;line-height:1.4">This is a horror game about table tennis.<br>People are shot in front of you, up close, with a lot of blood. They beg first.<br>It has sudden loud gunshots and flashes. Blood and flashes can be turned down in Options.<br>Headphones, if you have them.<br><br><span style="color:#d8f03a">Press any key</span></div>'; await new Promise(r => { for (const e of ['keydown', 'pointerup']) addEventListener(e, r, { once: true }); }); audio.start(); ui.boot(true); ui.wait = null; input.q = []; }
+  else { const b = document.getElementById('boot'); b.innerHTML = '<div style="text-align:center;max-width:80vw;line-height:1.4">This is a horror game about table tennis.<br>People are shot in front of you, up close, with a lot of blood. They beg first.<br>It has sudden loud gunshots and flashes. Blood and flashes can be turned down in Options.<br>Headphones, if you have them. Best with a mouse, or on a tablet.<br><br><span style="color:#d8f03a">Press any key</span></div>'; await new Promise(r => { for (const e of ['keydown', 'pointerup']) addEventListener(e, r, { once: true }); }); audio.start(); ui.boot(true); ui.wait = null; input.q = []; }
   for (;;) await title();
 }
 addEventListener('pointerdown', () => audio.start()); addEventListener('keydown', () => audio.start());

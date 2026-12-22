@@ -97,7 +97,7 @@ export class Person {
   }
   m(o) { const m = mat(this.env, o); this.mats.push(m); return m; }
   addRacket() { // a bat. Red one side, black the other
-    const g = new THREE.Group(), k = K(); tube(k, [[0.02, 0.014, 0.012], [-0.1, 0.012, 0.01]], 6, [0.62, 0.45, 0.28]); const n = 12, f = hex(this.look.frame ?? 0xb02a24), tri = (z, c) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, v = [[0, -0.175, z], [Math.sin(a) * 0.082, -0.175 - Math.cos(a) * 0.088, z], [Math.sin(b) * 0.082, -0.175 - Math.cos(b) * 0.088, z]]; if (z > 0) v.reverse(); for (const q of v) { k.p.push(...q); k.n.push(0, 0, Math.sign(z)); k.u.push(0, 0); k.c.push(...c); } } }; tri(0.006, f); tri(-0.006, [0.09, 0.09, 0.1]);
+    const g = new THREE.Group(), k = K(); tube(k, [[0.02, 0.014, 0.012], [-0.1, 0.012, 0.01]], 6, [0.62, 0.45, 0.28]); const n = 12, f = hex(this.look.frame ?? 0xb02a24), tri = (z, c) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, v = [[0, -0.175, z], [Math.sin(a) * 0.082, -0.175 - Math.cos(a) * 0.088, z], [Math.sin(b) * 0.082, -0.175 - Math.cos(b) * 0.088, z]]; if (z > 0) v.reverse(); for (const q of v) { k.p.push(...q); k.n.push(0, 0, Math.sign(z)); k.u.push(0, 0); k.c.push(...c); } } }; const dk = [0.09, 0.09, 0.1], fl = this.look.flip; tri(0.006, fl ? dk : f); tri(-0.006, fl ? f : dk);
     g.add(new THREE.Mesh(geo(k), this.m({ double: true }))); g.position.y = -0.05; this.j.haR.add(g); this.racket = g;
   }
   face(mood, talk = false) { const w = blood.k && this.wound || null, b = this.bloody || 0; return this.faces[mood + talk + w + b] ||= faceTex({ ...this.look, skin: css(this.look.skin), hair: css(this.look.hair) }, mood, { wound: w, blood: b, talk }); }

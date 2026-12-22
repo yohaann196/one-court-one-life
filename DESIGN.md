@@ -8,16 +8,16 @@ Table tennis already talks like a horror story. *Love* means nothing. *Sudden de
 Retired. Walkover.* The game never invents a spooky vocabulary; it only takes the real one literally. (The space a
 table stands in really is called a court.)
 
-The horror is one rule, discovered at a sanatorium in 1926:
+There is nothing supernatural at Nethersea. The secret is on the entry forms:
 
-> **While the ball is in play, nobody dies.**
+> **Nobody was picked at random. Somebody who knew them put them in, for money.**
 
-Two patients kept a rally going and the ward stopped dying. When the ball finally dropped, eleven beds emptied.
-The doctor founded a tournament to find two people who could keep a ball alive. A century later everybody has
-forgotten what it was for. They think it is for finding a winner.
+Pruitt's wife. Moss's brother. Varga did it herself, for her daughter. You find the forms one at a time, on the beds of
+people who are not coming back for them, and each one makes the next question louder: who put *you* in? Billie knows.
+She dodges it for three nights. Nobody entered Billie at all: she saw your name on the list and came to get you out. On
+the last morning she hands you your form. It was your brother.
 
-So the game spends three matches training you to end points, showing you exactly what that costs, and then puts you
-across the net from your only friend. The true ending is not winning. It is refusing to finish.
+Then you have to play her. And if you win, they give you the money, and a form with a blank on it for next year.
 
 ## The people are the horror
 
@@ -52,23 +52,35 @@ Steward and revolver are the same machine the whole way: the champion's prize is
 | 1 | Gerald Pruitt | Nothing. Thinks it is a murder mystery. | The next table finishes first, and both of you learn the rules. |
 | Quarter | Ilona Varga | Everything. Has a daughter, Zsofi. | She puts a drawing on the table. Somebody else runs. |
 | Semi | Moss | Enough to be angry. Two boys. | Tries for the door, is shot in the leg, and has to play on. |
-| Final | Billie Marsh | You. | Deliberately loses points. The rally is up to you. |
+| Final | Billie Marsh | Who entered you. | Throws points away. Puts her bat down and waits to see what you do. |
 
 Losing to somebody makes them slightly easier next time.
 
 ## Endings
 
-* **Love All**: forty strokes with Billie. The gun clicks. It keeps clicking.
-* **One Life**: beat her. A year later you have a blazer, and there is somebody across the table.
-* **Love**: lose to her, and let it stand.
-* **Walkover**: at dawn the tide is out and the front door is not locked.
+* **One Life**: beat her. Twenty thousand pounds, and a form with a blank for next year's name. Write one and go home, or
+  leave it blank and take the other job, with the gloves.
+* **Return**: lose. She gets the form. It does not take her a minute: she writes your brother's name.
+* **Walkover**: at dawn the tide is out and the front door is not locked. She stays. You hear it from the road.
+* **Let**: she puts her bat down, and you put yours down too. Neither of you will play. The umpire has two people who
+  have stopped, and one gun.
 
 ## Table tennis
 
-Real units, real table, simulated ball: gravity, drag, Magnus lift, spin-aware bounce. Shots are not canned arcs; a
-solver finds the launch that lands on the target you aimed at, then error is added for stretch, bad timing and pace.
-One decision per stroke: be behind it, press on the ring, flick to aim. Rallies speed up as they lengthen. In the
-final, once a rally is properly going, both sides start hitting it *to* each other.
+Real units, real table, simulated ball: gravity, drag, Magnus lift, spin-aware bounce.
+
+**Moving the bat is the only control.** It follows the hand one to one. If the bat meets the ball, that is a stroke, and
+the swing it was making decides the shot: sideways speed is direction, forward speed is power, almost none is a drop
+shot. A swing that is too hard for the height of the ball goes long, and the scoreboard says so. A solver then finds the
+launch that does what the swing asked for. No dice are rolled for the player; only opponents make unforced errors.
+
+Two honest exceptions: the bat finds its own height, and after a gunshot your hands shake for a while.
+
+On a touch screen the bat is on a thumbstick that appears wherever the thumb lands. A stick covers its range faster than
+an arm does, so its swing counts for a little less.
+
+Rallies speed up as they lengthen. The horror gets into them: people beg in the middle of the point, lamps cut out with
+the ball in the air, the next table finishes.
 
 A game is five points, two clear, with sudden death at seven. *Options* has seven and eleven.
 
@@ -82,12 +94,13 @@ A game is five points, two clear, with sudden death at seven. *Options* has seve
 
 ## Sound
 
-Everything is synthesised in the browser. The score is one forty-note melody. **Each stroke of a rally plays the next
-note**, so the only way to hear the end is to keep the ball in play for forty strokes. The umpire is a small formant
-synthesiser through a bad loudspeaker.
+Effects are synthesised in the browser, and so is the umpire, a small formant synthesiser through a bad loudspeaker. The
+music is recorded: eight pieces by Kevin MacLeod (CC BY 4.0), one for each place. In a match it leans in as the rally
+goes on and stops dead for the gun. The first round has none until the first shot. The credits play Satie over the list
+of who put whom forward.
 
 ## Technical shape
 
 Plain ES modules, no build step, Three.js vendored. `src/pong/` is pure simulation with no rendering and runs under
 Node for tests and bot-versus-bot balancing. `src/gfx/` is the look, `src/world/` the places, `src/story/` the words
-and direction, `src/audio/` the synth.
+and direction, `src/audio/` the synth and the music player.

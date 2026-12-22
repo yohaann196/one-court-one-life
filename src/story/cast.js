@@ -1,6 +1,6 @@
 // Sixteen people. Remember their shirts.
 export const CAST = {
-  you:       { name: 'YOU', look: { skin: 0xc99a7a, shirt: 0x7f94ba, shorts: 0x2c3548, hair: 0x2e231c, hairStyle: 'short', band: 1, seed: 21 } },
+  you:       { name: 'YOU', look: { flip: 1, skin: 0xc99a7a, shirt: 0x7f94ba, shorts: 0x2c3548, hair: 0x2e231c, hairStyle: 'short', band: 1, seed: 21 } },
   pruitt:    { voice: 125, name: 'PRUITT', full: 'Gerald Pruitt', look: { skin: 0xd3a78a, shirt: 0xd8cfae, stripe: 0x7a3038, shorts: 0x39424c, hair: 0x9a948a, wide: 1.22, age: 1, band: 1, seed: 4 } },
   varga:     { voice: 215, name: 'VARGA', full: 'Ilona Varga', look: { skin: 0xd9c3b4, shirt: 0xe9e6e0, shorts: 0xe4e1da, skirt: 1, long: 1, hair: 0x3b2f31, hairStyle: 'bun', seed: 9 } },
   moss:      { voice: 135, name: 'MOSS', full: 'T. Moss', look: { skin: 0xc7a48c, shirt: 0x5c7060, shorts: 0x8b8a80, hair: 0x7c6238, seed: 14 } },
