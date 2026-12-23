@@ -3,9 +3,7 @@ export const KEY = 'one-blade-one-life-1';
 export const CHAPTERS = ['Thursday: the lesson', 'The first fight', 'The changing room', 'The second fight', 'The last night', 'The last fight'];
 export const LAST = CHAPTERS.length - 1;
 export const ENDS = ['riposte', 'feint', 'salute', 'touche'];
-// How the other two games last ended for this player. Only ever read, never written.
-const peek = (key, list) => { try { const d = JSON.parse(localStorage.getItem(key)) || {}, e = Array.isArray(d[list]) ? d[list] : []; return e.includes(d.last) ? d.last : e.at(-1) || 'none'; } catch { return 'none'; } };
-export const serveLast = () => peek('one-court-one-life-3', 'endings'), dartLast = () => peek('one-dart-one-life-1', 'ends');
+export { serveLast, dartLast } from '../../engine/others.js'; // how the other two games last ended for this player
 // Everything you can find out, in the words the pause menu uses.
 export const CLUES = {
   trick: 'Sam can pretend to be stabbed. The sword goes under one arm, and it looks real from the front.',

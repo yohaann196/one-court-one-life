@@ -1,6 +1,7 @@
 // The Lamb. One room, a fire, snow against the windows, and a dartboard with a lamp over it.
 import { THREE, dispose, Env, mat, blood, clamp } from '../../engine/gfx/core.js';
 import { Builder } from '../../engine/gfx/build.js';
+import { serveLast } from './state.js';
 import { T, srand, rnd, boardTex, signTex, faceTex } from '../../engine/gfx/textures.js';
 import { Person, POSE } from '../../engine/gfx/person.js';
 import { Gore } from '../../engine/gfx/gore.js';
@@ -49,11 +50,13 @@ export class Pub {
     this.photo(); if (bodies) this.cloths(bodies); this.watch = new THREE.Vector3(0, 1.5, OCHE); this.score(['YOU', 0, TARGET], [foe, 0, TARGET]); this.power = 1;
     this.crowd = names.map((id, i) => { const [s, n] = SEATS[id], P = new Person(env, CAST[id].look, { racket: false }); P.id = id; P.seated = true; P.at(s * 2.56, -2.38 + n * 0.64, -s * Math.PI / 2, -0.02); P.k = i; P.set(POSE.sit(0, i), 1); P.setMood('worry'); this.scene.add(P.root); return P; });
   }
-  // Things from One Serve, One Life: an advert, and a bat that somebody has hung on the wall
+  // Things from the other games: an advert, a bat that somebody has hung on the wall, and a poster for a fencing club
   nethersea() {
-    this.ad = boardTex(256, 160, () => {}); this.advert('MARJORIE'); this.panel(this.ad, 2.72, 1.86, BZ - 0.06, 0.88, 0.55, 0, { glow: 0x141210 });
+    this.ad = boardTex(256, 160, () => {}); this.advert(serveLast() === 'let' ? 'THE NEW OWNER' : 'MARJORIE'); this.panel(this.ad, 2.72, 1.86, BZ - 0.06, 0.88, 0.55, 0, { glow: 0x141210 });
+    this.panel(boardTex(160, 128, (x, W, H) => { x.fillStyle = '#d8c25a'; x.fillRect(0, 0, W, H); x.fillStyle = '#2a2018'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '40px "Jersey 10"'; x.fillText('FENCING', W / 2, 26); x.font = '28px "Jersey 10"'; x.fillText('for children', W / 2, 54); x.fillText('Thursdays', W / 2, 80); x.fillText('Ask for Sam', W / 2, 106); }), 2.72, 1.33, BZ - 0.06, 0.5, 0.4, 0, { glow: 0x141210 });
     const g = new THREE.Group(), rub = mat(this.env, { tint: 0x9a2a2a, vc: false }), wd = mat(this.env, { map: T.wood(), vc: false }), blade = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.02, 18), rub), grip = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.13, 0.03), wd), tape = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.034), mat(this.env, { tint: 0xd8f03a, vc: false })); blade.rotation.x = Math.PI / 2; grip.position.y = -0.155; tape.position.y = -0.2; g.add(blade, grip, tape); g.position.set(-1.98, 1.62, BZ - 0.05); g.rotation.z = 0.5; this.scene.add(g);
   }
+  before() { this.advert('GERALD'); this.shrine.visible = false; this.wick.visible = false; } // while Katie is still alive
   advert(who) { this.ad.redraw((x, W, H) => { x.fillStyle = '#e8e0c4'; x.fillRect(0, 0, W, H); x.fillStyle = '#23505a'; x.fillRect(0, 0, W, 78); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#f4eed8'; x.font = '46px "Jersey 10"'; x.fillText('PRUITT\u2019S', W / 2, 24); x.font = '38px "Jersey 10"'; x.fillText('CONSERVATORIES', W / 2, 58); x.fillStyle = '#2a2420'; x.font = '32px "Jersey 10"'; x.fillText('Ask for', W / 2, 98); x.font = '42px "Jersey 10"'; x.fillText(who, W / 2, 132); x.strokeStyle = '#2a1c14'; x.lineWidth = 8; x.strokeRect(0, 0, W, H); }); }
   // Lying on the bar, the right way up for whoever is standing at it
   newspaper(head) {
@@ -67,7 +70,7 @@ export class Pub {
   // Katie, a year ago, in a frame with a candle under it
   photo() {
     const { skin, hair } = CAST.Katie.look, c6 = n => '#' + n.toString(16).padStart(6, '0'), f = faceTex({ ...CAST.Katie.look, skin: c6(skin), hair: c6(hair) }, 'smile'), t = boardTex(128, 160, (x, W, H) => { x.fillStyle = '#5a4632'; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(64, 60, 4, 64, 60, 90); g.addColorStop(0, '#d8a860'); g.addColorStop(1, '#4a3424'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = c6(hair); x.beginPath(); x.ellipse(64, 62, 38, 46, 0, 0, 7); x.fill(); x.fillRect(27, 62, 74, 48); x.fillStyle = '#3a4f86'; x.beginPath(); x.ellipse(64, 168, 60, 42, 0, 0, 7); x.fill(); x.save(); x.beginPath(); x.ellipse(64, 66, 27, 36, 0, 0, 7); x.clip(); x.drawImage(f.image, 30, 26, 68, 80); x.restore(); x.fillStyle = c6(hair); x.beginPath(); x.ellipse(64, 34, 30, 15, 0, 0, 7); x.fill(); x.fillStyle = '#c01c24'; x.beginPath(); x.ellipse(64, 114, 34, 15, 0, 0, 7); x.fill(); x.fillRect(70, 112, 17, 48); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(70, 126, 17, 3); x.strokeStyle = '#1c1410'; x.lineWidth = 9; x.strokeRect(0, 0, W, H); });
-    this.panel(t, -1.42, 1.62, BZ - 0.065, 0.34, 0.425, 0, { glow: 0x1c140c }); const B = new Builder(this.scene); B.box(mat(this.env, { map: T.wood() }), -1.42, 1.3, BZ + 0.0, 0.42, 0.03, 0.16, { col: [0.62, 0.42, 0.3] }); B.box(mat(this.env, { tint: 0xe8e0cc, glow: 0x201c14 }), -1.42, 1.33, BZ + 0.02, 0.035, 0.09, 0.035); B.done(); this.wick = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.11), mat(this.env, { map: T.glow(), unlit: true, alpha: true, add: true, vc: false, tint: 0xffc060, fog: 0 })); this.wick.position.set(-1.42, 1.46, BZ + 0.05); this.scene.add(this.wick);
+    const g = this.shrine = new THREE.Group(); this.scene.add(g); g.add(this.panel(t, -1.42, 1.62, BZ - 0.065, 0.34, 0.425, 0, { glow: 0x1c140c })); const B = new Builder(g); B.box(mat(this.env, { map: T.wood() }), -1.42, 1.3, BZ + 0.0, 0.42, 0.03, 0.16, { col: [0.62, 0.42, 0.3] }); B.box(mat(this.env, { tint: 0xe8e0cc, glow: 0x201c14 }), -1.42, 1.33, BZ + 0.02, 0.035, 0.09, 0.035); B.done(); this.wick = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.11), mat(this.env, { map: T.glow(), unlit: true, alpha: true, add: true, vc: false, tint: 0xffc060, fog: 0 })); this.wick.position.set(-1.42, 1.46, BZ + 0.05); this.scene.add(this.wick);
   }
   cloths(n) { // tablecloths, and what is under them
     const cl = mat(this.env, { map: T.linen(), vc: false, tint: 0xd8d2c4 }), sh = mat(this.env, { tint: 0x2a2420, vc: false }), lump = (x, y, z, a, b, c, m = cl) => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 9, 6), m); q.position.set(x, y, z); q.scale.set(a, b, c); this.scene.add(q); return q; };

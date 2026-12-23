@@ -1,14 +1,13 @@
 // How far you have got, and what you have found out. Kept apart from every other game in the series.
 export const KEY = 'one-dart-one-life-1';
 export const CHAPTERS = ['One year ago', 'The first match: Colin', 'Between matches: four left', 'The second match: Rob', 'Midnight: two left', 'The final: Marcus'];
-// Which endings of the table tennis game this player has seen, oldest first. It is only ever read, never written.
-export const serveEndings = () => { try { const e = JSON.parse(localStorage.getItem('one-court-one-life-3'))?.endings; return Array.isArray(e) ? e : []; } catch { return []; } };
+export { serveLast } from '../../engine/others.js'; // how the table tennis game last ended for this player
 export const LAST = CHAPTERS.length - 1;
 export const ENDS = ['checkout', 'bullseye', 'wrongbed', 'bust', 'gameshot'];
 // Everything you can find out, in the words the pause menu uses.
 export const CLUES = {
   headlight: 'Colin was followed back to the pub that night by a car with only one working headlight.',
-  police: 'The police only checked the customers\u2019 cars. They didn\u2019t check anybody else\u2019s.',
+  police: 'The police only asked the customers if their cars were damaged. They never asked anybody else.',
   sheep: 'Maureen drove out to look for Katie that night. She says she hit a sheep at the bend, and didn\u2019t stop.',
   barn: 'All of Rob\u2019s sheep were locked in his barn that night. There were none outside.',
   cover: 'Maureen hasn\u2019t driven since Katie died. Her car is in the car park, under a cover.',

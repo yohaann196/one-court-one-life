@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { serveEndings, CLUES, CHAPTERS, ENDS, LAST, fresh, encode, decode } from '../src/state.js';
+import { serveLast, CLUES, CHAPTERS, ENDS, LAST, fresh, encode, decode } from '../src/state.js';
 import * as W from '../src/words.js';
 import { CAST, SEATS, SKILL, LEFT, VOICE } from '../src/cast.js';
 import { credits, MUSIC } from '../src/credits.js';
@@ -36,8 +36,11 @@ test('everybody is somewhere', () => {
   for (const id of Object.keys(CAST)) { assert.ok(VOICE[id]); if (id !== 'You') assert.ok(CAST[id].full && CAST[id].job); } for (const l of Object.values(LEFT)) for (const p of l) assert.ok(SEATS[p]); for (const p of ['Colin', 'Rob', 'Marcus']) { const L = W.LINES[p]; assert.ok(SKILL[p] && CAST[p].flight); for (const k of ['good', 'mine', 'bad', 'wall', 'again', 'safe', 'miss', 'brace', 'brace2', 'fine', 'cut']) assert.ok(L[k].length, p + k); for (const k of ['head', 'body', 'leave', 'sorry', 'cold']) assert.ok(L[k], p + k); }
   assert.ok(SKILL.Colin > SKILL.Rob && SKILL.Rob > SKILL.Marcus && SKILL.Marcus > SKILL.Jean); assert.equal(MUSIC.length, 7);
 });
-test('the other game is only borrowed from', () => {
-  const lets = ['let', 'walkover', 'return', 'serve', 'ends', 'retired', 'none']; assert.deepEqual(Object.keys(W.PAPER.news).sort(), [...lets].sort()); for (const n of Object.values(W.PAPER.news)) { assert.ok(n.says.includes('Nethersea') && n.head.every(l => l.length <= 16)); }
-  for (const k of ['good', 'mine', 'bad']) assert.ok(W.LINES.Billie[k].length); assert.ok(SKILL.Billie < SKILL.Marcus && SKILL.Billie > SKILL.Jean); assert.ok(!code.includes('one-court-one-life-3'));
-  globalThis.localStorage = { getItem: () => '{broken' }; assert.deepEqual(serveEndings(), []); globalThis.localStorage = { getItem: () => JSON.stringify({ endings: ['serve', 'let'] }) }; assert.equal(serveEndings().at(-1), 'let'); delete globalThis.localStorage; assert.deepEqual(serveEndings(), []);
+test('the other games are only borrowed from, and nobody dead turns up', () => {
+  for (const k of ['missing', 'found']) { const n = W.PAPER[k]; assert.ok(n.head.length <= 3 && n.head.every(l => l.length <= 16)); assert.ok(n.says.join(' ').includes('Lorna Fenwick') && n.jean.length === 4); }
+  assert.doesNotMatch(strings(W.PAPER.missing).join(' '), /Nethersea|killed|shot|dead/); assert.ok(W.PAPER.found.says.join(' ').includes('Nethersea')); // only one ending of the other game lets the secret out
+  for (const f of ['story', 'endings', 'scenes', 'match', 'main', 'cast', 'words', 'credits', 'state']) assert.doesNotMatch(src(f), /Billie|one-court-one-life-3/, f);
+  for (const k of ['good', 'mine', 'bad']) assert.ok(W.LINES.Katie[k].length); assert.ok(SKILL.Katie < SKILL.Marcus && SKILL.Katie > SKILL.Jean && CAST.Katie.flight);
+  const after = d => { globalThis.localStorage = { getItem: () => typeof d === 'string' ? d : JSON.stringify(d) }; return serveLast(); };
+  assert.equal(after('{broken'), 'none'); assert.equal(after({ endings: ['serve', 'let'] }), 'let'); assert.equal(after({ endings: ['serve', 'let'], last: 'serve' }), 'serve'); assert.equal(after({ endings: [] }), 'none'); delete globalThis.localStorage; assert.equal(serveLast(), 'none');
 });

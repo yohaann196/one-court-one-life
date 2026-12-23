@@ -6,6 +6,7 @@ Short, story-driven sports games for the browser. Each one is its own story with
 |---|---|---|
 | [`ping-pong/`](ping-pong/) | One Serve, One Life | Finished |
 | [`darts/`](darts/) | One Dart, One Life | Finished, and being reviewed (on the [WIP] shelf) |
+| [`blade/`](blade/) | One Blade, One Life | Finished, and being reviewed (on the [WIP] shelf) |
 | [`engine/`](engine/) | Graphics, sound, menus, input and saving | Shared by every game |
 | [`home/`](home/) | The front page: a shelf you pick a game from | |
 

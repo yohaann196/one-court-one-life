@@ -1,0 +1,71 @@
+# One Blade, One Life: the whole plot
+
+**Spoilers.**
+
+## What is really happening
+
+Four pairs of people who love each other are kidnapped. Each pair is split up, one to each side of an empty swimming pool. Everybody is filmed tied to a chair, and then the videos are played on a loop. So everybody thinks that the person they love is a hostage, and is fighting to save them. In fact, that person is on the other side of the pool, with a sword.
+
+The masks are padlocked on, they play loud music, and the lights are very bright. Nobody can hear or recognise who they are fighting. People watch from the café window, and bet on which pair will meet.
+
+| Your side | The other side | |
+|---|---|---|
+| You | Sam | Getting married on Saturday |
+| Grace | Dev | Married for fifteen years |
+| Omar | Layla | Father and daughter |
+| Finn | Luke | Brothers |
+
+## The fights
+
+| | Who wins | Who dies |
+|---|---|---|
+| 1 | You | Dev |
+| 2 | Sam | Finn |
+| 3 | Luke | Grace |
+| 4 | Omar | Luke |
+| 5 | Layla | Omar, who sees her yellow trainers and puts his sword down |
+| 6 | You | Layla |
+| 7 | You and Sam | It depends on the ending |
+
+## Chapters
+
+| Chapter | |
+|---|---|
+| 0. Thursday: the lesson | Sam teaches you to fence, taps the floor twice, and shows you how to pretend to be stabbed. Shown once, and skippable after that. |
+| 1. The first fight | You wake up, hear the rules, and fight Dev. |
+| 2. The changing room | Talk to Grace and Omar. Look at Sam's screen and the old noticeboard. |
+| 3. The second fight | Omar works out what is going on. He finds Layla. Then you have to fight her. |
+| 4. The last night | You hear Sam through the wall, and see that the video is on a loop. |
+| 5. The last fight | You choose how it ends, and the game says what each choice means. |
+
+## Endings
+
+| | How |
+|---|---|
+| RIPOSTE | Take off your mask. You need the hair clip, which Omar gives you if you ask him about the padlocks. You and Sam fight the guards. |
+| FEINT | Tap the floor twice. Sam pretends to die. |
+| SALUTE | Let Sam win. |
+| TOUCHÉ | Win. |
+
+The hair clip can't be missed by accident: the game warns you if you are about to leave without it.
+
+## References to the other games
+
+This game happens after the other two. The stories are separate, and each reference makes sense to somebody who has never played the other games. A reference has to be true whichever ending the player got. If it can't be, it reads the last ending from that game's save.
+
+| What | Which game | Where |
+|---|---|---|
+| A newspaper about the shooting at The Lamb. The number of dead matches the last ending you saw: six, seven, or "most of them". | One Dart | The noticeboard at the club |
+| The two sisters who stopped coming. Their dad was Rob Hollins, who dies in every ending of the darts game. | One Dart | The noticeboard, and the end of RIPOSTE |
+| A poster about Lorna Fenwick. She is missing. After LET it says "In memory of", because the police were told. | One Serve | The noticeboard at the club |
+| Pruitt's Conservatories, "Ask for Gerald", and The Lamb coming last in the darts league. Both are eleven years old. | Both | The old noticeboard at the pool |
+| The last line on the subscribers' card says whether there will be any more table tennis. After LET, there won't be. | One Serve | The last night |
+
+The credits say where the names come from. Other games' saves are only read, never changed.
+
+## Rules we keep
+
+- If you die in a fight, you only play that fight again, and it gets a little slower.
+- Block the red ring, then swing through the yellow one. Every fight works like that.
+- Every choice that ends the story says so before you make it.
+- Nobody talks in riddles.

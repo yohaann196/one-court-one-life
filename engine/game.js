@@ -20,12 +20,12 @@ export const game = {
   },
   apply() { blood.k = this.settings.gore; audio.volume(this.settings.volume); audio.musicVolume(this.settings.music); input.sens = this.settings.sens; },
   // Take on progress from storage, from the address, or from a code somebody typed in.
-  adopt(d) { this.endings = [...new Set((d.endings || []).map(e => e === 'champion' ? 'serve' : e))].filter(e => ENDS.includes(e)); this.past = { done: false, step: 0, said: 0, ...d.past }; this.stored = d.save ? { ...structuredClone(DEFAULT), ...d.save } : null; if (d.save && !d.save.flags) { const c = d.save.chapter; this.stored.flags = { taught: 1, ...(c > 1 ? { knocked: 1 } : {}), ...(c > 2 ? { known: 1 } : {}) }; } this.name = d.name || d.save?.name || 'ARLEN'; this.reach = Math.max(d.reach || 0, d.save?.chapter || 0, this.endings.length ? 7 : 0); if (this.endings.some(e => ['serve', 'ends', 'retired'].includes(e))) this.reach = 9; },
+  adopt(d) { this.last = d.last ?? this.last; this.endings = [...new Set((d.endings || []).map(e => e === 'champion' ? 'serve' : e))].filter(e => ENDS.includes(e)); this.past = { done: false, step: 0, said: 0, ...d.past }; this.stored = d.save ? { ...structuredClone(DEFAULT), ...d.save } : null; if (d.save && !d.save.flags) { const c = d.save.chapter; this.stored.flags = { taught: 1, ...(c > 1 ? { knocked: 1 } : {}), ...(c > 2 ? { known: 1 } : {}) }; } this.name = d.name || d.save?.name || 'ARLEN'; this.reach = Math.max(d.reach || 0, d.save?.chapter || 0, this.endings.length ? 7 : 0); if (this.endings.some(e => ['serve', 'ends', 'retired'].includes(e))) this.reach = 9; },
   // Nothing already seen is ever taken away by a code.
   redeem(text) { const h = decode(text); if (!h) return false; this.adopt({ name: h.name, past: h.past.done ? h.past : this.past, endings: [...this.endings, ...h.endings], reach: Math.max(h.reach, this.reach), save: h.save || this.stored }); this.store(); return true; },
   get code() { return encode({ past: this.past, reach: this.reach, endings: this.endings, save: this.stored, name: this.name }); },
   store() {
-    try { localStorage.setItem(this.key, JSON.stringify({ save: this.stored, settings: this.settings, endings: this.endings, past: this.past, reach: this.reach, name: this.name })); } catch { /* private window: play on without saving */ }
+    try { localStorage.setItem(this.key, JSON.stringify({ save: this.stored, settings: this.settings, endings: this.endings, past: this.past, reach: this.reach, last: this.last, name: this.name })); } catch { /* private window: play on without saving */ }
     if (this.past.done && !this.nohash) try { history.replaceState(null, '', '#' + encodeURIComponent(this.code)); } catch { /* in a frame that will not have it */ }
   },
 

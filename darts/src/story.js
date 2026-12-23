@@ -8,7 +8,7 @@ import { Match, practice } from './match.js';
 import { LEGS } from './board.js';
 import { BZ, OCHE, DOOR } from './pub.js';
 import { CAST, LEFT, EVERYBODY, SKILL } from './cast.js';
-import { ENDS, serveEndings } from './state.js';
+import { ENDS, serveLast } from './state.js';
 import { PAST, OPENING, COLIN, WATCH, FOUR, PAPER, ROB, JEAN, TWO, YARD, FINAL } from './words.js';
 import { START, S, knows, soft, room, learn, face, shoot, youDie, wasItYou } from './scenes.js';
 import { Yard, Drive } from './yard.js';
@@ -24,14 +24,14 @@ const lookAt = (v, C) => { v.pose = { eye: V3(0, 1.66, OCHE + 0.42), at: V3(C.ro
 
 // ---- One year ago -------------------------------------------------------------------------------------------------
 async function past() {
-  const v = await room({ foe: 'Katie', armed: false, crowd: EVERYBODY }), K = v.far, M = v.add('Maureen', 2.1, -0.35, -1.7); v.pub.advert('GERALD'); M.setMood('smile'); M.gaze = V3(0.8, 1.5, -0.9); v.pub.mood('smile'); for (const [n, m] of [['Marcus', 'laugh'], ['Rob', 'laugh'], ['Jean', 'smile']]) v.cast[n].setMood(m); K.at(1.0, OCHE - 0.1, -1.2); K.pz = 'stand'; K.setMood('smile'); K.gaze = V3(0, 1.66, OCHE + 0.42); lookAt(v, K); audio.beds({ wind: 0.1, crowd: 0.1 }); audio.tension(1); audio.music('dawn', { fade: 3, g: 0.55 });
+  const v = await room({ foe: 'Katie', armed: false, crowd: EVERYBODY }), K = v.far, M = v.add('Maureen', 2.1, -0.35, -1.7); v.pub.before(); M.setMood('smile'); M.gaze = V3(0.8, 1.5, -0.9); v.pub.mood('smile'); for (const [n, m] of [['Marcus', 'laugh'], ['Rob', 'laugh'], ['Jean', 'smile']]) v.cast[n].setMood(m); K.at(1.0, OCHE - 0.1, -1.2); K.pz = 'stand'; K.setMood('smile'); K.gaze = V3(0, 1.66, OCHE + 0.42); lookAt(v, K); audio.beds({ wind: 0.1, crowd: 0.1 }); audio.tension(1); audio.music('dawn', { fade: 3, g: 0.55 });
   await card('NEW YEAR\u2019S EVE', { sub: 'The Lamb, a pub on the moor.\nOne year ago.', ms: 3400, wait: true }); await fade(1, 1.4); await speak(v, PAST.hello); K.gaze = null; v.pub.watch.set(0, 1.5, OCHE); v.walk(K, 1.0, OCHE + 0.2, Math.PI + 0.2); const best = await practice(v);
   K.path = null; K.at(1.0, OCHE - 0.1, -1.2); K.gaze = V3(0, 1.66, OCHE + 0.42); lookAt(v, K); K.setMood('laugh'); await speak(v, best >= 25 ? PAST.good : PAST.bad); K.setMood('smile'); v.turn = true; await speak(v, PAST.leaving); const k = await choice('', PAST.ask); await speak(v, [PAST.answer[k]]); v.turn = false; K.speed = 1.5; K.gaze = null; v.pose = { eye: V3(0.3, 1.62, -0.9), at: V3(-1.3, 1.35, 4), fov: 44, k: 2.4 }; await alive(v.walk(K, DOOR.x, DOOR.z - 0.55, 0)); audio.door(); await wait(0.5); await fade(0, 1.2); audio.music(null, { fade: 1.5 });
   const d = new Drive(); await game.show(d, 'menu'); const e = engine(); try { soft(fade(1, 1)); await wait(1.4); ui.sub('You drove home anyway.', { ms: 3200 }); await wait(4.6); d.v = 6; d.jolt = 0.7; bang(); audio.thud(0, 1.3); await wait(0.16); game.fade = 0; } finally { e.stop(); } audio.beds({ wind: 0.12 }); await wait(1.4); await talk(PAST.after); await opening();
 }
 async function opening() {
   const v = await room({ crowd: LEFT.one }), M = v.maureen, C = v.far; M.at(0, BZ + 0.85, 0); C.at(0.92, -1.3, -2.7); C.pz = 'stand'; C.gaze = V3(0, 1.6, BZ + 0.85); C.setMood('worry'); v.watch = V3(0, 1.6, 0.75); v.pub.watch.set(0, 1.6, BZ + 0.85); audio.beds(v.pub.beds); audio.music('ward', { fade: 4, g: 0.6 }); audio.tension(0.25);
-  await card('ONE YEAR LATER', { sub: 'The Lamb. New Year\u2019s Eve, twenty to ten at night.\nMaureen said it was a party, so that everybody could remember Katie.', ms: 5200, wait: true }); ui.bars(true); await fade(1, 1.6); await wait(0.6); M.setMood('stern'); await speak(v, OPENING.one.slice(0, 4)); v.turn = true; await speak(v, OPENING.one.slice(4)); v.turn = false; v.pose = { ...START, fov: 58 }; v.pub.mood('fear'); await wait(2.2); await talk(OPENING.nobody); v.pose = START; await wait(0.3); v.turn = true; await speak(v, OPENING.two); v.turn = false; await fade(0, 0.7); ui.bars(false);
+  await card('ONE YEAR LATER', { sub: 'The Lamb. New Year\u2019s Eve, twenty to ten at night.\nMaureen said it was a party, so that everybody could remember Katie.', ms: 5200, wait: true }); ui.bars(true); await fade(1, 1.6); await wait(0.6); M.setMood('stern'); await speak(v, OPENING.one.slice(0, 5)); v.turn = true; await speak(v, OPENING.one.slice(5)); v.turn = false; v.pose = { ...START, fov: 58 }; v.pub.mood('fear'); await wait(2.2); await talk(OPENING.nobody); v.pose = START; await wait(0.3); v.turn = true; await speak(v, OPENING.two); v.turn = false; await fade(0, 0.7); ui.bars(false);
   if (!game.seen) await alive(ui.menu('Before you start', [`This story has <b>${ENDS.length} different endings</b>.`, 'Which one you get depends on what you do <b>after midnight</b>, just before the final match, and during it. The game will tell you clearly when you are making one of those choices.', 'Between matches, <b>talk to people</b>. What they tell you will help you work out who killed Katie. Everything you find out is kept in the Pause menu.', 'You will never have to replay the whole game to see another ending.'], ['Start'], { panel: true }));
   game.seen = true;
 }
@@ -91,9 +91,9 @@ async function near(v, id) { // go and stand in front of somebody
 }
 const WIDE = { eye: V3(0, 1.62, 1.0), at: V3(0, 1.3, -2.6), fov: 60 };
 async function between() {
-  let v = await room({ foe: null, crowd: LEFT.two, bodies: 4, stains: 4 }); const left = new Set(['Rob', 'Jean', 'Marcus', 'Maureen', 'photo', 'paper']), news = PAPER.news[serveEndings().at(-1)] || PAPER.news.none, L = { ...FOUR, paper: { label: PAPER.label, plain: [news.says, PAPER.circle] } }; v.pub.newspaper(news.head); v.pub.score(['ROB', 2, 0], ['GEMMA', 1, 41]); v.maureen.at(1.2, -2.0, -0.5); v.watch = V3(0, 1.6, 0.4); audio.music('ward', { fade: 3, g: 0.8 }); audio.tension(0.9); v.pose = { eye: V3(-0.5, 1.75, 0.3), at: V3(0.6, 0.2, 3.2), fov: 54 }; v.snap = true;
+  let v = await room({ foe: null, crowd: LEFT.two, bodies: 4, stains: 4 }); const left = new Set(['Rob', 'Jean', 'Marcus', 'Maureen', 'photo', 'paper']), news = PAPER[serveLast() === 'let' ? 'found' : 'missing'], L = { ...FOUR, paper: { label: PAPER.label, plain: news.says } }; v.pub.newspaper(news.head); v.pub.score(['ROB', 2, 0], ['GEMMA', 1, 41]); v.maureen.at(1.2, -2.0, -0.5); v.watch = V3(0, 1.6, 0.4); audio.music('ward', { fade: 3, g: 0.8 }); audio.tension(0.9); v.pose = { eye: V3(-0.5, 1.75, 0.3), at: V3(0.6, 0.2, 3.2), fov: 54 }; v.snap = true;
   await card('FOUR LEFT', { sub: 'Twenty to eleven', ms: 2200, wait: true }); await fade(1, 1); ui.sub('They\u2019ve put the dead by the door, and covered them with tablecloths.', { ms: 3800 }); await wait(3.6); v.pose = { ...WIDE, k: 2 }; await wait(1.6);
-  for (;;) { v.turn = false; v.pose = WIDE; v.watch = V3(0, 1.6, 0.4); const O = [...left], k = O[await choice(left.size ? 'You have ten minutes before the next match.' : 'You have talked to everybody.', [...O.map(o => L[o].label), 'Start the match against Rob'])]; if (!k) break; left.delete(k); const T = L[k]; await near(v, k); if (T.plain) { await talk(T.plain); if (k === 'paper') { await near(v, 'Jean'); await speak(v, PAPER.jean); } } else await speak(v, T.lines); if (T.ask) { const a = await choice('', T.ask); await speak(v, [T.answer[a], ...T.then]); } if (T.clue) learn(T.clue); await fade(0, 0.28); v.pose = WIDE; v.snap = true; await fade(1, 0.28); }
+  for (;;) { v.turn = false; v.pose = WIDE; v.watch = V3(0, 1.6, 0.4); const O = [...left], k = O[await choice(left.size ? 'You have ten minutes before the next match.' : 'You have talked to everybody.', [...O.map(o => L[o].label), 'Start the match against Rob'])]; if (!k) break; left.delete(k); const T = L[k]; await near(v, k); if (T.plain) { await talk(T.plain); if (k === 'paper') { await near(v, 'Jean'); await speak(v, news.jean); } } else await speak(v, T.lines); if (T.ask) { const a = await choice('', T.ask); await speak(v, [T.answer[a], ...T.then]); } if (T.clue) learn(T.clue); await fade(0, 0.28); v.pose = WIDE; v.snap = true; await fade(1, 0.28); }
   ui.tip(null); await fade(0, 0.8);
 }
 async function midnight() {
@@ -134,11 +134,11 @@ export async function run() {
     for (;;) { const s = S(); if (s.chapter > game.reach) game.reach = s.chapter; game.stored = s; game.store(); ui.clear(); await STEPS[s.chapter](); s.chapter++; s.cp = null; }
   } catch (e) { if (e !== QUIT) { console.error(e); window.__err = e; } } finally { finish(); audio.music(null, { fade: 1.5 }); audio.beds({}, 0.6); ui.quit = null; ui.foot(null); ui.clear(); game.fade = 0; game.rate = 1; game.paused = false; }
 }
-// No gun, no landlady, nobody has to stand against anything.
-export const FRIENDS = ['Colin', 'Rob', 'Marcus', 'Billie', 'Jean'];
+// An ordinary night, before any of it happened. No gun, and nobody has to stand against anything.
+export const FRIENDS = ['Colin', 'Rob', 'Marcus', 'Katie', 'Jean'];
 export async function friendly(foe = 'Colin') {
   begin(); try {
-    const v = await room({ foe, crowd: EVERYBODY.filter(p => p !== foe), armed: false }); v.pub.mood('smile'); v.pose = {}; v.snap = true; audio.music('dawn', { fade: 3, g: 0.6 }); audio.tension(1); v.far.at(1.0, OCHE + 0.2, Math.PI + 0.2); v.far.setMood('smile'); await fade(1, 0.8); const m = new Match(v, { stakes: false }); m.nerves[0] = 0.18; while (Math.max(...m.legs) < LEGS) { const w = await m.leg(); if (m.legs[w] < LEGS) { ui.sub(`Legs: you ${m.legs[0]}, ${foe} ${m.legs[1]}.`, { ms: 2000 }); await wait(1.2); } }
+    const v = await room({ foe, crowd: EVERYBODY.filter(p => p !== foe), armed: false }); v.pub.before(); v.pub.mood('smile'); v.pose = {}; v.snap = true; audio.music('dawn', { fade: 3, g: 0.6 }); audio.tension(1); v.far.at(1.0, OCHE + 0.2, Math.PI + 0.2); v.far.setMood('smile'); await fade(1, 0.8); const m = new Match(v, { stakes: false }); m.nerves[0] = 0.18; while (Math.max(...m.legs) < LEGS) { const w = await m.leg(); if (m.legs[w] < LEGS) { ui.sub(`Legs: you ${m.legs[0]}, ${foe} ${m.legs[1]}.`, { ms: 2000 }); await wait(1.2); } }
     const won = m.legs[0] > m.legs[1]; v.far.setMood(won ? 'smile' : 'laugh'); await wait(0.5); await card(won ? 'YOU WIN' : foe.toUpperCase() + ' WINS', { size: 34, ms: 3200, sub: `${m.legs[0]} \u2013 ${m.legs[1]}`, wait: true }); await fade(0, 0.8);
   } catch (e) { if (e !== QUIT) throw e; } finally { finish(); ui.clear(); audio.music(null, { fade: 1.5 }); audio.beds({}, 0.5); game.paused = false; }
 }

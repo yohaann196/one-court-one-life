@@ -41,7 +41,9 @@ S. KITTS. Twenty-two. Will probably cry. 25 to 1.
 N. SZABO. Runs marathons, and may try to run. 12 to 1.
 {ME}. Has not spoken to a brother in three years. 33 to 1.
 
-B. MARSH joined at the last minute. We know nothing about her, so we are not taking bets.` },
+B. MARSH joined at the last minute. We know nothing about her, so we are not taking bets.
+
+Next year, we will also be offering a night of fencing. We will send you the details.` },
   pruitt: { title: 'ENTRY FORM', head: 'one per player', foot: 'in his tin, under the sandwiches', size: 12, body: FORM(2, 'Gerald Pruitt, 54', 'Marjorie Pruitt, his wife', '\u00a320,000', 'We need the money. He has never won anything in his life, so I expect it will be quick.') },
   varga: { title: 'ENTRY FORM', head: 'one per player', foot: 'folded very small, by her bed', size: 12, body: FORM(3, 'Ilona Varga, 38', 'Ilona Varga, herself', '\u00a320,000, to be kept for Zsofia Varga, aged 6', 'I have read every page. I understand that I will probably die.') },
   moss: { title: 'ENTRY FORM', head: 'one per player', foot: 'hidden behind the draw', size: 11, body: FORM(5, 'Thomas Moss, 41', 'Lee Moss, his brother', '\u00a320,000', 'He will tell you that he has children to look after. So do I. I will drive him there myself, to make sure that he goes.') },
@@ -51,9 +53,10 @@ B. MARSH joined at the last minute. We know nothing about her, so we are not tak
 Husbands 21
 Wives 26
 Business partners 19
-Sons and daughters 34
+Sons and daughters 28
 Brothers and sisters 40
 Friends 13
+Landlords, customers and exes 6
 Sent themselves 6
 
 That makes 159. There should be 160. The missing one is from this year: nobody sent Miss Marsh.
@@ -105,7 +108,7 @@ export const TALK = [
     varga: [['Varga: My daughter Zsofi drew this picture. That is me, and that is our dog. We do not have a dog. She would like one.', 'Varga: You are my next opponent. I saw it on the board.', 'Varga: I am not trying to trick you by showing you this. I only want somebody else to know about her.'], ['Varga: Please leave me alone now.']],
     moss: [['Moss: I hit every ball as hard as I could, and I didn\u2019t look at him once.', 'Moss: That\u2019s how you get through this. You don\u2019t look at them. If I have to play you, I won\u2019t look at you either.']],
     osei: [['Osei: They knew my favourite pudding. They knew my shoe size. They knew that nobody would miss me until Tuesday.', 'Osei: You can\u2019t look that up. My sister must have told them. She sold me to these people.']],
-    szabo: [['Szabo: The windows are painted shut, and the front door is locked. But there\u2019s another door at the back of the hall, behind the umpire. I saw it.', 'Szabo: I run marathons. I think I can reach it before they have time to aim.']],
+    szabo: [['Szabo: The windows are painted shut, and I can\u2019t open the lock on the front door. It\u2019s a big one. It says \u201cHaddad Locksmiths\u201d on it.', 'Szabo: But there\u2019s another door at the back of the hall, behind the umpire. I saw it.', 'Szabo: I run marathons. I think I can reach it before they have time to aim.']],
     takeda: [['Takeda: When I left home, my husband kissed me on the forehead, the way you\u2019d kiss a child goodnight.', 'Takeda: He\u2019s never done that before. I think he knew that I wouldn\u2019t be coming back.']],
     abendroth: [['Abendroth: I was a nurse for thirty years. I went to help the Kitts boy after they shot him, but there was nothing I could do.', 'Abendroth: I found his mother\u2019s phone number by his bed. I keep repeating it to myself, so that I won\u2019t forget it.']],
   },

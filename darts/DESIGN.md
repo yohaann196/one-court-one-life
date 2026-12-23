@@ -31,7 +31,7 @@ Maureen has invited the eight customers who drove home that night. They play in 
 
 ## Clues
 
-One headlight (Colin). Only the customers' cars were checked (Gemma). No sheep were out (Rob). Maureen's car hasn't moved in a year (Jean). She "hit a sheep" (Maureen). The red scarf is missing (the photograph). Stone dust in your dent (Marcus). The scarf is behind her bumper (the car).
+One headlight (Colin). The police only asked the customers about their cars (Gemma). No sheep were out (Rob). Maureen's car hasn't moved in a year (Jean). She "hit a sheep" (Maureen). The red scarf is missing (the photograph). Stone dust in your dent (Marcus). The scarf is behind her bumper (the car).
 
 Only the car is needed to tell her the truth. The rest make the scene fuller. Clues are kept between playthroughs.
 
@@ -47,19 +47,31 @@ Only the car is needed to tell her the truth. The rest make the scene fuller. Cl
 
 The ending screens only say who killed Katie if you have found out.
 
-## References to One Serve, One Life
+## References to the other games
 
-The two stories are separate: different people, different place, different reason. These are small nods, and each one makes sense to somebody who has never played the other game. None of them is needed to finish this one.
+The stories are separate: different people, different places, different reasons. These are small nods. Each one makes sense to somebody who has never played the other games, and none of them is needed to finish this one.
+
+This game happens after One Serve, One Life and before One Blade, One Life. A reference has to be true whichever ending the player got. If it can't be, it reads the last ending from that game's save.
+
+**One Serve, One Life**
 
 | What | Where |
 |---|---|
-| A newspaper about Nethersea. Its headline changes to match the last ending you saw in the table tennis game. | Between matches, chapter 2 |
-| Jean's great-niece was Lorna Fenwick, the first person Billie had to play. Jean is looking after her cat. | After you read the newspaper |
-| An advert for Pruitt's Conservatories. A year ago it says "Ask for Gerald". Tonight it says "Ask for Marjorie". | On the wall, to the right of the scoreboard |
+| A newspaper about Lorna Fenwick, the first person Billie had to play. She is missing. After LET, the only ending where the police are told, the front page is about Nethersea instead. | Between matches, chapter 2 |
+| Lorna was Jean's great-niece. Jean is looking after her cat. After LET, she knows that Lorna is dead. | After you read the newspaper |
+| An advert for Pruitt's Conservatories. A year ago: "Ask for Gerald". Tonight: "Ask for Marjorie". After LET: "Ask for the new owner", because the police know what Marjorie did. | On the wall, to the right of the scoreboard |
 | A table tennis bat, hung up under the pub's sign. | On the wall, to the left of the board |
 | Peggy's chewed table tennis ball. | Colin's car, at midnight |
 | A ball balanced on top of the dartboard. Hit it, and the umpire calls a let: that dart doesn't count, and you throw it again. | "Just the darts" |
-| Billie Marsh, as somebody to play against. Unlocked by any ending of the table tennis game. | "Just the darts" |
+
+**One Blade, One Life**
+
+| What | Where |
+|---|---|
+| A poster for Sam's fencing club: "Fencing for children. Thursdays. Ask for Sam." | On the wall, under the advert |
+| Rob's two girls do fencing on Thursdays. They are the two sisters who stop coming to Sam's club. | Between matches, when you talk to Rob |
+
+"Just the darts" is an ordinary night, before any of this happened. That is why everybody is alive, Katie included, and why her photograph isn't on the wall.
 
 The credits say where the names come from. Other games' saves are only read, never changed.
 

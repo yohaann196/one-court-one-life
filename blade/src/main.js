@@ -12,11 +12,11 @@ import { KEY, CHAPTERS, CLUES, ENDS, LAST, fresh, encode, decode } from './state
 
 Object.assign(VOICE, V); game.key = KEY; game.nohash = true; // its own drawer: nothing here touches the other games' progress
 Object.assign(game, { found: [], seen: false });
-game.store = () => { try { localStorage.setItem(game.key, JSON.stringify({ v: 2, settings: game.settings, story: game.stored, found: game.found, seen: game.seen, ends: game.endings, reach: game.reach })); } catch { /* private window: play on without saving */ } };
+game.store = () => { try { localStorage.setItem(game.key, JSON.stringify({ v: 2, settings: game.settings, story: game.stored, found: game.found, seen: game.seen, ends: game.endings, last: game.last, reach: game.reach })); } catch { /* private window: play on without saving */ } };
 const code = () => encode({ save: game.stored, reach: game.reach, endings: game.endings, found: game.found, seen: game.seen });
 const union = (a, b) => [...new Set([...a, ...b])];
 function redeem(text) { const d = decode(text); if (!d) return false; game.endings = union(game.endings, d.endings); game.found = union(game.found, d.found); game.reach = Math.max(game.reach, d.reach); game.seen ||= d.seen; if (d.save) game.stored = d.save; game.store(); return true; }
-function restore() { let d = {}; try { d = JSON.parse(localStorage.getItem(game.key)) || {}; } catch { /* first time */ } game.endings = (d.ends || []).filter(e => ENDS.includes(e)); game.found = (d.found || []).filter(k => CLUES[k]); game.reach = Math.min(LAST, d.reach || 0); game.seen = !!d.seen; game.stored = d.story ? { ...fresh(), ...d.story, chapter: Math.min(LAST, d.story.chapter || 0) } : null; game.save = null; game.settings.pace ??= 1; }
+function restore() { let d = {}; try { d = JSON.parse(localStorage.getItem(game.key)) || {}; } catch { /* first time */ } game.endings = (d.ends || []).filter(e => ENDS.includes(e)); game.found = (d.found || []).filter(k => CLUES[k]); game.last = d.last; game.reach = Math.min(LAST, d.reach || 0); game.seen = !!d.seen; game.stored = d.story ? { ...fresh(), ...d.story, chapter: Math.min(LAST, d.story.chapter || 0) } : null; game.save = null; game.settings.pace ??= 1; }
 
 const O = game.settings, step = (k, l) => ({ value: () => l.find(q => q[0] === O[k])?.[1] ?? l[0][1], change: d => { const i = Math.max(0, l.findIndex(q => q[0] === O[k])); O[k] = l[(i + d + l.length) % l.length][0]; game.apply(); game.store(); } });
 const level = k => ({ value: () => Math.round(O[k] * 100) + '%', change: d => { O[k] = +((O[k] + d * 0.1 + 1.1) % 1.1).toFixed(1); game.apply(); game.store(); } });

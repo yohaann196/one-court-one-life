@@ -14,7 +14,7 @@ import { woof, pant } from './sounds.js';
 
 export const list = () => ENDS.map((id, i) => game.endings.includes(id) ? `<b>${i + 1}. ${ENDINGS[id].title}</b>` : `${i + 1}. Not seen yet. <i>${ENDINGS[id].hint}</i>`);
 async function ending(id) {
-  const E = ENDINGS[id], total = ENDS.length, keep = { promise: S().promise, dog: S().dog }; if (!game.endings.includes(id)) game.endings.push(id); game.reach = ENDS.length; game.save = game.stored = null; game.store(); ui.clear(); await game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
+  const E = ENDINGS[id], total = ENDS.length, keep = { promise: S().promise, dog: S().dog }; if (!game.endings.includes(id)) game.endings.push(id); game.last = id; game.reach = ENDS.length; game.save = game.stored = null; game.store(); ui.clear(); await game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
   await alive(ui.ending({ n: ENDS.indexOf(id) + 1, total, title: E.title, happened: E.happened(knows('car')), term: E.term })); await wait(0.4); await alive(ui.credits(credits(id))); const n = game.endings.length;
   const opts = [['Go back to midnight', { ...fresh(), ...keep, chapter: 4 }], ['Go back to the start of the final', { ...fresh(), ...keep, chapter: 5 }], ['Finish', null]], k = await alive(ui.menu(n === total ? 'You have seen every ending' : `You have seen ${n} of the ${total} endings`, [...list(), n === total ? 'Thank you for playing.' : 'You don\u2019t have to play the whole game again to see the others.'], opts.map(o => o[0]), { panel: true })); game.next = opts[k][1]; audio.music(null, { fade: 3 }); throw QUIT;
 }

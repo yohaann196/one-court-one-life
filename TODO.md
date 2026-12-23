@@ -26,26 +26,44 @@ Play it from the **[WIP]** shelf on the site. You can stop at any point, and it 
   - Notes:
 - [ ] **Ready for the main shelf?** Tick this when darts can come off the [WIP] shelf.
 
-## 2. References to the table tennis game, inside darts
+## 2. One Blade, One Life
 
-There are seven. They're listed in [darts/DESIGN.md](darts/DESIGN.md), under "References to One Serve, One Life" (spoilers).
+This is the fencing game, with the new plot. It's on the **[WIP]** shelf too, and it saves after every chapter.
 
-- [ ] Do they make sense to somebody who has never played the table tennis game?
+- [ ] **The story.** Did it make sense the whole way through? When did you work out what was going on, and was that too early or too late?
+  - Notes:
+- [ ] **The dialogue.** Is there any line you had to read twice? Copy it here.
+  - Notes:
+- [ ] **The sword.** Is it fun to block and swing? Check it with a mouse, and with your thumb on your iPad.
+  - Notes:
+- [ ] **How hard it is.** Do the fights get harder at the right speed? "How fast the swords are" is in Options if you need it.
+  - Notes:
+- [ ] **Pushing them back.** Is it clear that you win by pushing them to the edge?
+  - Notes:
+- [ ] **The four endings.** Is it clear how you got each one? Are any of them weak?
+  - Notes:
+- [ ] **The sound and music.** Claude can't hear it, so nobody has checked this yet. Listen for anything too loud, too quiet or missing.
+  - Notes:
+- [ ] **How gory it is.** Too much, too little, or right?
+  - Notes:
+- [ ] **The name.** You asked for *One Strike, One Life*, but there's already a sword game called *One Strike*, so Claude used *One Blade, One Life*. Is that OK?
+  - Notes:
+- [ ] **Ready for the main shelf?** Tick this when fencing can come off the [WIP] shelf.
+
+## 3. References between the three games
+
+Every game now has small references to the other two. They're listed in [ping-pong/DESIGN.md](ping-pong/DESIGN.md), [darts/DESIGN.md](darts/DESIGN.md) and [blade/DESIGN.md](blade/DESIGN.md) (spoilers).
+
+- [ ] Do they make sense to somebody who has only played one of the games?
   - Notes:
 - [ ] Keep all of them? Name any you want taken out.
   - Notes:
-- [ ] Is it OK that one of the players in "Just the darts" is locked until you've seen an ending of the table tennis game?
-  - Notes:
 
-## 3. Plots for the next games
+## 4. Plots for the next games
 
 The full plots are on a [private page](https://claude.ai/artifact/PhBvvo7yBUWkmXcGab36Wi) that only you can open, because anybody can read this repo. Choose an answer there, or tick here. Nothing gets built until you approve it.
 
-- [ ] **One Strike, One Life (fencing).** Next to be built, once you approve the new plot. Read the "Fencing: full plot" tab.
-  - Is this story better than the old one?
-  - Keep the name, or change it to *One Blade, One Life*? There's already a sword game called *One Strike*.
-  - Notes:
-- [ ] **One Puck, One Life (ice hockey).** Do you still want this one, after fencing? Read the full plot in the "Hockey: full plot" tab.
+- [ ] **One Puck, One Life (ice hockey).** Do you want this one next? Read the full plot in the "Hockey: full plot" tab.
   - Is the twist clear, and is it fair on the player?
   - Are you happy with being the goalie?
   - Do you like that you never have to replay a match?
@@ -65,21 +83,21 @@ Saved for later, if you want them: basketball, boxing, crazy golf and tennis.
 
 Once a plot is approved, Claude adds small hints about it to the games that are already out.
 
-## 4. The front page
+## 5. The front page
 
 - [ ] Look at it on a computer, your iPad and your phone. Is anything too dark, too small or in the wrong place?
   - Notes:
 - [ ] Are the one-line descriptions of the games right?
   - Notes:
 
-## 5. One Serve, One Life
+## 6. One Serve, One Life
 
 - [ ] Check the new name on the title screen and in the credits.
   - Notes:
 - [ ] Check the last morning, where the game now explains why nobody walks out. Is it clear?
   - Notes:
 
-## 6. Decisions only you can make
+## 7. Decisions only you can make
 
 - [ ] **The password.** New players can't get in while it's on. When do you want to take it off?
   - Notes:

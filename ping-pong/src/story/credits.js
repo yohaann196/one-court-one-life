@@ -7,6 +7,6 @@ export function credits({ name, you, her, champion }) {
   for (const k in SENT) out.push({ a: CAST[k].full, b: 'put forward by ' + SENT[k] });
   const me = { a: nm, b: 'put forward by Danny, a brother', c: you }, bil = { a: 'Billie Marsh', b: 'put forward by nobody', c: her }; out.push(...(champion ? [bil, me] : [me, bil]));
   out.push({ h: 'Music' }, { p: 'by Kevin MacLeod, incompetech.com' }); for (const [t, w] of MUSIC) out.push({ a: '\u201C' + t + '\u201D', b: w });
-  out.push({ p: 'Licensed under Creative Commons: By Attribution 4.0\ncreativecommons.org/licenses/by/4.0\nShortened, levelled and looped for this game.' }, { h: 'Made with' }, { p: 'three.js (MIT)\nJersey 10 and Old Standard TT (SIL Open Font License)' }, { p: 'Every other sound, and every picture, is worked out by your computer as you play.' }, { gap: 1 }, { p: 'Nobody at Nethersea was ever picked at random.' });
+  out.push({ p: 'Licensed under Creative Commons: By Attribution 4.0\ncreativecommons.org/licenses/by/4.0\nShortened, levelled and looped for this game.' }, { h: 'Made with' }, { p: 'three.js (MIT)\nJersey 10 and Old Standard TT (SIL Open Font License)' }, { p: 'Every other sound, and every picture, is worked out by your computer as you play.' }, { p: 'Katie Tull and The Lamb come from One Dart, One Life. Haddad Locksmiths comes from One Blade, One Life.' }, { gap: 1 }, { p: 'Nobody at Nethersea was ever picked at random.' });
   return out;
 }

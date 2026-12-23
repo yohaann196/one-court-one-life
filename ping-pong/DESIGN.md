@@ -103,6 +103,19 @@ the ball in the air, the next table finishes.
 
 A game is five points, two clear, with sudden death at seven. *Options* has seven and eleven.
 
+## References to the other games
+
+This is the first story in the series: it happens about ten weeks before One Dart, One Life, and in the year before One
+Blade, One Life. Anything said here has to be true before those games start.
+
+| What | Which game | Where |
+|---|---|---|
+| The radio says that the police haven't found the driver who killed Katie Tull, on her way home from The Lamb. | One Dart | The drive to Nethersea |
+| The lock on the front door says "Haddad Locksmiths". Omar Haddad made it. He didn't know what it was for. | One Blade | Nora Szabo, between matches with eight left |
+| "Next year, we will also be offering a night of fencing." | One Blade | The subscribers' sheet, under the teacups |
+
+The other games refer back to this one. Their `DESIGN.md` files list how.
+
 ## Art direction: three rules, not a filter
 
 1. **Optic yellow is life.** The palette is drained: bone, tide-grey, institutional teal. The living wear a little
