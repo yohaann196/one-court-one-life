@@ -5,6 +5,7 @@ import { ORDER } from '../../engine/order.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio/audio.js';
 import { quit } from '../../engine/stage.js';
+import { is, obj, list as words, whole, read, like } from '../../engine/tidy.js';
 import { ALL, leave } from '../../engine/page.js';
 import { VOICE as V } from './cast.js';
 import { Title, run, friendly } from './story.js';
@@ -17,7 +18,7 @@ game.store = () => { try { localStorage.setItem(game.key, JSON.stringify({ v: 2,
 const code = () => encode({ save: game.stored, reach: game.reach, endings: game.endings, found: game.found, seen: game.seen });
 const union = (a, b) => [...new Set([...a, ...b])];
 function redeem(text) { const d = decode(text); if (!d) return false; game.endings = union(game.endings, d.endings); game.found = union(game.found, d.found); game.reach = Math.max(game.reach, d.reach); game.seen ||= d.seen; if (d.save) game.stored = d.save; game.store(); return true; }
-function restore() { let d = {}; try { d = JSON.parse(localStorage.getItem(game.key)) || {}; } catch { /* first time */ } game.endings = (d.ends || []).filter(e => ENDS.includes(e)); game.found = (d.found || []).filter(k => CLUES[k]); game.last = d.last; game.reach = Math.min(LAST, d.reach || 0); game.seen = !!d.seen; game.stored = d.story ? { ...fresh(), ...d.story, chapter: Math.min(LAST, d.story.chapter || 0) } : null; game.save = null; game.settings.pace ??= 1; }
+function restore() { const d = read(game.key), s = obj(d.story); game.endings = words(d.ends).filter(e => ENDS.includes(e)); game.found = words(d.found).filter(k => CLUES[k]); game.last = d.last; game.reach = whole(d.reach, LAST); game.seen = !!d.seen; game.stored = is(d.story) ? { ...like(fresh(), s), told: whole(s.told ?? 2, 2), chapter: whole(s.chapter, LAST), cp: typeof s.cp === 'string' ? s.cp : null } : null; game.save = null; game.settings.pace ??= 1; }
 
 const O = game.settings, step = (k, l) => ({ value: () => l.find(q => q[0] === O[k])?.[1] ?? l[0][1], change: d => { const i = Math.max(0, l.findIndex(q => q[0] === O[k])); O[k] = l[(i + d + l.length) % l.length][0]; game.apply(); game.store(); } });
 const level = k => ({ value: () => Math.round(O[k] * 100) + '%', change: d => { O[k] = +((O[k] + d * 0.1 + 1.1) % 1.1).toFixed(1); game.apply(); game.store(); } });

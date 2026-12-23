@@ -4,7 +4,8 @@ import { game } from './game.js';
 import { ui } from './ui.js';
 import { input } from './input.js';
 export const QUIT = Symbol('quit'); let quitting = null;
-export const begin = () => { quitting = []; }, finish = () => { quitting = null; }, quit = () => { for (const f of quitting || []) f(QUIT); };
+export const begin = () => { quitting = []; }, finish = () => { quitting = null; game.tasks.clear(); }, quit = () => { for (const f of quitting || []) f(QUIT); };
+globalThis.addEventListener?.('unhandledrejection', e => { if (e.reason === QUIT) e.preventDefault(); }); // something that nobody was waiting for stopped when you quit. That's fine
 export const alive = p => Promise.race([p, new Promise((_, no) => { (quitting ||= []).push(no); })]);
 export const wait = s => alive(game.wait(s)), until = f => alive(game.until(f)), fade = (v, d) => alive(game.fadeTo(v, d)), talk = l => alive(ui.talk(l)), tween = (d, f, e) => alive(game.tween(d, f, e)), choice = (t, o) => alive(ui.choice(t, o)), card = (l, o) => alive(ui.card(l, o)), run = f => alive(game.run(f));
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);

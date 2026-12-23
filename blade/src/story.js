@@ -17,7 +17,7 @@ import { taps, far, padlock, drop, clash, stab, cough } from './sounds.js';
 export const club = (o = {}) => { const d = dartLast(); return new Club({ news: BOARD.head[{ checkout: 'six', bullseye: 'six', wrongbed: 'seven', bust: 'seven', gameshot: 'seven' }[d] || 'none'], ...o }); };
 export class Title {
   constructor() { const v = this.v = new View(new Pool({ night: true }), { masks: false }); this.scene = v.scene; this.cam = v.cam; this.grade = { ...v.grade, vig: 1 }; this.t = 0; const g = this.g = sword(v.env); g.position.set(0.34, DECK + 0.02, 0.9); g.rotation.set(0, 2.7, 0); v.scene.add(g); const m = mask(v.env); m.position.set(-0.2, DECK + 0.13, 0.55); m.rotation.set(-0.5, 0.5, 0); v.scene.add(m); v.shot = c => { const t = this.t; c.position.set(-0.75 + Math.sin(t * 0.12) * 0.12, DECK + 0.62, 2.35); c.lookAt(-0.62 + Math.sin(t * 0.09) * 0.05, DECK + 0.95, -3); c.fov = 50; }; }
-  start() { ui.card(['ONE BLADE,', 'ONE LIFE'], { hold: true, size: 32, y: 0.2, mid: 0.62, paint: 1.6 }); }
+  start() { const small = innerWidth < 700 && innerWidth > innerHeight; ui.card(['ONE BLADE,', 'ONE LIFE'], { hold: true, size: small ? 25 : 32, y: 0.2, mid: small ? 0.76 : 0.62, paint: 1.6 }); }
   update(dt, f) { this.t += dt; this.v.update(dt, f); } dispose() { ui.nocard(); this.v.dispose(); }
 }
 const at = (v, eye, look, fov = 46, o = {}) => { v.pose = { eye: V3(...eye), at: V3(...look), fov, ...o }; if (!o.k) v.snap = true; };

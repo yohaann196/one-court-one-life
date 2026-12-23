@@ -136,7 +136,7 @@ export class Person {
       this.j.neck.rotation.set(this.hx - this.cur.spine[0] * 0.8, this.hy, 0);
     }
   }
-  dispose() { this.root.removeFromParent(); this.root.traverse(o => { if (o.geometry && o.geometry !== HEAD) o.geometry.dispose(); }); for (const m of this.mats) m.dispose(); for (const k in this.faces) this.faces[k].dispose(); }
+  dispose() { this.root.removeFromParent(); this.root.traverse(o => { if (o.geometry && o.geometry !== HEAD) o.geometry.dispose(); const t = o.material?.uniforms?.map?.value; if (t && !t.keep) t.dispose(); }); for (const m of this.mats) m.dispose(); for (const k in this.faces) this.faces[k].dispose(); }
 }
 const ZERO = [0, 0, 0];
 

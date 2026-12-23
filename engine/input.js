@@ -20,6 +20,7 @@ class Input {
     addEventListener('mouseup', () => { this.drag = null; });
     addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('touchstart', () => { if (!this.touch) { this.touch = true; this.setMode(this.mode); } }, { passive: true });
+    addEventListener('pointermove', e => { if (this.touch && e.pointerType === 'mouse' && (e.movementX || e.movementY)) { this.touch = false; this.setMode(this.mode); } }); // a laptop with a touch screen: go back to the mouse
     addEventListener('click', e => { if (!document.pointerLockElement && !e.target.closest('li,button,input,#doc')) this.q.push('tap'); });
     this.initTouch(cv);
   }
@@ -36,8 +37,9 @@ class Input {
   // One thumbstick. In a match it is the bat, and it comes to wherever the thumb lands; walking, it is the left half of the screen and the right half looks.
   initTouch(cv) {
     const st = document.getElementById('stick'), nub = st.querySelector('i'), T = {}; let own = null; this.free = () => { own = null; for (const k in T) delete T[k]; st.style.cssText = ''; nub.style.transform = ''; };
-    cv.addEventListener('touchstart', e => { for (const t of e.changedTouches) { const match = this.mode === 'match', l = own == null && (match || t.clientX < innerWidth * 0.45); T[t.identifier] = { x: t.clientX, y: t.clientY, ox: t.clientX, oy: t.clientY, l }; if (l) { own = t.identifier; const r = st.offsetWidth / 2; st.style.left = t.clientX - r + 'px'; st.style.top = t.clientY - r + 'px'; st.style.bottom = 'auto'; } } }, { passive: true });
-    cv.addEventListener('touchmove', e => { for (const t of e.changedTouches) { const s = T[t.identifier]; if (!s) continue; if (s.l) { const R = st.offsetWidth * 0.42, dx = (t.clientX - s.ox) / R, dy = (t.clientY - s.oy) / R, d = Math.max(1, Math.hypot(dx, dy)); this.stick = [dx / d, dy / d]; nub.style.transform = `translate(${dx / d * R}px,${dy / d * R}px)`; } else if (this.mode === 'walk') { this.look[0] += (t.clientX - s.x) * 2.4; this.look[1] += (t.clientY - s.y) * 2.4; } s.x = t.clientX; s.y = t.clientY; } }, { passive: true });
+    cv.addEventListener('touchstart', e => { if (!this.touch) { this.touch = true; this.setMode(this.mode); } for (const t of e.changedTouches) { const match = this.mode === 'match', l = own == null && (match || t.clientX < innerWidth * 0.45); T[t.identifier] = { x: t.clientX, y: t.clientY, ox: t.clientX, oy: t.clientY, l }; if (l) { own = t.identifier; const r = st.offsetWidth / 2; st.style.left = t.clientX - r + 'px'; st.style.top = t.clientY - r + 'px'; st.style.bottom = 'auto'; } } }, { passive: true });
+    cv.addEventListener('touchmove', e => { for (const t of e.changedTouches) { const s = T[t.identifier]; if (!s) continue; if (s.l && !st.offsetWidth) { s.ox = t.clientX; s.oy = t.clientY; this.stick = [0, 0]; } else if (s.l) { // the stick is hidden while somebody is talking: start again from wherever the thumb is
+        const R = st.offsetWidth * 0.42, dx = (t.clientX - s.ox) / R, dy = (t.clientY - s.oy) / R, d = Math.max(1, Math.hypot(dx, dy)); this.stick = [dx / d, dy / d]; nub.style.transform = `translate(${dx / d * R}px,${dy / d * R}px)`; } else if (this.mode === 'walk') { this.look[0] += (t.clientX - s.x) * 2.4; this.look[1] += (t.clientY - s.y) * 2.4; } s.x = t.clientX; s.y = t.clientY; } }, { passive: true });
     const end = e => { for (const t of e.changedTouches) { if (T[t.identifier]?.l) { this.stick = [0, 0]; own = null; st.style.cssText = ''; nub.style.transform = ''; } delete T[t.identifier]; } };
     cv.addEventListener('touchend', end, { passive: true }); cv.addEventListener('touchcancel', end, { passive: true });
   }

@@ -1,5 +1,6 @@
 // The front page. Add a line to GAMES when there is a new one.
 import { page } from '../engine/page.js';
+import { is, list, read } from '../engine/tidy.js';
 import { strokes, measure } from '../engine/gfx/lettering.js';
 
 // last: it goes on the shelf below, because you play it after the others. time: minutes for one playthrough, at reading speed.
@@ -14,10 +15,10 @@ const art = f => new URL(`./art/${f}`, import.meta.url).href;
 const line = (s, y, size) => strokes(s, 0, y, size).map(l => 'M' + l.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L')).join('');
 const sign = (L, cls = '') => `<svg class="sign ${cls}" viewBox="-3 -3 ${Math.ceil(Math.max(...L.map(s => measure(s, 30)))) + 6} ${L.length * 44 - 8}" aria-hidden="true"><path d="${L.map((s, i) => line(s, i * 44, 30)).join('')}"/></svg>`;
 const hash = /^#[\w%'-]+$/.test(location.hash) && !document.getElementById(location.hash.slice(1)) && !['#games', '#how', '#know'].includes(location.hash) ? location.hash : ''; // an old bookmark with a save code in it still works
-const to = g => `${g.dir}/${g.dir === 'ping-pong' ? hash : ''}`, saved = g => { try { return JSON.parse(localStorage.getItem(g.key)) || {}; } catch { return {}; } };
-const done = g => Math.min(g.endings, new Set(g.seen(saved(g)) || []).size), label = g => g.going(saved(g)) ? 'Continue' : done(g) ? 'Play again' : 'Play', words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+const to = g => `${g.dir}/${g.dir === 'ping-pong' ? hash : ''}`, saved = g => read(g.key), on = g => is(g.going(saved(g)));
+const done = g => Math.min(g.endings, new Set(list(g.seen(saved(g)))).size), label = g => on(g) ? 'Continue' : done(g) ? 'Play again' : 'Play', words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 const total = GAMES.reduce((n, g) => n + g.endings, 0), found = GAMES.reduce((n, g) => n + done(g), 0), hours = GAMES.reduce((n, g) => n + g.time, 0) / 60, first = GAMES.filter(g => !g.last), last = GAMES.filter(g => g.last);
-const next = GAMES.find(g => g.going(saved(g))) || GAMES.find(g => !done(g)) || GAMES[0]; // what the big button opens
+const next = GAMES.find(on) || GAMES.find(g => !done(g)) || GAMES[0]; // what the big button opens
 
 // Blood, in square drips, along the bottom of the picture at the top
 function drips(w = 1600, seed = 5) { let a = seed, x = 0, d = `M0 0H${w}V4`; const rnd = () => (a = a * 16807 % 2147483647) / 2147483647, L = []; while (x < w) { const s = 8 + (rnd() * 4 | 0) * 4, long = rnd() < 0.24; L.push([Math.min(w, x + s), long ? 14 + rnd() * 46 : 4 + rnd() * 8]); x += s; } x = w; for (let i = L.length - 1; i >= 0; i--) { const y = Math.round(L[i][1] / 4) * 4, b = i ? L[i - 1][0] : 0; d += `H${L[i][0]}V${y}H${b}`; } return `<svg class="drips" viewBox="0 0 ${w} 64" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="${d}V0Z"/></svg>`; }
@@ -68,7 +69,7 @@ ${ask('Do I need sound?', 'You can play without it, but the games are much bette
 // The room at the top is drawn live, unless you have asked for less movement. The picture is there until it's ready.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (!calm) import('./hero.js').then(m => m.hero(document.getElementById('room'))).catch(e => console.warn(e));
-if (location.hash && !hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+if (location.hash && !hash) document.fonts.ready.then(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }));
 
 // A torch. It follows the mouse, or your finger. Something at the bottom does not like it.
 const shelves = document.getElementById('case'), eyes = document.getElementById('eyes'); let hide = 0;

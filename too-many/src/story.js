@@ -17,7 +17,7 @@ import * as snd from './sounds.js';
 const MIX = ['Constance', 'Hugo', 'Ines', 'Victor', 'Margot'], add = (v, who, x, z, ry, o = {}) => { const P = v.add(who, x, z, ry, o.y || 0, o.look); if (o.pz) P.pz = o.pz; if (o.mood) P.setMood(o.mood); return P; };
 export class Title {
   constructor() { const v = this.v = new View(new Outside()); v.place.w.wave = true; this.scene = v.scene; this.cam = v.cam; this.grade = { ...v.grade, vig: 1 }; this.t = 0; const j = add(v, 'Joel', 0, -8.2, 0, { y: 0.3 }); j.stare = true; v.shot = c => { const t = this.t; c.position.set(0.4 + Math.sin(t * 0.1) * 0.3, 1.5, 9.2 - Math.sin(t * 0.07) * 0.5); c.lookAt(-1.3 + Math.sin(t * 0.09) * 0.1, 3.7, -10); c.fov = 47; }; }
-  start() { ui.card(['ONE LIFE', 'TOO MANY'], { hold: true, size: 34, y: 0.78, mid: 0.66, paint: 1.6 }); }
+  start() { ui.card(['ONE LIFE', 'TOO MANY'], { hold: true, size: 34, y: innerWidth < innerHeight ? 0.2 : 0.78, mid: 0.66, paint: 1.6 }); }
   update(dt, f) { this.t += dt; this.v.update(dt, f); } dispose() { ui.nocard(); this.v.dispose(); }
 }
 const dining = async (o = {}, players = null) => { const v = await open(new Dining(o), { diners: true, players }); if (S()) { v.odds = n => v.place.odds(v.place.list(S()), n); v.odds(4); } return v; };

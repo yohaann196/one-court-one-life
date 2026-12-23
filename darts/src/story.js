@@ -18,7 +18,7 @@ import { engine, bang, whistle, whimper, woof, carDoor, flap, fuse, pant } from 
 
 export class Title {
   constructor() { const v = this.v = new DartsView({ foe: null, armed: false }); this.scene = v.scene; this.cam = v.cam; this.grade = v.grade; this.t = 0; v.pub.cut(); v.shot = c => { const t = this.t; c.position.set(-0.4 + Math.sin(t * 0.13) * 0.14, 1.32, 0.45); c.lookAt(-1.18 + Math.sin(t * 0.1) * 0.05, 2.02, BZ); c.fov = 44; }; }
-  start() { ui.card(['ONE DART,', 'ONE LIFE'], { hold: true, size: 36, y: 0.2, mid: 0.62, paint: 1.6 }); }
+  start() { const small = innerWidth < 700 && innerWidth > innerHeight; ui.card(['ONE DART,', 'ONE LIFE'], { hold: true, size: small ? 27 : 36, y: 0.2, mid: small ? 0.76 : 0.62, paint: 1.6 }); }
   update(dt, f) { this.t += dt; this.v.update(dt, f); } dispose() { ui.nocard(); this.v.dispose(); }
 }
 const lookAt = (v, C) => { v.pose = { eye: V3(0, 1.66, OCHE + 0.42), at: V3(C.root.position.x, 1.58, C.root.position.z), fov: 40 }; v.snap = true; };

@@ -4,23 +4,24 @@ import { input } from './input.js';
 import { ui } from './ui.js';
 import { audio } from './audio/audio.js';
 import { ENDS, encode, decode } from './save.js';
+import { is, obj, list, whole, read, like, settings } from './tidy.js';
 
 export const DEFAULT = { chapter: 0, name: 'ARLEN', found: [], deaths: 0, flags: {}, best: 0 };
 export const SETTINGS = { volume: 0.8, music: 0.7, sens: 1, big: 0, invert: false, calm: false, to: 5, gore: 1 };
-const load = () => { try { return JSON.parse(localStorage.getItem(game.key)) || {}; } catch { return {}; } };
+const story = v => { if (!is(v)) return null; const s = like(DEFAULT, v), c = s.flags.cp; s.chapter = whole(s.chapter, 9); s.found = list(s.found); if (!/^[A-Z' -]{1,9}$/.test(s.name)) s.name = 'ARLEN'; if (c && !(is(c) && Array.isArray(c.games) && c.games.length === 2 && [...c.games, c.r, c.total].every(Number.isInteger))) { s.flags = { ...s.flags }; delete s.flags.cp; } return s; };
 
 export const game = {
   key: 'one-life', // where progress is stored. Each game sets its own before calling init
   save: null, past: { done: false, step: 0, said: 0 }, reach: 0, next: null, settings: { ...SETTINGS }, endings: [], view: null, time: 0, tasks: new Set(), paused: false, fade: 0,
   init(canvas) {
-    let d = load(); this.fresh = !d.save && !d.endings?.length && !d.past; if (this.fresh) { let h = null; try { h = decode(decodeURIComponent(location.hash.slice(1))); } catch { /* not one of ours */ } if (h) { d = { ...d, ...h }; this.fresh = false; } }
-    Object.assign(this.settings, d.settings); this.adopt(d); try { navigator.storage?.persist?.().catch(() => {}); } catch { /* it was only a polite request */ } this.screen = new Screen(canvas); this.apply();
+    let d = read(this.key); this.fresh = !d.save && !d.endings?.length && !d.past; if (this.fresh) { let h = null; try { h = decode(decodeURIComponent(location.hash.slice(1))); } catch { /* not one of ours */ } if (h) { d = { ...d, ...h }; this.fresh = false; } }
+    this.settings = Object.assign(this.settings, settings(SETTINGS, d.settings)); this.adopt(d); try { navigator.storage?.persist?.().catch(() => {}); } catch { /* it was only a polite request */ } this.screen = new Screen(canvas); this.apply();
     let last = performance.now(); const loop = now => { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; this.tick(dt); }; requestAnimationFrame(loop);
     input.onBlur = () => { if (this.view?.pausable && !this.paused) this.pause?.(); };
   },
   apply() { blood.k = this.settings.gore; audio.volume(this.settings.volume); audio.musicVolume(this.settings.music); input.sens = this.settings.sens; },
   // Take on progress from storage, from the address, or from a code somebody typed in.
-  adopt(d) { this.last = d.last ?? this.last; this.endings = [...new Set((d.endings || []).map(e => e === 'champion' ? 'serve' : e))].filter(e => ENDS.includes(e)); this.past = { done: false, step: 0, said: 0, ...d.past }; this.stored = d.save ? { ...structuredClone(DEFAULT), ...d.save } : null; if (d.save && !d.save.flags) { const c = d.save.chapter; this.stored.flags = { taught: 1, ...(c > 1 ? { knocked: 1 } : {}), ...(c > 2 ? { known: 1 } : {}) }; } this.name = d.name || d.save?.name || 'ARLEN'; this.reach = Math.max(d.reach || 0, d.save?.chapter || 0, this.endings.length ? 7 : 0); if (this.endings.some(e => ['serve', 'ends', 'retired'].includes(e))) this.reach = 9; },
+  adopt(d) { const save = story(d.save); this.last = d.last ?? this.last; this.endings = [...new Set(list(d.endings).map(e => e === 'champion' ? 'serve' : e))].filter(e => ENDS.includes(e)); this.past = { ...like({ step: 0, said: 0 }, d.past), done: !!obj(d.past).done }; this.stored = save && { ...structuredClone(DEFAULT), ...save }; if (save && !is(d.save.flags)) { const c = save.chapter; this.stored.flags = { taught: 1, ...(c > 1 ? { knocked: 1 } : {}), ...(c > 2 ? { known: 1 } : {}) }; } this.name = story({ name: d.name || save?.name })?.name; this.reach = Math.max(whole(d.reach, 9), save?.chapter || 0, this.endings.length ? 7 : 0); if (this.endings.some(e => ['serve', 'ends', 'retired'].includes(e))) this.reach = 9; },
   // Nothing already seen is ever taken away by a code.
   redeem(text) { const h = decode(text); if (!h) return false; this.adopt({ name: h.name, past: h.past.done ? h.past : this.past, endings: [...this.endings, ...h.endings], reach: Math.max(h.reach, this.reach), save: h.save || this.stored }); this.store(); return true; },
   get code() { return encode({ past: this.past, reach: this.reach, endings: this.endings, save: this.stored, name: this.name }); },
