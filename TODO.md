@@ -41,13 +41,17 @@ There are seven. They're listed in [darts/DESIGN.md](darts/DESIGN.md), under "Re
 
 The full plots are on a [private page](https://claude.ai/artifact/PhBvvo7yBUWkmXcGab36Wi) that only you can open, because anybody can read this repo. Choose an answer there, or tick here. Nothing gets built until you approve it.
 
-- [ ] One Puck, One Life (ice hockey)
-- [ ] One Hoop, One Life (basketball)
-- [ ] One Round, One Life (boxing)
-- [ ] One Putt, One Life (crazy golf)
-- [ ] One Court, One Life (tennis)
-- [ ] Which one is next?
+- [ ] **One Puck, One Life (ice hockey).** Your favourite so far. Read the full plot in the "Hockey: full plot" tab.
+  - Is the twist clear, and is it fair on the player?
+  - Are you happy with being the goalie?
+  - Do you like that you never have to replay a match?
   - Notes:
+- [ ] **The final game.** Your idea, in "The final game" tab. This isn't needed until hockey is done.
+  - Notes:
+- [ ] Two small additions to darts that would set up the final game. They're in the same tab.
+  - Notes:
+
+Saved for later, if you want them: basketball, boxing, crazy golf and tennis.
 
 Once a plot is approved, Claude adds small hints about it to the games that are already out.
 
