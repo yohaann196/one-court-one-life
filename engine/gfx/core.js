@@ -159,10 +159,11 @@ void main(){
 }`;
 
 export class Screen {
-  constructor(canvas) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  // size: how big to draw it, as [width, height]. The whole window, unless it is only part of a page
+  constructor(canvas, { size = null, lines = 360 } = {}) {
+    this.size = size; this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.autoClear = true;
-    this.lines = 360;
+    this.lines = lines;
     this.rt = new THREE.WebGLRenderTarget(16, 16, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.u = {
       tex: { value: this.rt.texture }, uRes: { value: new THREE.Vector2() }, uTime: shared.uTime, uFade: { value: 0 }, uVhs: { value: 0 },
@@ -176,12 +177,12 @@ export class Screen {
     this.resize(); addEventListener('resize', () => this.resize());
   }
   resize() {
-    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+    const [w, h] = this.size ? this.size() : [innerWidth, innerHeight], dpr = Math.min(devicePixelRatio || 1, 2);
     this.r.setPixelRatio(1); this.r.setSize(Math.round(w * dpr), Math.round(h * dpr), false);
     this.aspect = w / h;
     const lh = this.lines, lw = Math.max(16, Math.round(lh * this.aspect));
     this.rt.setSize(lw, lh); this.u.uRes.value.set(lw, lh); shared.uRes.value.set(lw, lh);
-    document.documentElement.style.setProperty('--u', Math.max(1.4, Math.min(w / 480, h / 300)) + 'px');
+    if (!this.size) document.documentElement.style.setProperty('--u', Math.max(1.4, Math.min(w / 480, h / 300)) + 'px');
   }
   // grade: { sat, shadow:[r,g,b], high:[r,g,b], grain, vig, vhs, warp, split, levels }
   grade(g = {}) {
@@ -193,7 +194,7 @@ export class Screen {
   }
   render(scene, cam, time) {
     shared.uTime.value = time;
-    const zoom = this.aspect < 1.3 ? Math.max(cam.fov > 60 ? 0.75 : 0.45, this.aspect / 1.3) : 1; // tall screens still get the whole width of the court
+    const zoom = !this.size && this.aspect < 1.3 ? Math.max(cam.fov > 60 ? 0.75 : 0.45, this.aspect / 1.3) : 1; // tall screens still get the whole width of the court
     if (cam.aspect !== this.aspect || cam.zoom !== zoom) { cam.aspect = this.aspect; cam.zoom = zoom; cam.updateProjectionMatrix(); }
     this.r.setRenderTarget(this.rt); this.r.render(scene, cam);
     this.r.setRenderTarget(null); this.r.render(this.qs, this.qc);

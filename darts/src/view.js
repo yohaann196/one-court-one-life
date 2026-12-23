@@ -1,4 +1,5 @@
 // Through your eyes: at the line with a dart, or against the board without one.
+import { dart } from './dart.js';
 import { THREE, dispose, mat, clamp, YELLOW, blood } from '../../engine/gfx/core.js';
 import { Builder } from '../../engine/gfx/build.js';
 import { T } from '../../engine/gfx/textures.js';
@@ -16,10 +17,6 @@ export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const damp = (k, dt) => 1 - Math.exp(-k * dt), $ = id => document.getElementById(id);
 const LINE = V3(0, 1.66, OCHE + 0.42); // where your eyes are when it is your turn
 export const HAND = 0.085; // how close to the middle of her hand is close enough
-export function dart(env, flight = YELLOW) { // the point is at the origin; the rest of it is behind, along +z
-  const g = new THREE.Group(), B = new Builder(g), st = mat(env, { map: T.metal(), tint: 0xc8ccd4, glow: 0x18181a }), f = mat(env, { tint: flight, double: true, glow: 0x101008 }), dk = mat(env, { tint: 0x2a2624 });
-  B.box(st, 0, -0.0012, 0.018, 0.0024, 0.0024, 0.036); B.box(st, 0, -0.0042, 0.062, 0.0084, 0.0084, 0.052); B.box(dk, 0, -0.002, 0.108, 0.004, 0.004, 0.04); for (const [w, h] of [[0.04, 0.0014], [0.0014, 0.04]]) B.box(f, 0, -h / 2, 0.142, w, h, 0.036); B.done(); return g;
-}
 export function shotgun(env) { const g = new THREE.Group(), B = new Builder(g), st = mat(env, { map: T.metal(), tint: 0x7c8290, glow: 0x101216 }), wd = mat(env, { map: T.wood(), tint: 0xc07a50 }); for (const s of [-1, 1]) B.box(st, s * 0.013, -0.012, 0.42, 0.024, 0.024, 0.72); for (const s of [-1, 1]) B.box(mat(env, { tint: 0x050505, fog: 0 }), s * 0.013, -0.008, 0.7805, 0.016, 0.016, 0.002); B.box(wd, 0, -0.045, 0.2, 0.05, 0.035, 0.26); B.box(st, 0, -0.03, 0.02, 0.045, 0.06, 0.14); B.box(wd, 0, -0.07, -0.18, 0.04, 0.09, 0.3); B.done(); const fl = new THREE.Group(), m = mat(env, { map: T.glow(), unlit: true, alpha: true, add: true, vc: false, tint: 0xffd890, fog: 0, double: true }); for (const r of [0, 0.8, 1.6, 2.4]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.7), m); q.rotation.set(0, Math.PI / 2, r, 'ZYX'); fl.add(q); } fl.position.z = 0.95; fl.visible = false; g.add(fl); return { g, fl }; }
 
 const READY = t => ({ ...POSE.stand(t), shR: [-0.55, 0, -0.12], elR: [-1.5, 0, 0] });

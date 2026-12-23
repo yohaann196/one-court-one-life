@@ -9,14 +9,16 @@ Short, story-driven sports games for the browser. Each one is its own story with
 
 ## What's in here
 
-| Folder | Game | State |
-|---|---|---|
-| [`ping-pong/`](ping-pong/) | One Serve, One Life | Finished |
-| [`darts/`](darts/) | One Dart, One Life | Finished, and being reviewed (on the [WIP] shelf) |
-| [`blade/`](blade/) | One Blade, One Life | Finished, and being reviewed (on the [WIP] shelf) |
-| [`too-many/`](too-many/) | One Life Too Many | Finished, and being reviewed |
-| [`engine/`](engine/) | Graphics, sound, menus, input and saving | Shared by every game |
-| [`home/`](home/) | The front page: a shelf you pick a game from | |
+| Folder | Game | Sport | One playthrough | Endings |
+|---|---|---|---|---|
+| [`ping-pong/`](ping-pong/) | One Serve, One Life | Table tennis | About 35 minutes | 6 |
+| [`darts/`](darts/) | One Dart, One Life | Darts | About 30 minutes | 5 |
+| [`blade/`](blade/) | One Blade, One Life | Fencing | About 25 minutes | 4 |
+| [`too-many/`](too-many/) | One Life Too Many | Betting | About 30 minutes | 4 |
+
+[`engine/`](engine/) holds the graphics, sound, menus, input and saving that every game shares. [`home/`](home/) is the front page: a shelf that you pick a game from.
+
+These games are violent, and they are not for children. The blood and the flashes can be turned down in Options.
 
 ## Run it
 
@@ -32,7 +34,7 @@ Then open http://localhost:5173. `npm test` runs every game's tests.
 
 1. Make a folder with an `index.html` like the one in `darts/`, and a `src/page.js` that calls `page()` from `engine/page.js`.
 2. Give it its own `game.key` in its `main.js`, so that its saves stay separate.
-3. Add a line to `GAMES` in `home/home.js`, and a 3:4 picture for its case to `home/art/`. `wip: true` puts it on the [WIP] shelf; delete that when the game is ready, and it moves up to the main one.
+3. Add a line to `GAMES` in `home/home.js`, and a 3:4 picture for its case to `home/art/`. `time` is how many minutes one playthrough takes, and `last: true` puts it on the shelf below.
 4. Add the folder to the `cp` line in `.github/workflows/pages.yml` and its tests to `package.json`.
 
 A push to `main` updates the site.

@@ -5,7 +5,7 @@ export const leave = () => { location.href = HUB; };
 
 export async function page(title, css, body) {
   await Promise.all(css.map(href => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: no })))));
-  document.getElementById('plain')?.remove(); document.title = title;
+  document.getElementById('plain')?.remove(); document.title = title; document.querySelector('link[rel=icon]')?.setAttribute('href', new URL('../home/art/icon.svg', import.meta.url).href);
   document.head.append(Object.assign(document.createElement('meta'), { name: 'theme-color', content: '#0b0d0e' })); document.body.innerHTML = body;
 }
 // Everything the engine's screens and menus are drawn into. `extra` is for a game's own controls.
