@@ -8,7 +8,7 @@ import { ALL, leave } from '../../engine/page.js';
 import { VOICE as V } from './cast.js';
 import { Title, run, friendly, FRIENDS } from './story.js';
 import { list } from './endings.js';
-import { KEY, CHAPTERS, CLUES, ENDS, LAST, fresh, encode, decode } from './state.js';
+import { serveEndings, KEY, CHAPTERS, CLUES, ENDS, LAST, fresh, encode, decode } from './state.js';
 
 Object.assign(VOICE, V); game.key = KEY; game.nohash = true; // its own drawer: nothing here touches the other games' progress
 Object.assign(game, { found: [], seen: false });
@@ -42,7 +42,7 @@ async function title() {
     const k = L[await ui.menu('', ['Darts, from the ONE LIFE series', ...(game.endings.length ? [`You have seen ${game.endings.length} of the ${ENDS.length} endings`] : [])], L.map(l => l[1]))][0];
     if (k === 'all') leave(); else if (k === 'how') await how(); else if (k === 'opt') await options(); else if (k === 'code') await codes(true); else if (k === 'end') await ui.menu('Endings', list(), ['Back'], { panel: true, back: true });
     else if (k === 'ch') { const C = CHAPTERS.slice(0, game.reach + 1), i = await ui.menu('Choose a chapter', ['You can go back to any chapter that you have already reached.'], [...C, 'Back'], { panel: true, back: true }); if (i >= 0 && i < C.length) return start({ ...fresh(), promise: c?.promise ?? 0, chapter: i }); }
-    else if (k === 'fun') { const i = await ui.menu('Just the darts', ['A friendly match. Nobody gets shot. The easiest player is at the top.'], [...FRIENDS, 'Back'], { panel: true, back: true }); if (i >= 0 && i < FRIENDS.length) return start(null, () => friendly(FRIENDS[i])); }
+    else if (k === 'fun') { const met = serveEndings().length > 0; for (;;) { const i = await ui.menu('Just the darts', ['A friendly match. Nobody gets shot. The easiest player is at the top.'], [...FRIENDS.map(f => f !== 'Billie' ? f : met ? 'Billie, from One Serve, One Life' : 'A visitor (locked)'), 'Back'], { panel: true, back: true }); if (i < 0 || i >= FRIENDS.length) break; if (FRIENDS[i] !== 'Billie' || met) return start(null, () => friendly(FRIENDS[i])); await ui.menu('A visitor', ['Somebody from <b>One Serve, One Life</b> wants to play darts with you.', 'To unlock this player, get to any ending of that game.'], ['Back'], { panel: true, back: true }); } }
     else if (k === 'cont') return start(c);
     else { if (c && await ui.menu('New game', ['This will replace the game you have in progress. You will keep the endings you have seen, and everything that you have found out.'], ['Start a new game', 'Cancel'], { panel: true, back: true }) !== 0) continue; let at = 0; if (game.seen) { const i = await ui.menu('You\u2019ve seen the beginning', ['You can skip it, and go straight to the first match.'], ['Skip to the first match', 'Watch it again', 'Back'], { panel: true, back: true }); if (i < 0 || i === 2) continue; at = i ? 0 : 1; } return start({ ...fresh(), chapter: at }); }
   }

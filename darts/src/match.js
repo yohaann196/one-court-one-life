@@ -34,7 +34,7 @@ export class Match {
   show(note) { this.v.tally = { p: this.p, legs: this.legs, turn: this.turn }; this.v.hud(true, note); }
   say(list) { this.v.say(this.v.far, this.foe, pick(list)); }
   async leg() { // resolves with who won it
-    const v = this.v; this.p = [TARGET, TARGET]; this.turn = this.first; this.first = 1 - this.first; this.show(); ui.tip('Leg ' + (this.legs[0] + this.legs[1] + 1), `Three darts each turn. Every dart takes points off your ${TARGET}. The first to get to zero wins the leg.`); let n = 0;
+    const v = this.v; this.p = [TARGET, TARGET]; this.turn = this.first; this.first = 1 - this.first; if (!this.stakes) v.pub.rest(); this.show(); ui.tip('Leg ' + (this.legs[0] + this.legs[1] + 1), `Three darts each turn. Every dart takes points off your ${TARGET}. The first to get to zero wins the leg.`); let n = 0;
     for (;;) { const i = this.turn; this.show(); await (i ? this.his() : this.yours()); if (this.p[i] <= 0) { ui.tip(null); this.legs[i]++; this.show(); return i; } if (++n > 1) ui.tip(null); this.turn = 1 - i; }
   }
   // Once a turn, at the worst moment
@@ -45,7 +45,7 @@ export class Match {
   async yours() {
     const v = this.v, C = v.far; C.dart = false; C.pz = 'stand'; C.gaze = null; v.pose = {}; v.zoom = 0; if (Math.hypot(C.root.position.x - rest.x, C.root.position.z - rest.z) > 0.1) v.walk(C, rest.x, rest.z, Math.PI + 0.2); let got = 0; this.shouted = false; const loud = this.heckle ? Math.random() * 3 | 0 : -1; if (this.heckle && !this.told.heckle) ui.tip('Rob is trying to put you off', 'He shouts while you are throwing, and it makes your hand jump. Wait for it to settle before you let go.');
     for (let i = 0; i < 3 && this.p[0] > 0; i++) {
-      v.hand.nerves = clamp(this.nerves[0] + (this.p[1] <= 60 ? 0.14 : 0) + (this.stakes && this.legs[1] === LEGS - 1 ? 0.1 : 0)); const quiet = i === loud ? this.shout() : null, p = await alive(v.throwing()), s = score(p.x, p.y - BY); quiet?.(); await wait(0.2); this.p[0] = Math.max(0, this.p[0] - s.pts); got += s.pts; this.show(s.label); v.zoom = 17; if (s.pts >= 40) { if (this.stakes) audio.gasp(0.5); if (Math.random() < 0.6) this.say(this.L.good); } await wait(0.55);
+      v.hand.nerves = clamp(this.nerves[0] + (this.p[1] <= 60 ? 0.14 : 0) + (this.stakes && this.legs[1] === LEGS - 1 ? 0.1 : 0)); const quiet = i === loud ? this.shout() : null, p = await alive(v.throwing()), s = score(p.x, p.y - BY); quiet?.(); if (v.pub.knock(p)) { v.stuck.pop()?.removeFromParent(); audio.say('let'); C.setMood('laugh'); await wait(0.5); ui.sub('Let. That dart doesn\u2019t count. Throw it again.', { who: 'Umpire', ms: 2600 }); await wait(2.2); C.setMood('smile'); i--; continue; } await wait(0.2); this.p[0] = Math.max(0, this.p[0] - s.pts); got += s.pts; this.show(s.label); v.zoom = 17; if (s.pts >= 40) { if (this.stakes) audio.gasp(0.5); if (Math.random() < 0.6) this.say(this.L.good); } await wait(0.55);
     }
     ui.sub(`You scored ${got}. ${this.p[0] ? this.p[0] + ' to go.' : 'You win the leg.'}`, { ms: 1500 }); await wait(1.1); v.zoom = 0; v.pull(); if (this.shouted && this.told.heckle++ === 0) { ui.tip(null); C.setMood('worry'); await speak(v, ROB.sorry); }
   }

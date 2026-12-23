@@ -1,6 +1,8 @@
 // How far you have got, and what you have found out. Kept apart from every other game in the series.
 export const KEY = 'one-dart-one-life-1';
 export const CHAPTERS = ['One year ago', 'The first match: Colin', 'Between matches: four left', 'The second match: Rob', 'Midnight: two left', 'The final: Marcus'];
+// Which endings of the table tennis game this player has seen, oldest first. It is only ever read, never written.
+export const serveEndings = () => { try { const e = JSON.parse(localStorage.getItem('one-court-one-life-3'))?.endings; return Array.isArray(e) ? e : []; } catch { return []; } };
 export const LAST = CHAPTERS.length - 1;
 export const ENDS = ['checkout', 'bullseye', 'wrongbed', 'bust', 'gameshot'];
 // Everything you can find out, in the words the pause menu uses.

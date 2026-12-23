@@ -9,6 +9,8 @@ Short, story-driven sports games for the browser. Each one is its own story with
 | [`engine/`](engine/) | Graphics, sound, menus, input and saving | Shared by every game |
 | [`home/`](home/) | The front page: a shelf you pick a game from | |
 
+What still needs a human to look at it is in [`TODO.md`](TODO.md).
+
 ## Run it
 
 There is nothing to install or build. It needs Node 18 or later only to serve the files.

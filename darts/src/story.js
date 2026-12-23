@@ -8,8 +8,8 @@ import { Match, practice } from './match.js';
 import { LEGS } from './board.js';
 import { BZ, OCHE, DOOR } from './pub.js';
 import { CAST, LEFT, EVERYBODY, SKILL } from './cast.js';
-import { ENDS } from './state.js';
-import { PAST, OPENING, COLIN, WATCH, FOUR, ROB, JEAN, TWO, YARD, FINAL } from './words.js';
+import { ENDS, serveEndings } from './state.js';
+import { PAST, OPENING, COLIN, WATCH, FOUR, PAPER, ROB, JEAN, TWO, YARD, FINAL } from './words.js';
 import { START, S, knows, soft, room, learn, face, shoot, youDie, wasItYou } from './scenes.js';
 import { Yard, Drive } from './yard.js';
 import { checkout, bullseye, wrongbed, bust, gameshot } from './endings.js';
@@ -24,7 +24,7 @@ const lookAt = (v, C) => { v.pose = { eye: V3(0, 1.66, OCHE + 0.42), at: V3(C.ro
 
 // ---- One year ago -------------------------------------------------------------------------------------------------
 async function past() {
-  const v = await room({ foe: 'Katie', armed: false, crowd: EVERYBODY }), K = v.far, M = v.add('Maureen', 2.1, -0.35, -1.7); M.setMood('smile'); M.gaze = V3(0.8, 1.5, -0.9); v.pub.mood('smile'); for (const [n, m] of [['Marcus', 'laugh'], ['Rob', 'laugh'], ['Jean', 'smile']]) v.cast[n].setMood(m); K.at(1.0, OCHE - 0.1, -1.2); K.pz = 'stand'; K.setMood('smile'); K.gaze = V3(0, 1.66, OCHE + 0.42); lookAt(v, K); audio.beds({ wind: 0.1, crowd: 0.1 }); audio.tension(1); audio.music('dawn', { fade: 3, g: 0.55 });
+  const v = await room({ foe: 'Katie', armed: false, crowd: EVERYBODY }), K = v.far, M = v.add('Maureen', 2.1, -0.35, -1.7); v.pub.advert('GERALD'); M.setMood('smile'); M.gaze = V3(0.8, 1.5, -0.9); v.pub.mood('smile'); for (const [n, m] of [['Marcus', 'laugh'], ['Rob', 'laugh'], ['Jean', 'smile']]) v.cast[n].setMood(m); K.at(1.0, OCHE - 0.1, -1.2); K.pz = 'stand'; K.setMood('smile'); K.gaze = V3(0, 1.66, OCHE + 0.42); lookAt(v, K); audio.beds({ wind: 0.1, crowd: 0.1 }); audio.tension(1); audio.music('dawn', { fade: 3, g: 0.55 });
   await card('NEW YEAR\u2019S EVE', { sub: 'The Lamb, a pub on the moor.\nOne year ago.', ms: 3400, wait: true }); await fade(1, 1.4); await speak(v, PAST.hello); K.gaze = null; v.pub.watch.set(0, 1.5, OCHE); v.walk(K, 1.0, OCHE + 0.2, Math.PI + 0.2); const best = await practice(v);
   K.path = null; K.at(1.0, OCHE - 0.1, -1.2); K.gaze = V3(0, 1.66, OCHE + 0.42); lookAt(v, K); K.setMood('laugh'); await speak(v, best >= 25 ? PAST.good : PAST.bad); K.setMood('smile'); v.turn = true; await speak(v, PAST.leaving); const k = await choice('', PAST.ask); await speak(v, [PAST.answer[k]]); v.turn = false; K.speed = 1.5; K.gaze = null; v.pose = { eye: V3(0.3, 1.62, -0.9), at: V3(-1.3, 1.35, 4), fov: 44, k: 2.4 }; await alive(v.walk(K, DOOR.x, DOOR.z - 0.55, 0)); audio.door(); await wait(0.5); await fade(0, 1.2); audio.music(null, { fade: 1.5 });
   const d = new Drive(); await game.show(d, 'menu'); const e = engine(); try { soft(fade(1, 1)); await wait(1.4); ui.sub('You drove home anyway.', { ms: 3200 }); await wait(4.6); d.v = 6; d.jolt = 0.7; bang(); audio.thud(0, 1.3); await wait(0.16); game.fade = 0; } finally { e.stop(); } audio.beds({ wind: 0.12 }); await wait(1.4); await talk(PAST.after); await opening();
@@ -87,13 +87,13 @@ async function jean() {
 
 // ---- between matches ----------------------------------------------------------------------------------------------
 async function near(v, id) { // go and stand in front of somebody
-  await fade(0, 0.28); v.turn = false; if (id === 'photo') { v.pose = { eye: V3(-1.0, 1.62, BZ + 1.1), at: V3(-1.42, 1.58, BZ), fov: 34 }; } else { const P = v.cast[id], p = P.root.position, h = v.head(P), s = Math.sign(p.x); P.gaze = P.seated ? V3(s * 1.4, 1.42, p.z + 0.12) : V3(p.x + Math.sin(P.root.rotation.y) * 1.15, 1.6, p.z + Math.cos(P.root.rotation.y) * 1.15); if (P === v.maureen) v.watch = P.gaze; v.pose = { eye: P.gaze.clone(), at: h.add(V3(0, -0.06, 0)), fov: 38 }; } v.snap = true; await fade(1, 0.28);
+  await fade(0, 0.28); v.turn = false; if (id === 'paper') { const p = v.pub.paper; v.pose = { eye: V3(p.x - 0.3, p.y + 0.5, p.z), at: V3(p.x + 0.02, p.y, p.z), fov: 46 }; } else if (id === 'photo') { v.pose = { eye: V3(-1.0, 1.62, BZ + 1.1), at: V3(-1.42, 1.58, BZ), fov: 34 }; } else { const P = v.cast[id], p = P.root.position, h = v.head(P), s = Math.sign(p.x); P.gaze = P.seated ? V3(s * 1.4, 1.42, p.z + 0.12) : V3(p.x + Math.sin(P.root.rotation.y) * 1.15, 1.6, p.z + Math.cos(P.root.rotation.y) * 1.15); if (P === v.maureen) v.watch = P.gaze; v.pose = { eye: P.gaze.clone(), at: h.add(V3(0, -0.06, 0)), fov: 38 }; } v.snap = true; await fade(1, 0.28);
 }
 const WIDE = { eye: V3(0, 1.62, 1.0), at: V3(0, 1.3, -2.6), fov: 60 };
 async function between() {
-  let v = await room({ foe: null, crowd: LEFT.two, bodies: 4, stains: 4 }); const left = new Set(['Rob', 'Jean', 'Marcus', 'Maureen', 'photo']); v.pub.score(['ROB', 2, 0], ['GEMMA', 1, 41]); v.maureen.at(1.2, -2.0, -0.5); v.watch = V3(0, 1.6, 0.4); audio.music('ward', { fade: 3, g: 0.8 }); audio.tension(0.9); v.pose = { eye: V3(-0.5, 1.75, 0.3), at: V3(0.6, 0.2, 3.2), fov: 54 }; v.snap = true;
+  let v = await room({ foe: null, crowd: LEFT.two, bodies: 4, stains: 4 }); const left = new Set(['Rob', 'Jean', 'Marcus', 'Maureen', 'photo', 'paper']), news = PAPER.news[serveEndings().at(-1)] || PAPER.news.none, L = { ...FOUR, paper: { label: PAPER.label, plain: [news.says, PAPER.circle] } }; v.pub.newspaper(news.head); v.pub.score(['ROB', 2, 0], ['GEMMA', 1, 41]); v.maureen.at(1.2, -2.0, -0.5); v.watch = V3(0, 1.6, 0.4); audio.music('ward', { fade: 3, g: 0.8 }); audio.tension(0.9); v.pose = { eye: V3(-0.5, 1.75, 0.3), at: V3(0.6, 0.2, 3.2), fov: 54 }; v.snap = true;
   await card('FOUR LEFT', { sub: 'Twenty to eleven', ms: 2200, wait: true }); await fade(1, 1); ui.sub('They\u2019ve put the dead by the door, and covered them with tablecloths.', { ms: 3800 }); await wait(3.6); v.pose = { ...WIDE, k: 2 }; await wait(1.6);
-  for (;;) { v.turn = false; v.pose = WIDE; v.watch = V3(0, 1.6, 0.4); const O = [...left], k = O[await choice(left.size ? 'You have ten minutes before the next match.' : 'You have talked to everybody.', [...O.map(o => FOUR[o].label), 'Start the match against Rob'])]; if (!k) break; left.delete(k); const T = FOUR[k]; await near(v, k); if (T.plain) await talk(T.plain); else await speak(v, T.lines); if (T.ask) { const a = await choice('', T.ask); await speak(v, [T.answer[a], ...T.then]); } learn(T.clue); await fade(0, 0.28); v.pose = WIDE; v.snap = true; await fade(1, 0.28); }
+  for (;;) { v.turn = false; v.pose = WIDE; v.watch = V3(0, 1.6, 0.4); const O = [...left], k = O[await choice(left.size ? 'You have ten minutes before the next match.' : 'You have talked to everybody.', [...O.map(o => L[o].label), 'Start the match against Rob'])]; if (!k) break; left.delete(k); const T = L[k]; await near(v, k); if (T.plain) { await talk(T.plain); if (k === 'paper') { await near(v, 'Jean'); await speak(v, PAPER.jean); } } else await speak(v, T.lines); if (T.ask) { const a = await choice('', T.ask); await speak(v, [T.answer[a], ...T.then]); } if (T.clue) learn(T.clue); await fade(0, 0.28); v.pose = WIDE; v.snap = true; await fade(1, 0.28); }
   ui.tip(null); await fade(0, 0.8);
 }
 async function midnight() {
@@ -115,7 +115,7 @@ async function yard(back) {
   let down = false; const on = e => { if (!e.repeat && (e.type !== 'keydown' || ['Space', 'KeyE', 'Enter'].includes(e.code))) down = true; }, off = () => { down = false; }; for (const n of ['pointerdown', 'keydown']) addEventListener(n, on); for (const n of ['pointerup', 'pointercancel', 'keyup', 'blur']) addEventListener(n, off); const calm = game.run(() => { y.holding = down || !!input.padHeld; return y.dead || y.calm; });
   try { ui.tip('Cover her ears', `${YARD.tip} ${input.touch ? 'Touch anywhere, and hold.' : 'Hold the [mouse button] or [Space].'}`); await wait(1.2); let ok = 0; for (let n = 0; n < 9 && ok < 5; n++) { const x = 9 + Math.random() * 15; whistle(0.3); await wait(1.25); y.burst(x, 8 + Math.random() * 5, 25); await wait(0.12); if (y.holding) { ui.sub(YARD.good[ok++], { who: 'You', ms: 1700 }); const f = y.fear; game.run(dt => { y.fear = Math.max(f - 0.19, y.fear - dt * 0.3); return y.dead || y.fear <= f - 0.19; }); if (ok === 1) ui.tip(null); } else { whimper(); y.fear = Math.min(1, y.fear + 0.1); } if (Math.random() < 0.5) { await wait(0.3); y.burst(x + 5 - Math.random() * 10, 8 + Math.random() * 5, 27); } await wait(1.5 + Math.random() * 0.8); } }
   finally { y.calm = true; ui.tip(null); for (const n of ['pointerdown', 'keydown']) removeEventListener(n, on); for (const n of ['pointerup', 'pointercancel', 'keyup', 'blur']) removeEventListener(n, off); }
-  await calm; y.holding = false; y.fear = 0; pant(); y.dogLook = -0.35; await wait(1.2); await talk([YARD.end[0]]); woof(); S().dog = true; game.store(); await wait(0.6); carDoor(0.7); await fade(0, 0.8); await rover(); await fade(0, 1);
+  await calm; y.holding = false; y.fear = 0; pant(); y.dogLook = -0.35; await wait(1.2); await talk([YARD.end[0]]); woof(); await talk([YARD.ball]); S().dog = true; game.store(); await wait(0.6); carDoor(0.7); await fade(0, 0.8); await rover(); await fade(0, 1);
 }
 
 // ---- the final ----------------------------------------------------------------------------------------------------
@@ -135,7 +135,7 @@ export async function run() {
   } catch (e) { if (e !== QUIT) { console.error(e); window.__err = e; } } finally { finish(); audio.music(null, { fade: 1.5 }); audio.beds({}, 0.6); ui.quit = null; ui.foot(null); ui.clear(); game.fade = 0; game.rate = 1; game.paused = false; }
 }
 // No gun, no landlady, nobody has to stand against anything.
-export const FRIENDS = ['Colin', 'Rob', 'Marcus', 'Jean'];
+export const FRIENDS = ['Colin', 'Rob', 'Marcus', 'Billie', 'Jean'];
 export async function friendly(foe = 'Colin') {
   begin(); try {
     const v = await room({ foe, crowd: EVERYBODY.filter(p => p !== foe), armed: false }); v.pub.mood('smile'); v.pose = {}; v.snap = true; audio.music('dawn', { fade: 3, g: 0.6 }); audio.tension(1); v.far.at(1.0, OCHE + 0.2, Math.PI + 0.2); v.far.setMood('smile'); await fade(1, 0.8); const m = new Match(v, { stakes: false }); m.nerves[0] = 0.18; while (Math.max(...m.legs) < LEGS) { const w = await m.leg(); if (m.legs[w] < LEGS) { ui.sub(`Legs: you ${m.legs[0]}, ${foe} ${m.legs[1]}.`, { ms: 2000 }); await wait(1.2); } }

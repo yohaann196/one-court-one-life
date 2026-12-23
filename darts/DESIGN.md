@@ -47,6 +47,22 @@ Only the car is needed to tell her the truth. The rest make the scene fuller. Cl
 
 The ending screens only say who killed Katie if you have found out.
 
+## References to One Serve, One Life
+
+The two stories are separate: different people, different place, different reason. These are small nods, and each one makes sense to somebody who has never played the other game. None of them is needed to finish this one.
+
+| What | Where |
+|---|---|
+| A newspaper about Nethersea. Its headline changes to match the last ending you saw in the table tennis game. | Between matches, chapter 2 |
+| Jean's great-niece was Lorna Fenwick, the first person Billie had to play. Jean is looking after her cat. | After you read the newspaper |
+| An advert for Pruitt's Conservatories. A year ago it says "Ask for Gerald". Tonight it says "Ask for Marjorie". | On the wall, to the right of the scoreboard |
+| A table tennis bat, hung up under the pub's sign. | On the wall, to the left of the board |
+| Peggy's chewed table tennis ball. | Colin's car, at midnight |
+| A ball balanced on top of the dartboard. Hit it, and the umpire calls a let: that dart doesn't count, and you throw it again. | "Just the darts" |
+| Billie Marsh, as somebody to play against. Unlocked by any ending of the table tennis game. | "Just the darts" |
+
+The credits say where the names come from. Other games' saves are only read, never changed.
+
 ## Rules we keep
 
 - Losing costs you one leg at most, never a whole match. Every loss makes the other player a little worse.
