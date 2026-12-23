@@ -50,6 +50,7 @@ header { position: sticky; top: 0; z-index: 20; display: flex; align-items: cent
 .candle .prop { filter: none; } .candle i { position: absolute; left: calc(50% - 7px); bottom: 136px; width: 14px; height: 26px; background: radial-gradient(closest-side at 50% 68%, #fffbe0 30%, #ffd060 55%, #ff8a20 80%, transparent); clip-path: polygon(50% 0, 72% 32%, 100% 66%, 78% 100%, 22% 100%, 0 66%, 30% 32%); transform-origin: 50% 100%; animation: wick 1.7s infinite; }
 @keyframes wick { 0%, 100% { transform: none; } 30% { transform: scaleY(1.14) skewX(5deg); } 55% { transform: scaleY(.9) skewX(-4deg); } 80% { transform: scaleY(1.08) skewX(2deg); } }
 @keyframes flame { 0%, 100% { opacity: .9; } 22% { opacity: .7; } 37% { opacity: 1; } 58% { opacity: .76; } 80% { opacity: .96; } }
+.flip { transform: scaleX(-1); }
 .dark .row { min-height: 150px; justify-content: flex-start; padding-left: 9%; } .dark .prop { filter: brightness(.75) drop-shadow(0 8px 5px #000); }
 .eyes { position: absolute; right: 21%; bottom: 58px; display: flex; gap: 16px; transition: opacity .25s; animation: blink 6.3s infinite; } .eyes i { width: 11px; height: 9px; background: #f3e9a8; box-shadow: 0 0 12px rgba(255,230,120,.7); } .eyes.gone { opacity: 0; transition: opacity .06s; }
 @keyframes blink { 0%, 46%, 49%, 88%, 91%, 100% { transform: none; } 47.5%, 89.5% { transform: scaleY(.08); } }

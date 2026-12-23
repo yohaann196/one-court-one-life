@@ -6,6 +6,7 @@ import { strokes, measure } from '../engine/gfx/lettering.js';
 const GAMES = [
   { dir: 'ping-pong', art: 'serve', name: ['One Serve,', 'One Life'], sport: 'Table tennis', note: 'Sixteen people enter a table tennis tournament. Only one of them goes home.', endings: 6, key: 'one-court-one-life-3', seen: d => d.endings, going: d => d.save },
   { dir: 'darts', art: 'dart', name: ['One Dart,', 'One Life'], sport: 'Darts', note: 'Eight people are locked in a pub. One of them killed the landlady\u2019s daughter.', endings: 5, key: 'one-dart-one-life-1', seen: d => d.ends, going: d => d.story, wip: true },
+  { dir: 'blade', art: 'blade', name: ['One Blade,', 'One Life'], sport: 'Fencing', note: 'You wake up in an empty swimming pool, with a real sword. You are fighting for the person you were going to marry.', endings: 4, key: 'one-blade-one-life-1', seen: d => d.ends, going: d => d.story, wip: true },
 ];
 const art = f => new URL(`./art/${f}`, import.meta.url).href;
 const line = (s, y, size) => strokes(s, 0, y, size).map(l => 'M' + l.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L')).join('');
@@ -22,9 +23,10 @@ const game = g => `<a class="game" href="${to(g)}">
     <span class="box"><span class="spine">${sign([g.name.join(' ')])}</span><span class="cover"><img src="${art(g.art + '-cover.webp')}" alt="" width="600" height="800">${sign(g.name)}<b>${g.sport}</b><em></em>${g.wip ? '<u>WIP</u>' : ''}</span></span></span>
   <span class="plate"><strong>${g.name.join(' ')}</strong><span>${g.note}</span><small>${g.sport}. ${progress(g)}</small><span class="go">${label(g)}</span></span></a>`;
 const prop = (f, w, cls = '') => `<img class="prop ${cls}" src="${art(f + '.png')}" alt="" style="--w:${w}px">`;
-const shelf = (id, games, left, right, tag = '') => games.length ? `<section class="shelf" ${tag ? `aria-labelledby="${id}"` : 'aria-label="Finished games"'}>${tag}<div class="row">${left}${games.map(game).join('')}${right}</div><div class="ledge"></div></section>` : '';
+// Every game has a shelf to itself. props: what stands on the left and on the right of each one, in turn.
+const shelf = (id, games, props, tag = '') => games.length ? `<section class="shelf" ${tag ? `aria-labelledby="${id}"` : 'aria-label="Finished games"'}>${tag}${games.map((g, i) => { const [l, r] = props[i % props.length]; return `<div class="row">${l}${game(g)}${r}</div><div class="ledge"></div>`; }).join('')}</section>` : '';
 
-const top = GAMES.find(g => !g.wip);
+const candle = `<span class="candle">${prop('candle', 100)}<i></i></span>`, top = GAMES.find(g => !g.wip);
 await page('ONE LIFE', [new URL('./home.css', import.meta.url).href], `
 <header><h1 aria-label="One Life">${sign(['ONE LIFE'], 'logo')}</h1><a class="btn" href="${to(top)}">${label(top)} now</a></header>
 <main>
@@ -32,13 +34,13 @@ await page('ONE LIFE', [new URL('./home.css', import.meta.url).href], `
   <h2 aria-label="${top.name.join(' ')}">${sign(top.name)}</h2><p>Lose a game, and they point a gun at your head. Win, and you have to watch them do it to somebody else.</p><a class="btn" href="${to(top)}">${label(top)}</a></div>${drips()}</section>
 <section class="games" id="games"><h2>Our games</h2>
 <div class="bookcase" id="case">
-${shelf('all', GAMES.filter(g => !g.wip), prop('books1', 292, 'tall'), prop('gun', 260, 'low'))}
-${shelf('wip', GAMES.filter(g => g.wip), `<span class="candle">${prop('candle', 100)}<i></i></span>`, prop('books2', 300, 'tall'), `<div class="tag"><h3 id="wip">[WIP]</h3><p>Work in progress. You can play these, but they are still being checked.</p></div>`)}
+${shelf('all', GAMES.filter(g => !g.wip), [[prop('books1', 292, 'tall'), prop('gun', 260, 'low')]])}
+${shelf('wip', GAMES.filter(g => g.wip), [[candle, prop('books2', 300, 'tall')], [prop('books1', 292, 'tall flip'), candle]], `<div class="tag"><h3 id="wip">[WIP]</h3><p>Work in progress. You can play these, but they are still being checked.</p></div>`)}
 <div class="shelf dark" aria-hidden="true"><div class="row">${prop('pint', 280, 'low')}<span class="eyes" id="eyes"><i></i><i></i></span></div><div class="ledge"></div></div>
 <div class="dim" aria-hidden="true"></div>
 </div></section>
 </main>
-<footer><p>These are horror games. People are shot in front of you, and there is a lot of blood.</p><p>You can turn down the blood and the flashes in each game\u2019s Options.</p></footer>
+<footer><p>These are horror games. People are killed in front of you, and there is a lot of blood.</p><p>You can turn down the blood and the flashes in each game\u2019s Options.</p></footer>
 <div id="black" aria-hidden="true"></div>`);
 
 // A torch. It follows the mouse, or your finger. Something at the bottom does not like it.

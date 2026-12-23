@@ -1,0 +1,12 @@
+/* What the fencing game needs on top of the shared sheet. */
+#mesh { position: fixed; inset: 0; z-index: 1; pointer-events: none; transition: transform .7s cubic-bezier(.5,0,.8,.4), opacity .7s; background: radial-gradient(ellipse 62% 66% at 50% 48%, transparent 58%, rgba(4,6,6,.55) 82%, rgba(2,3,3,.96) 100%), repeating-linear-gradient(0deg, rgba(4,8,8,.2) 0 1px, transparent 1px 7px), repeating-linear-gradient(90deg, rgba(4,8,8,.2) 0 1px, transparent 1px 7px); }
+#mesh.off { transform: translateY(-110%) rotate(-4deg); opacity: .4; }
+#pane { position: fixed; inset: 0; z-index: 1; pointer-events: none; border: solid #1a2220; border-width: 9vh 17vw 13vh; box-shadow: inset 0 0 9vh rgba(0,0,0,.8); }
+#pane::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(8,12,12,.34) 0 1px, transparent 1px 4vh), repeating-linear-gradient(90deg, rgba(8,12,12,.34) 0 1px, transparent 1px 4vh), linear-gradient(115deg, rgba(220,255,245,.1) 20%, transparent 21% 34%, rgba(220,255,245,.06) 35% 48%, transparent 49%); }
+#edge { position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: calc(var(--u)*9); font-size: 18px; color: var(--bone); }
+#edge[hidden], #mesh[hidden], #pane[hidden] { display: none; }
+#edge b { font-weight: 400; color: var(--yel); }
+#edge em { position: relative; width: min(44vw, calc(var(--u)*150)); height: calc(var(--u)*5); background: repeating-linear-gradient(90deg, #6a5038 0 calc(100%/6 - 2px), #2a1c12 calc(100%/6 - 2px) calc(100%/6)); box-shadow: 0 0 0 var(--u) rgba(5,8,8,.8), calc(var(--u)*-3) 0 0 var(--u) #c01c24, calc(var(--u)*3) 0 0 var(--u) #c01c24; }
+#edge i { position: absolute; top: 50%; width: calc(var(--u)*6); height: calc(var(--u)*11); margin: calc(var(--u)*-5.5) calc(var(--u)*-3); background: var(--bone); box-shadow: 0 0 0 var(--u) #0a100f; transition: left .16s; }
+#tip { left: 50%; right: auto; top: calc(var(--u)*5); transform: translateX(-50%); max-width: min(64vw, calc(var(--u)*270)); width: max-content; padding: calc(var(--u)*3) calc(var(--u)*8); text-align: center; }
+#menu:not(.panel)::before { content: ""; position: fixed; inset: 0 58% 0 0; z-index: -1; background: linear-gradient(90deg, rgba(5,8,8,.84) 20%, transparent); pointer-events: none; }
