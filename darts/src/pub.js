@@ -1,9 +1,9 @@
 // The Lamb. One room, a fire, snow against the windows, and a dartboard with a lamp over it.
-import { THREE, dispose, Env, mat } from '../../src/gfx/core.js';
-import { Builder } from '../../src/gfx/build.js';
-import { T, srand, rnd, boardTex, signTex } from '../../src/gfx/textures.js';
-import { Person, POSE } from '../../src/gfx/person.js';
-import { Gore } from '../../src/gfx/gore.js';
+import { THREE, dispose, Env, mat } from '../../engine/gfx/core.js';
+import { Builder } from '../../engine/gfx/build.js';
+import { T, srand, rnd, boardTex, signTex } from '../../engine/gfx/textures.js';
+import { Person, POSE } from '../../engine/gfx/person.js';
+import { Gore } from '../../engine/gfx/gore.js';
 import { ORDER, R, TARGET } from './board.js';
 import { REST } from './cast.js';
 

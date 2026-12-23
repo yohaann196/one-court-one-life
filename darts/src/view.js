@@ -1,12 +1,12 @@
 // Through your eyes: at the line with a dart, or against the board without one.
-import { THREE, dispose, mat, clamp, YELLOW, blood } from '../../src/gfx/core.js';
-import { Builder } from '../../src/gfx/build.js';
-import { T } from '../../src/gfx/textures.js';
-import { Person, POSE, fall, falling, mixPose } from '../../src/gfx/person.js';
-import { audio } from '../../src/audio/audio.js';
-import { input } from '../../src/input.js';
-import { game } from '../../src/game.js';
-import { ui } from '../../src/ui.js';
+import { THREE, dispose, mat, clamp, YELLOW, blood } from '../../engine/gfx/core.js';
+import { Builder } from '../../engine/gfx/build.js';
+import { T } from '../../engine/gfx/textures.js';
+import { Person, POSE, fall, falling, mixPose } from '../../engine/gfx/person.js';
+import { audio } from '../../engine/audio/audio.js';
+import { input } from '../../engine/input.js';
+import { game } from '../../engine/game.js';
+import { ui } from '../../engine/ui.js';
 import { Pub, BZ, BY, OCHE } from './pub.js';
 import { Hand } from './hand.js';
 import { CAST, VOICE } from './cast.js';

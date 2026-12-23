@@ -6,16 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <link rel="icon" href="data:,">
-<style id="plain">
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff; color: #222; font: 16px/1.5 system-ui, sans-serif; }
-  form { width: min(280px, 84vw); }
-  input, button { box-sizing: border-box; width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #767676; border-radius: 6px; }
-  input { margin: 6px 0 10px; }
-  button { background: #222; border-color: #222; color: #fff; cursor: pointer; }
-  p { min-height: 1.5em; margin: 10px 0 0; color: #b00020; }
-</style>
+<link id="plain" rel="stylesheet" href="engine/gate.css">
 </head>
-<body>
+<body data-open="home/home.js">
 <form id="gate" hidden>
   <label for="word">Password</label>
   <input id="word" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
@@ -23,6 +16,6 @@
   <p id="wrong" role="alert"></p>
 </form>
 <noscript>This page needs JavaScript.</noscript>
-<script type="module" src="src/gate.js"></script>
+<script type="module" src="engine/gate.js"></script>
 </body>
 </html>

@@ -1,0 +1,6 @@
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff; color: #222; font: 16px/1.5 system-ui, sans-serif; }
+form { width: min(280px, 84vw); }
+input, button { box-sizing: border-box; width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #767676; border-radius: 6px; }
+input { margin: 6px 0 10px; }
+button { background: #222; border-color: #222; color: #fff; cursor: pointer; }
+p { min-height: 1.5em; margin: 10px 0 0; color: #b00020; }

@@ -1,8 +1,8 @@
 // The first night's first match. Everybody here is a grown-up, and one of them killed Katie Tull.
-import { game } from '../../src/game.js';
-import { ui } from '../../src/ui.js';
-import { audio } from '../../src/audio/audio.js';
-import { input, wait, talk, choice, card, fade, speak, alive } from '../../src/story/stage.js';
+import { game } from '../../engine/game.js';
+import { ui } from '../../engine/ui.js';
+import { audio } from '../../engine/audio/audio.js';
+import { input, wait, talk, choice, card, fade, speak, alive } from '../../engine/stage.js';
 import { DartsView, V3 } from './view.js';
 import { Match, practice } from './match.js';
 import { LEGS } from './board.js';

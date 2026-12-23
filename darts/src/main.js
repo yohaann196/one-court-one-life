@@ -1,8 +1,9 @@
-import { game } from '../../src/game.js';
-import { ui, VOICE } from '../../src/ui.js';
-import { input } from '../../src/input.js';
-import { audio } from '../../src/audio/audio.js';
-import { begin, finish, quit, QUIT } from '../../src/story/stage.js';
+import { game } from '../../engine/game.js';
+import { ui, VOICE } from '../../engine/ui.js';
+import { input } from '../../engine/input.js';
+import { audio } from '../../engine/audio/audio.js';
+import { begin, finish, quit, QUIT } from '../../engine/stage.js';
+import { ALL, leave } from '../../engine/page.js';
 import { VOICE as V } from './cast.js';
 import { Title, run, friendly } from './story.js';
 
@@ -14,13 +15,13 @@ const options = () => ui.menu('Options', [], [{ label: 'Sound', ...level('volume
 const how = () => ui.menu('How to play', [input.touch ? '<b>Aim.</b> Drag your left thumb anywhere on the screen.' : '<b>Aim.</b> Move the mouse. The arrow keys and a gamepad stick work too.', input.touch ? '<b>Throw.</b> Press and hold the Hold button to steady your hand. Let go to throw.' : '<b>Throw.</b> Hold the mouse button or <kbd>Space</kbd> to steady your hand. Let go to throw.', '<b>Your hand.</b> Holding steadies it for about two seconds, then it gets worse. The dart goes exactly where the yellow dot is when you let go.', '<b>Scoring.</b> You both start on 201, and every dart takes points off. The thin outer ring counts double, and the thin inner ring counts treble. The first to get to zero wins the leg, and two legs wins the match.', '<b>The wall.</b> Whoever loses a leg has to stand against the board while the other one throws.'], ['Back'], { panel: true, back: true });
 
 game.pause = async () => {
-  const v = game.view; if (game.paused || !v?.pausable) return; game.paused = true; const mode = input.mode, keep = ui.wait, nav = ui.nav; input.setMode('menu'); ui.nav = null; let leave = false;
-  for (;;) { const k = await ui.menu('Paused', [], ['Back to the game', 'How to play', 'Options', 'Quit to the title'], { panel: true, back: true }); if (k === 1) await how(); else if (k === 2) await options(); else { leave = k === 3; break; } }
-  game.paused = false; ui.wait = keep; ui.nav = nav; input.setMode(mode); if (leave) quit();
+  const v = game.view; if (game.paused || !v?.pausable) return; game.paused = true; const mode = input.mode, keep = ui.wait, nav = ui.nav; input.setMode('menu'); ui.nav = null; let out = false;
+  for (;;) { const k = await ui.menu('Paused', [], ['Back to the game', 'How to play', 'Options', 'Quit to the title'], { panel: true, back: true }); if (k === 1) await how(); else if (k === 2) await options(); else { out = k === 3; break; } }
+  game.paused = false; ui.wait = keep; ui.nav = nav; input.setMode(mode); if (out) quit();
 };
 async function title() {
   ui.clear(); game.fade = 0; const t = new Title(); await game.show(t, 'menu'); audio.space('room'); audio.beds({ wind: 0.2 }); audio.tension(0.8); audio.music('title', { fade: 3 }); t.start(); game.fadeTo(1, 1.8);
-  for (;;) { const L = [['go', 'Start'], ...(game.met ? [['skip', 'Skip to the match']] : []), ['fun', 'Just the darts'], ['how', 'How to play'], ['opt', 'Options']], k = L[await ui.menu('', ['Darts, from the ONE LIFE series'], L.map(l => l[1]))][0]; if (k === 'how') await how(); else if (k === 'opt') await options(); else { audio.start(); await game.fadeTo(0, 0.9); return k === 'fun' ? friendly : () => run(k === 'skip'); } }
+  for (;;) { const L = [['go', 'Start'], ...(game.met ? [['skip', 'Skip to the match']] : []), ['fun', 'Just the darts'], ['how', 'How to play'], ['opt', 'Options'], ...ALL.map(a => [a.id, a.label])], k = L[await ui.menu('', ['Darts, from the ONE LIFE series'], L.map(l => l[1]))][0]; if (k === 'all') leave(); else if (k === 'how') await how(); else if (k === 'opt') await options(); else { audio.start(); await game.fadeTo(0, 0.9); return k === 'fun' ? friendly : () => run(k === 'skip'); } }
 }
 async function boot() {
   await Promise.all([document.fonts.load('20px "Jersey 10"'), document.fonts.load('20px "Old Standard TT"')]).catch(() => {}); const b = document.getElementById('boot');

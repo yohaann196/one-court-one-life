@@ -1,9 +1,9 @@
 // One match of darts, and what happens between the legs.
-import { game } from '../../src/game.js';
-import { ui } from '../../src/ui.js';
-import { audio } from '../../src/audio/audio.js';
-import { input, wait, choice, fade, speak, alive } from '../../src/story/stage.js';
-import { clamp } from '../../src/gfx/core.js';
+import { game } from '../../engine/game.js';
+import { ui } from '../../engine/ui.js';
+import { audio } from '../../engine/audio/audio.js';
+import { input, wait, choice, fade, speak, alive } from '../../engine/stage.js';
+import { clamp } from '../../engine/gfx/core.js';
 import { score, spot, wall, TARGET, LEGS } from './board.js';
 import { theirs } from './hand.js';
 import { BZ, BY, OCHE } from './pub.js';

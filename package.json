@@ -1,11 +1,11 @@
 {
-  "name": "one-serve-one-life",
+  "name": "one-life-series",
   "version": "1.0.0",
-  "description": "A psychological horror table tennis game. Sixteen entrants, one umpire, one revolver.",
+  "description": "Short sports games for the browser that share one engine.",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node serve.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test ping-pong/test/*.test.mjs darts/test/*.test.mjs"
   }
 }
