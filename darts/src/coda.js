@@ -20,7 +20,7 @@ class Table {
   }
   look(who) { this.to = who ? seat(who) : 0; this.toZ = who ? 3.7 : 7.5; }
   say(P, who, text) { this.look(SEAT[who]); return speech(this, who, text); }
-  update(dt) { this.t += dt; const k = 1 - Math.exp(-dt * 4); this.x += (this.to - this.x) * k; this.z += (this.toZ - this.z) * k; this.cam.position.set(this.x * 0.96, 0.02, this.z); this.cam.lookAt(this.x, this.z < 5 ? -0.26 * (5 - this.z) / 1.3 : 0, 0); this.w.update(dt); this.env.sync(); }
+  update(dt) { this.t += dt; const k = 1 - Math.exp(-dt * 4); this.x += (this.to - this.x) * k; this.z += (this.toZ - this.z) * k; const wide = Math.min(1.37, Math.max(1, 1.78 / this.cam.aspect)), far = Math.min(1, Math.max(0, (this.z - 3.7) / 3.8)); /* all five, on a square screen too */ this.cam.position.set(this.x * 0.96, 0.02, this.z * (1 + (wide - 1) * far)); this.cam.lookAt(this.x, this.z < 5 ? -0.26 * (5 - this.z) / 1.3 : 0, 0); this.w.update(dt); this.env.sync(); }
   dispose() { this.dead = true; dispose(this.scene); }
 }
 // A few seconds of them in the middle of the night. first: only their shapes. After that, they are talking about her

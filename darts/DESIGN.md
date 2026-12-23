@@ -69,9 +69,9 @@ A sixth guest, Mr Crewe, only ever bets by telephone.
 | Hugo Lane got Marcus to tell him about your dent, and who was in the pub that night. | Marcus |
 | Constance Ashby's £10,000 reward. She came to the funeral, knew all about Jean's knees, and stirred her tea without drinking it. | The newspaper, then Jean |
 | Cameras that were put in for free. | Above the bar, and in the car park |
-| All five of them, watching the pub on their cameras. | Every ending |
+| All five of them, watching the pub on their cameras. | After Colin dies, after Jean dies, and before every ending |
 
-**Maureen isn't one of them.** They sent her the list of eight names in November, without saying who they were. The letter said that one of the eight would tell the truth if she pointed a gun at them. They paid for the cameras, and told her that the recording would be for the police. The men who put the cameras in looked under the cover on her car, so they knew the truth before the night began. If you haven't found out about the car, the last scene doesn't tell you.
+**Maureen isn't one of them, and it wasn't her idea.** She wants to know who killed Katie, and they used that. They sent her the list of eight names in November, without saying who they were. She threw it away, so they wrote to her every day, and then they sent her the gun. She cracks a little more each time: she reads one of their letters aloud after Colin dies, says that "they" promised her somebody would own up, and after Jean dies she tells everybody that it wasn't her idea. If you ask her at midnight, she tells you all of it. The letter said that one of the eight would tell the truth if she pointed a gun at them. They paid for the cameras, and told her that the recording would be for the police. The men who put the cameras in looked under the cover on her car, so they knew the truth before the night began. If you haven't found out about the car, the last scene doesn't tell you.
 
 ## References to the other games
 

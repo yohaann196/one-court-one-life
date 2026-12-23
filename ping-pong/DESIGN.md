@@ -127,7 +127,7 @@ A sixth guest, Mr Crewe, only ever bets by telephone.
 | An old lady upstairs stirs her tea and never drinks it. | Mrs Pell, with eight left |
 | One of them laughs until somebody is shot. The old lady knew Abbs's name, and his mum's. | Abbs, with eight left |
 | One guest will be betting by telephone again. | The Subscribers' sheet |
-| Five people at a window above the doors. | LET |
+| Five people at a window above the stage, having their dinner. | Every match |
 
 **The umpire isn't one of them.** They have his grown-up son and daughter, and they send him a photo every month so that he keeps calling the score. Mrs Pell mentions the photo with four left. In LET, he is shot while he's trying to explain, and Abbs finds the letter in his pocket. In the other endings the police find the letter, or he says it himself.
 

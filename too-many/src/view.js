@@ -15,6 +15,8 @@ import { PLAYERS } from './games.js';
 import { hud } from './hud.js';
 import { stir, ha, PAN } from './sounds.js';
 
+// On a squarer screen, see further up and down, so that nothing is cut off at the sides
+const widen = (f, a) => a < 1.6 ? 2 * Math.atan(Math.tan(f * Math.PI / 360) * Math.min(1.3, 1.6 / a)) * 180 / Math.PI : f;
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YOU = { skin: 0xc99a7a, hair: 0x5a3420, shirt: 0x4a3a2a, shorts: 0x2a2826, long: 1, scarf: 0x7a2028, seed: 329 };
 export const EYE = [0, 1.24, 1.62], damp = (k, dt) => 1 - Math.exp(-k * dt), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), WHO = Object.fromEntries(Object.entries(NAME).map(([a, b]) => [b, a]));
 export class View {
@@ -81,7 +83,7 @@ export class View {
     this.t += dt; this.aim(dt, f); this.place.update(dt); this.camera(dt); for (const id in this.cast) this.body(this.cast[id], dt); this.gore.update(dt, this.cam); for (const m of this.mirrors) m.draw(this, game.screen.r);
   }
   camera(dt) {
-    const c = this.cam; this.shake *= Math.pow(0.02, dt); const j = this.shake; if (this.shot) { this.shot(c, this.t, dt); this.eye.copy(c.position); this.snap = true; c.updateProjectionMatrix(); c.updateMatrixWorld(); return; } const p = this.pose, k = this.snap ? 1 : damp(p.k || 6, dt); this.snap = false; this.eye.lerp(p.eye, k); this.look.lerp(p.at, k); c.position.copy(this.eye); if (p.bob) c.position.y += p.bob; c.fov += ((p.fov ?? 58) - c.fov) * k; c.up.set(p.roll || 0, 1, 0); const h = p.still ? 0 : 1; c.lookAt(this.look.x + (Math.random() - 0.5) * j, this.look.y + Math.sin(this.t * 1.6) * 0.004 * h + (Math.random() - 0.5) * j, this.look.z); c.updateProjectionMatrix(); c.updateMatrixWorld();
+    const c = this.cam; this.shake *= Math.pow(0.02, dt); const j = this.shake; if (this.shot) { this.shot(c, this.t, dt); this.eye.copy(c.position); this.snap = true; c.updateProjectionMatrix(); c.updateMatrixWorld(); return; } const p = this.pose, k = this.snap ? 1 : damp(p.k || 6, dt); this.snap = false; this.eye.lerp(p.eye, k); this.look.lerp(p.at, k); c.position.copy(this.eye); if (p.bob) c.position.y += p.bob; c.fov += (widen(p.fov ?? 58, c.aspect) - c.fov) * k; c.up.set(p.roll || 0, 1, 0); const h = p.still ? 0 : 1; c.lookAt(this.look.x + (Math.random() - 0.5) * j, this.look.y + Math.sin(this.t * 1.6) * 0.004 * h + (Math.random() - 0.5) * j, this.look.z); c.updateProjectionMatrix(); c.updateMatrixWorld();
   }
   dispose() { this.dead = true; game.rate = 1; hud.off(); ui.lens(0); ui.lids(false); for (const m of this.mirrors) m.rt.dispose(); for (const id in this.cast) this.cast[id].dispose(); dispose(this.scene); }
 }
