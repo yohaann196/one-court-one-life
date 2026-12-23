@@ -40,7 +40,7 @@ export const ROUNDS = [
     pull: [
       { mood: 'smile', pose: 'smile', relief: 'laugh', lines: ['Pruitt: Oh! Is this part of the show? Is it one of those murder mystery evenings?', 'Pruitt: Marjorie did say that there\u2019d be a surprise.'], after: ['Pruitt: Ha! Very good. You really had me going there. My heart\u2019s pounding!'], never: true },
       { lines: ['Pruitt: No, please. I haven\u2019t been any trouble to anyone.', 'Pruitt: Please tell them. Tell them that I\u2019ve been nice to you.'], after: ['Pruitt: Oh, thank God. Thank God. I\u2019ve wet myself. I\u2019m so sorry, everyone.'], pose: 'shield' },
-      { lines: ['Pruitt: It\u2019s all right. I know that you had to do it.', 'Pruitt: I\u2019d like to say that I\u2019d have let you win, but I don\u2019t think I would have.'], cut: ['Pruitt', 'Tell Marjorie I love her. Tell her that I\u2019m not angry with her about the fo', 2.4], pose: 'beg' }],
+      { lines: ['Pruitt: It\u2019s all right. I know that you had to do it.', 'Pruitt: I\u2019d like to say that I\u2019d have let you win, but I don\u2019t think I would have.'], cut: ['Pruitt', 'Tell Marjorie I love her. Tell her that I\u2019m not angry with her about the fo\u2014', 2.4], pose: 'beg' }],
     you: [{ after: ['Pruitt: Steady on, that\u2019s a bit much! It is only a starting pistol, isn\u2019t it?'], mood: 'worry' }, { after: ['Pruitt: Thank God it was empty. I was hoping it would be you and not me, though. I\u2019m sorry. I really was.'], mood: 'cry' }],
     rally: ['Oh no, oh no!', 'Please!', 'I can\u2019t see the ball, I\u2019m crying too much!', 'Please miss it!', 'I don\u2019t want to do this!'],
     hooks: {
@@ -76,7 +76,7 @@ export const ROUNDS = [
     pull: [
       { lines: ['Billie: Don\u2019t look at the gun. Just look at me.'], after: ['Billie: It\u2019s okay. I\u2019m okay. I\u2019m still here.'], never: true, pose: 'stand' },
       { lines: ['Billie: I\u2019m not angry with you. I need you to know that I\u2019m not angry.'], after: ['Billie: I\u2019m still here. We\u2019re all right. We\u2019re all right, aren\u2019t we?'], never: true, pose: 'beg', mood: 'cry' },
-      { lines: ['Billie: Oh. It\u2019s fully loaded this time, isn\u2019t it?', 'Billie: It\u2019s all right. I came here to get you out, and now you\u2019re getting out.', 'Billie: We were a really good team, you know. Every Tuesday and Thurs'], how: 'left', pose: 'stand', mood: 'cry' }],
+      { lines: ['Billie: Oh. It\u2019s fully loaded this time, isn\u2019t it?', 'Billie: It\u2019s all right. I came here to get you out, and now you\u2019re getting out.', 'Billie: We were a really good team, you know. Every Tuesday and Thurs\u2014'], how: 'left', pose: 'stand', mood: 'cry' }],
     you: [{ before: ['Billie: No, please don\u2019t! I didn\u2019t mean to win that! I didn\u2019t MEAN to!'], after: ['Billie: I\u2019m so sorry. I\u2019m so, so sorry.'], mood: 'plead' }, { before: ['Billie: Shoot me instead! Please! Can\u2019t we swap places?'], after: ['Billie: I\u2019m going to miss the next one on purpose. I\u2019m going to miss all of them.'], mood: 'cry' }],
     lost: ['Billie: No! I was trying to lose! You all SAW me trying to lose!'],
     hooks: {
