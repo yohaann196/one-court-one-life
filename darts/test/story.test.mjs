@@ -37,8 +37,8 @@ test('everybody is somewhere', () => {
   assert.ok(SKILL.Colin > SKILL.Rob && SKILL.Rob > SKILL.Marcus && SKILL.Marcus > SKILL.Jean); assert.equal(MUSIC.length, 7);
 });
 test('the other games are only borrowed from, and nobody dead turns up', () => {
-  for (const k of ['missing', 'found']) { const n = W.PAPER[k]; assert.ok(n.head.length <= 3 && n.head.every(l => l.length <= 16)); assert.ok(n.says.join(' ').includes('Lorna Fenwick') && n.jean.length === 4); }
-  assert.doesNotMatch(strings(W.PAPER.missing).join(' '), /Nethersea|killed|shot|dead/); assert.ok(W.PAPER.found.says.join(' ').includes('Nethersea')); // only one ending of the other game lets the secret out
+  assert.deepEqual(Object.keys(W.PAPER.news).sort(), ['ends', 'let', 'none', 'retired', 'return', 'serve', 'walkover']);
+  for (const [id, n] of Object.entries(W.PAPER.news)) { const t = n.says.join(' '); assert.ok(n.head.length <= 3 && n.head.every(l => l.length <= 16)); assert.ok(t.includes('Lorna Fenwick') && t.includes('Nethersea'), id); assert.equal(t.includes('the building was empty'), id !== 'let', id); } // the truth always gets out, but only LET puts a stop to it
   for (const f of ['story', 'endings', 'scenes', 'match', 'main', 'cast', 'words', 'credits', 'state']) assert.doesNotMatch(src(f), /Billie|one-court-one-life-3/, f);
   for (const k of ['good', 'mine', 'bad']) assert.ok(W.LINES.Katie[k].length); assert.ok(SKILL.Katie < SKILL.Marcus && SKILL.Katie > SKILL.Jean && CAST.Katie.flight);
   const after = d => { globalThis.localStorage = { getItem: () => typeof d === 'string' ? d : JSON.stringify(d) }; return serveLast(); };

@@ -17,7 +17,7 @@ export const ui = {
   // ---- scoreboard: rows = [{name, live, serve, games, points}] , note
   bug(rows, note, noteY) {
     const b = $('bug'); if (!rows) { b.hidden = true; return; } b.hidden = false; const key = JSON.stringify([rows, note, noteY]); if (this.bugKey === key) return; this.bugKey = key;
-    b.replaceChildren(...rows.map(r => el('div', { className: 'r' }, el('i', { className: 's' + (r.serve ? ' on' : '') }), el('span', { className: 'n' + (r.live ? ' live' : ''), textContent: r.name }), el('b', { textContent: r.games }), el('b', { className: 'p', textContent: r.points }), el('u', { title: `${r.risk} of 6 chambers` }, ...Array.from({ length: 6 }, (_, i) => el('i', { className: i < r.risk ? 'on' : '' }))))));
+    b.replaceChildren(...rows.map(r => el('div', { className: 'r' }, el('i', { className: 's' + (r.serve ? ' on' : '') }), el('span', { className: 'n' + (r.live ? ' live' : ''), textContent: r.name }), el('b', { textContent: r.games }), el('b', { className: 'p', textContent: r.points }), ...(r.risk === null ? [] : [el('u', { title: `${r.risk} of 6 chambers` }, ...Array.from({ length: 6 }, (_, i) => el('i', { className: i < r.risk ? 'on' : '' })))]))));
     if (note) b.append(el('div', { className: 'c' + (noteY ? ' y' : ''), textContent: note }));
   },
   tip(title, body) { const t = $('tip'); if (!title) { t.hidden = true; return; } t.hidden = false; t.replaceChildren(el('h3', { textContent: title })); const p = el('p'); body.split(/(\[[^\]]+\])/).forEach(s => p.append(s[0] === '[' ? el('kbd', { textContent: s.slice(1, -1) }) : s)); t.append(p); },

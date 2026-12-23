@@ -57,9 +57,9 @@ This game happens after One Serve, One Life and before One Blade, One Life. A re
 
 | What | Where |
 |---|---|
-| A newspaper about Lorna Fenwick, the first person Billie had to play. She is missing. After LET, the only ending where the police are told, the front page is about Nethersea instead. | Between matches, chapter 2 |
-| Lorna was Jean's great-niece. Jean is looking after her cat. After LET, she knows that Lorna is dead. | After you read the newspaper |
-| An advert for Pruitt's Conservatories. A year ago: "Ask for Gerald". Tonight: "Ask for Marjorie". After LET: "Ask for the new owner", because the police know what Marjorie did. | On the wall, to the right of the scoreboard |
+| A newspaper about Nethersea. The truth gets out in every ending: somebody who works there sends the papers a list of the dead. In most endings the building is empty when the police arrive. After LET, the police already know everything. | Between matches, chapter 2 |
+| Lorna Fenwick, the first person Billie had to play, was Jean's great-niece. Jean is looking after her cat. | After you read the newspaper |
+| An advert for Pruitt's Conservatories. A year ago: "Ask for Gerald". Tonight: "Ask for Marjorie". After LET: "Ask for the new owner", because the police have the book that says who sent everybody. The list in the newspaper doesn't say that. | On the wall, to the right of the scoreboard |
 | A table tennis bat, hung up under the pub's sign. | On the wall, to the left of the board |
 | Peggy's chewed table tennis ball. | Colin's car, at midnight |
 | A ball balanced on top of the dartboard. Hit it, and the umpire calls a let: that dart doesn't count, and you throw it again. | "Just the darts" |

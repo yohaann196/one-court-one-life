@@ -7,6 +7,7 @@ import { input } from '../../../engine/input.js';
 import { MatchView } from '../world/matchview.js';
 import { Ward, WardRoom } from '../world/ward.js';
 import { POSE } from '../../../engine/gfx/person.js';
+import { Home } from '../world/home.js';
 import { Title } from './scenes.js';
 import { past, SAID } from './past.js';
 import { blank, bothDown, walkover, returned, champion, list } from './endings.js';
@@ -98,9 +99,21 @@ export async function run() {
   } catch (e) { if (e !== QUIT) { console.error(e); window.__err = e; } } finally { finish(); audio.music(null, { fade: 1.5 }); audio.beds({}, 0.6); ui.quit = null; ui.foot(null); ui.clear(); ui.nocard(); game.screen.u.uFadeC.value.set(0, 0, 0); game.fade = 0; game.rate = 1; }
 }
 // The same people, before anybody gave anybody a gun.
+// Just the ping-pong: people you knew, years before any of it. Whoever isn't playing calls the score.
+export const FRIENDS = [
+  { id: 'mum', label: 'Mum', calls: 'Dad', hello: 'I haven\u2019t played since before you were born. Be nice.', rally: ['Oh, I got it back!', 'Not so hard!', 'Your dinner\u2019s going to burn.', 'I used to be quite good at this.', 'My knees aren\u2019t what they were.'], won: 'Did I win? I actually won!', lost: 'Well played, love. Now come and eat something.' },
+  { id: 'danny', label: 'Danny, your little brother', calls: 'Dad', hello: 'The loser does the washing-up!', rally: ['That was a lucky shot!', 'I\u2019m letting you win, by the way.', 'You\u2019re so annoying!', 'Dad, are you watching?', 'I nearly had that!'], won: 'I won! Have fun with the washing-up, Champ!', lost: 'That wasn\u2019t fair. Play me again.' },
+  { id: 'bee', label: 'Bee, your doubles partner at school', calls: 'Danny', hello: 'Is it all right if I serve second?', rally: ['Sorry!', 'Good shot.', 'I nearly missed that one.', 'I\u2019ve been practising.', 'You always go left.'], won: 'Sorry! I didn\u2019t mean to win.', lost: 'You\u2019re really good. Will you be here on Thursday?' },
+  { id: 'dad', label: 'Dad', calls: 'Danny', hello: 'Take your time. I\u2019m not going anywhere.', rally: ['Lovely shot!', 'Watch the ball, not me.', 'That\u2019s it. Keep going.', 'Where did you learn that?', 'I felt that one in my back.'], won: 'Bad luck. You nearly had me there.', lost: 'You beat me fair and square. I\u2019m proud of you.' },
+];
 export async function exhibition(r) {
-  begin(); try { game.save = null; const v = new MatchView({ round: 3, far: ROUNDS[r].id, name: 'YOU', gore: 0, sim: { opp: eased(ROUNDS[r].id, 0), games: 3, to: game.settings.to, big: game.settings.big, server: 0 } }); for (const k in v.H.dead) v.H.dead[k].visible = false; v.H.stewards[0].P.root.visible = false; v.far.setMood('smile'); v.noRisk = true; v.H.umpire.root.visible = true; game.fade = 0; game.show(v, 'match'); v.pausable = true; v.play(1); soft(fade(1, 0.8)); audio.music(TRACK[r], { fade: 3 }); if (!game.stored) tutor(v, lesson(12)); v.ump('Love all. Play', 'love all play');
-    for (;;) { await until(() => v.over || v.gameOver); if (v.over) break; v.ump('Game', 'game'); v.gameOver = null; await wait(1.6); v.sim.hold = false; } v.ump('Game and match', 'game and match'); v.far.setMood(v.over.w ? 'laugh' : 'smile'); await wait(1.2); v.play(0); await card(v.over.w ? CAST[ROUNDS[r].id].name + ' WINS' : 'YOU WIN', { size: 34, ms: 3200, sub: v.sim.score.games.join(' \u2013 '), wait: true }); await fade(0, 0.8);
+  const F = FRIENDS[r], school = F.id === 'bee', boy = F.id === 'danny', H = new Home(school ? 'school' : 'garage'), who = CAST[F.id].full; let n = 0, i = 0;
+  begin(); try {
+    game.save = null; const v = new MatchView({ H, round: 0, far: F.id, name: 'YOU', gore: 0, hooks: { event(_, e) { if (e.type === 'hit' && e.i === 0 && ++n % 14 === 5) v.say(v.far, who, F.rally[i++ % F.rally.length], 1500); } }, sim: { opp: eased(F.id, 0), games: 3, to: game.settings.to, big: game.settings.big, server: 0 } });
+    v.far.root.scale.setScalar(boy ? 0.86 : school ? 0.95 : 1); v.far.setMood('smile'); v.noRisk = true; v.base = 0.4; const C = H.person(school ? 'dannycoat' : F.calls.toLowerCase(), school ? 2.3 : 1.95, school ? -1.2 : -0.3, -Math.PI / 2, 'sit', 'smile', { size: F.calls === 'Danny' ? 0.86 : 1, y: 0.03 }); C.as.look = () => v.ball.position; v.ump = text => { v.say(C, F.calls, text[0].toUpperCase() + text.slice(1) + '.', 1500); };
+    game.fade = 0; game.show(v, 'match'); v.pausable = true; v.sim.hold = true; v.noHand = true; v.play(0); audio.music('dawn', { fade: 3, g: 0.7 }); soft(fade(1, 0.8)); await wait(0.8); await speak(v, [`${who}: ${F.hello}`], { P: v.far }); v.noHand = false; v.play(1); v.sim.hold = false; if (!game.stored) tutor(v, lesson(12)); v.ump('Love all. Play');
+    for (;;) { await until(() => v.over || v.gameOver); if (v.over) break; v.ump('Game'); v.gameOver = null; await wait(1.6); v.sim.hold = false; }
+    v.tutorDone = true; const won = !v.over.w; v.far.setMood(won ? 'smile' : 'laugh'); v.noHand = true; v.play(0); await wait(0.6); await speak(v, [`${who}: ${won ? F.lost : F.won}`], { P: v.far }); await card(won ? 'YOU WIN' : CAST[F.id].name + ' WINS', { size: 34, ms: 3200, sub: v.sim.score.games.join(' \u2013 '), wait: true }); await fade(0, 0.8);
   } catch (e) { if (e !== QUIT) throw e; } finally { finish(); ui.clear(); audio.music(null, { fade: 1.5 }); audio.beds({}, 0.5); }
 }
 export { quit, Title, list };

@@ -17,7 +17,7 @@ export const PAST = {
 const PUB = n => `There\u2019s a page from a newspaper on the noticeboard. It\u2019s about a landlady who locked her customers in her pub on New Year\u2019s Eve, and shot ${n} of them.`;
 export const BOARD = {
   head: { none: ['SHOOTING AT', 'THE LAMB'], six: ['SIX DEAD', 'AT THE LAMB'], seven: ['SEVEN DEAD', 'AT THE LAMB'] }, pub: { none: PUB('most'), checkout: PUB('six'), bullseye: PUB('six'), wrongbed: PUB('seven'), bust: PUB('seven'), gameshot: PUB('seven') },
-  lorna: { missing: 'Next to it is a poster with a photo of a young woman on it. \u201cLorna Fenwick, aged 26. Missing since last year.\u201d', known: 'Next to it is a photo of a young woman. \u201cIn memory of Lorna Fenwick, aged 26.\u201d' },
+  lorna: 'Next to it is a photo of a young woman. \u201cIn memory of Lorna Fenwick, aged 26.\u201d',
 };
 export const TIPS = {
   move: ['Your sword', 'The end of your sword follows the mouse. The arrow keys and a gamepad stick work too.', 'The end of your sword follows your thumb. Put it anywhere on the screen, and drag.'],

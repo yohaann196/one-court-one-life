@@ -2,7 +2,7 @@ import { game, DEFAULT } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio/audio.js';
-import { run, quit, exhibition, Title, CHAPTERS, HOW, HOWT, list } from './story/story.js';
+import { run, quit, exhibition, FRIENDS, Title, CHAPTERS, HOW, HOWT, list } from './story/story.js';
 import { ENDS, remembers } from '../../engine/save.js';
 import { ALL, leave } from '../../engine/page.js';
 import { DOC_COUNT } from './story/texts.js';
@@ -46,7 +46,7 @@ async function title() {
     if (k === 'all') leave(); else if (k === 'how') await how(); else if (k === 'opt') await options(); else if (k === 'code') await codes();
     else if (k === 'end') await ui.menu('Endings', list(), ['Back'], { panel: true, back: true });
     else if (k === 'ch') { const L = CHAPTERS.slice(1, game.reach + 1), i = await ui.menu('Choose a chapter', ['You can go back to any chapter that you have already reached.'], [...L, 'Back'], { panel: true, back: true }); if (i >= 0 && i < L.length) { game.save = from(i + 1); await game.fadeTo(0, 1.2); audio.beds({}, 1); await run(); return; } }
-    else if (k === 'ex') { const L = ['Gerald Pruitt', 'Ilona Varga', 'Thomas Moss', 'Billie Marsh']; const p = await ui.menu('Just the ping-pong', ['A friendly game. Nobody gets shot. The easiest player is at the top.'], [...L, 'Back'], { panel: true, back: true }); if (p >= 0 && p < 4) { await game.fadeTo(0, 0.6); await exhibition(p); return; } }
+    else if (k === 'ex') { const p = await ui.menu('Just the ping-pong', ['A friendly game at home or at school, years before any of this happened. Nobody gets shot. The easiest player is at the top.'], [...FRIENDS.map(f => f.label), 'Back'], { panel: true, back: true }); if (p >= 0 && p < FRIENDS.length) { await game.fadeTo(0, 0.6); await exhibition(p); return; } }
     else {
       if (k === 'new') { if (game.fresh && !game.past.done && !game.past.step && !await before()) { game.fresh = false; continue; } game.fresh = false; if (c && await ui.menu('New game', ['This will replace the game you have in progress. You will keep the endings you have seen, and you won\u2019t have to play the beginning again.'], ['Start a new game', 'Cancel'], { panel: true, back: true }) !== 0) continue; const n = (await ui.ask('Your surname', 'This is the name that goes on the scoreboard.', c?.name || game.name || 'ARLEN', 9, 'Continue')).toUpperCase().replace(/[^A-Z' -]/g, '').trim().slice(0, 9) || 'ARLEN'; game.name = n; game.save = { ...structuredClone(DEFAULT), name: n };
         if (!game.endings.length) await ui.menu('Before you start', [`This story has <b>${ENDS.length} different endings</b>.`, 'Which one you get depends on what you do near the end: on <b>the last morning</b>, and in <b>the final match</b>. The game will tell you clearly when you are making one of those choices.', 'After your first ending, you can go straight back to the last morning and try another one. You will never have to replay the whole game.'], ['Start'], { panel: true }); } else game.save = { ...structuredClone(DEFAULT), ...c };

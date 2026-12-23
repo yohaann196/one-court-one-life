@@ -57,11 +57,13 @@ This game happens after the other two. The stories are separate, and each refere
 |---|---|---|
 | A newspaper about the shooting at The Lamb. The number of dead matches the last ending you saw: six, seven, or "most of them". | One Dart | The noticeboard at the club |
 | The two sisters who stopped coming. Their dad was Rob Hollins, who dies in every ending of the darts game. | One Dart | The noticeboard, and the end of RIPOSTE |
-| A poster about Lorna Fenwick. She is missing. After LET it says "In memory of", because the police were told. | One Serve | The noticeboard at the club |
+| A photo of Lorna Fenwick, "In memory of". Everybody knows what happened to her by now. | One Serve | The noticeboard at the club |
 | Pruitt's Conservatories, "Ask for Gerald", and The Lamb coming last in the darts league. Both are eleven years old. | Both | The old noticeboard at the pool |
 | The last line on the subscribers' card says whether there will be any more table tennis. After LET, there won't be. | One Serve | The last night |
 
 The credits say where the names come from. Other games' saves are only read, never changed.
+
+"Just the fencing" is an ordinary Thursday at the club, before the van comes. You can only fight Sam, because you haven't met anybody else yet.
 
 ## Rules we keep
 

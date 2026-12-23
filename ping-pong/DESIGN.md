@@ -114,6 +114,14 @@ Blade, One Life. Anything said here has to be true before those games start.
 | The lock on the front door says "Haddad Locksmiths". Omar Haddad made it. He didn't know what it was for. | One Blade | Nora Szabo, between matches with eight left |
 | "Next year, we will also be offering a night of fencing." | One Blade | The subscribers' sheet, under the teacups |
 
+**The truth always gets out.** Two months later, somebody who works at Nethersea sends the newspapers a list of everybody
+who was killed. It was Mr Abbs. In every ending except LET, the building is empty by the time the police get there: the
+club has moved to another island and changed its name, so the tournament can carry on the next year. The list says who
+died, but not who sent them. Only the book that you take with you in LET says that.
+
+"Just the ping-pong" is set when you were fourteen. You can play Mum, Danny, Bee and Dad, because those are the people you
+knew before any of it.
+
 The other games refer back to this one. Their `DESIGN.md` files list how.
 
 ## Art direction: three rules, not a filter
