@@ -41,7 +41,11 @@ There are seven. They're listed in [darts/DESIGN.md](darts/DESIGN.md), under "Re
 
 The full plots are on a [private page](https://claude.ai/artifact/PhBvvo7yBUWkmXcGab36Wi) that only you can open, because anybody can read this repo. Choose an answer there, or tick here. Nothing gets built until you approve it.
 
-- [ ] **One Puck, One Life (ice hockey).** Your favourite so far. Read the full plot in the "Hockey: full plot" tab.
+- [ ] **One Strike, One Life (fencing).** Next to be built, once you approve the new plot. Read the "Fencing: full plot" tab.
+  - Is this story better than the old one?
+  - Keep the name, or change it to *One Blade, One Life*? There's already a sword game called *One Strike*.
+  - Notes:
+- [ ] **One Puck, One Life (ice hockey).** Do you still want this one, after fencing? Read the full plot in the "Hockey: full plot" tab.
   - Is the twist clear, and is it fair on the player?
   - Are you happy with being the goalie?
   - Do you like that you never have to replay a match?
@@ -51,11 +55,10 @@ The full plots are on a [private page](https://claude.ai/artifact/PhBvvo7yBUWkmX
 - [ ] Two small additions to darts that would set up the final game. They're in the same tab.
   - Notes:
 
-- [ ] **Four close-up games**, in the "Close-up games" tab. Tick any that you'd like made.
+- [ ] **Three more close-up games**, in the "Close-up games" tab. Tick any that you'd like made.
   - [ ] One Grip, One Life (arm wrestling)
   - [ ] One Card, One Life (Snap)
   - [ ] One Break, One Life (pool)
-  - [ ] One Touch, One Life (fencing)
   - Notes:
 
 Saved for later, if you want them: basketball, boxing, crazy golf and tennis.
