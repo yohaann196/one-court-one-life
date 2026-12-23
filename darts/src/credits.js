@@ -1,0 +1,9 @@
+// Everybody who was there, in the order they left, and then the people who made the parts.
+import { CAST } from './cast.js';
+export const MUSIC = [['Darkest Child', 'the title'], ['At Rest', 'a year ago, and the morning after'], ['Decline', 'the pub'], ['Impending Boom', 'the first match'], ['Volatile Reaction', 'the second match'], ['Lost Time', 'the final'], ['Gymnop\u00e9die No. 1 (Satie)', 'this']];
+const FATE = { checkout: { Marcus: 'went home', You: 'went home, with Peggy', Maureen: 'went to prison' }, bullseye: { Maureen: 'shot', Marcus: 'went home', You: 'went home' }, wrongbed: { Marcus: 'shot, because of what you said', You: 'went home', Maureen: 'went to prison' }, bust: { You: 'shot, in Marcus\u2019s place', Marcus: 'went home, with Peggy', Maureen: 'went to prison' }, gameshot: { Marcus: 'shot', You: 'went home', Maureen: 'went to prison' } };
+export function credits(id) {
+  const out = [{ big: 'ONE DART, ONE LIFE' }, { h: 'In order of leaving' }]; for (const n of ['Katie', 'Colin', 'Len', 'Anita', 'Gemma', 'Rob', 'Jean']) out.push({ a: CAST[n].full, b: CAST[n].job }); for (const n in FATE[id]) out.push({ a: n === 'You' ? 'You' : CAST[n].full, b: n === 'You' ? 'customer' : CAST[n].job, c: FATE[id][n] }); out.push({ a: 'Peggy', b: 'dog', c: 'has never hurt anybody' });
+  out.push({ h: 'Music' }, { p: 'by Kevin MacLeod, incompetech.com' }); for (const [t, w] of MUSIC) out.push({ a: '\u201C' + t + '\u201D', b: w });
+  out.push({ p: 'Licensed under Creative Commons: By Attribution 4.0\ncreativecommons.org/licenses/by/4.0\nShortened, levelled and looped for this game.' }, { h: 'Made with' }, { p: 'three.js (MIT)\nJersey 10 and Old Standard TT (SIL Open Font License)' }, { p: 'Every other sound, and every picture, is worked out by your computer as you play.' }, { gap: 1 }, { p: 'If you have been drinking, get a lift home.' }); return out;
+}

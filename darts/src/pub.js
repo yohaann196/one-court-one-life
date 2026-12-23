@@ -1,12 +1,13 @@
 // The Lamb. One room, a fire, snow against the windows, and a dartboard with a lamp over it.
-import { THREE, dispose, Env, mat } from '../../engine/gfx/core.js';
+import { THREE, dispose, Env, mat, blood } from '../../engine/gfx/core.js';
 import { Builder } from '../../engine/gfx/build.js';
-import { T, srand, rnd, boardTex, signTex } from '../../engine/gfx/textures.js';
+import { T, srand, rnd, boardTex, signTex, faceTex } from '../../engine/gfx/textures.js';
 import { Person, POSE } from '../../engine/gfx/person.js';
 import { Gore } from '../../engine/gfx/gore.js';
 import { ORDER, R, TARGET } from './board.js';
-import { REST } from './cast.js';
+import { CAST, SEATS } from './cast.js';
 
+export const DOOR = { x: -1.5, z: 4.17 };
 export const BZ = -3.2, BY = 1.7, OCHE = -0.8; // the face of the board, its middle, and the line you stand behind
 const S = 1 / R.edge;
 export const face = () => boardTex(512, 512, (x, W) => {
@@ -19,7 +20,8 @@ export const face = () => boardTex(512, 512, (x, W) => {
 });
 
 export class Pub {
-  constructor(crowd = true) {
+  // names: who is sitting on the benches. bodies: how many people are lying by the door, under tablecloths
+  constructor(names = [], { bodies = 0, foe = 'COLIN' } = {}) {
     this.scene = new THREE.Scene(); const env = this.env = new Env({ up: 0x54463a, down: 0x3a2e26, fog: 0x18100c, near: 7, far: 22 }); this.scene.background = env.u.uFog.value; this.t = 0; srand(77);
     this.grade = { sat: 0.95, shadow: [0.018, 0.006, 0], high: [1.08, 1, 0.86], vig: 0.8, grain: 0.045 }; this.beds = { wind: 0.16, buzz: 0.03 };
     const B = this.B = new Builder(this.scene), M = new Proxy({}, { get: (t, k) => t[k] ||= mat(env, { map: T[k]() }) }), X = 3.5, Z0 = BZ - 0.09, Z1 = 4.2, H = 2.55, wood = [0.62, 0.42, 0.3];
@@ -43,16 +45,28 @@ export class Pub {
     this.panel(signTex('THE LAMB', { bg: '#3a1c18', fg: '#e8cf8a' }), -2.0, 1.95, Z0 + 0.02, 1.15, 0.3, 0, { glow: 0x100c06 }); this.slate = boardTex(192, 192, () => {}); this.panel(this.slate, 1.62, 1.72, Z0 + 0.03, 0.92, 0.92, 0, { glow: 0x141412 }); B.box(M.wood, 1.62, 1.2, Z0 + 0.03, 1.02, 0.05, 0.08, { col: wood });
     this.bulbs = []; for (let i = 0; i < 24; i++) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.024), mat(env, { unlit: true, vc: false, tint: [0xe03a30, 0xd8f03a, 0xf0b040, 0x60a0e0][i % 4], fog: 0 })); m.position.set(-3.3 + i * 0.287, 2.28 + Math.abs((i % 6) - 3) * 0.035, -2.08); this.scene.add(m); this.bulbs.push(m); }
     env.light(2.2, 2.1, 1.2, 0xffc880, 1.1, 4); env.light(-2.3, 2.0, -1.6, 0xffc080, 0.75, 3); env.light(2.3, 2.0, -1.6, 0xffc080, 0.75, 3); env.light(0, 2.2, OCHE + 0.6, 0xffd8a0, 1.0, 3.6); B.done(); this.gore = new Gore(env, this.scene, [], 1);
-    this.crowd = crowd ? REST.map((look, i) => { const s = i < 3 ? -1 : 1, P = new Person(env, look, { racket: false }); P.at(s * 2.56, -2.38 + (i % 3) * 0.64, -s * Math.PI / 2, -0.02); P.k = i; P.set(POSE.sit(0, i), 1); P.setMood('worry'); this.scene.add(P.root); return P; }) : []; this.watch = new THREE.Vector3(0, 1.5, OCHE); this.score(['YOU', 0, TARGET], ['COLIN', 0, TARGET]);
+    this.photo(); if (bodies) this.cloths(bodies); this.watch = new THREE.Vector3(0, 1.5, OCHE); this.score(['YOU', 0, TARGET], [foe, 0, TARGET]); this.power = 1;
+    this.crowd = names.map((id, i) => { const [s, n] = SEATS[id], P = new Person(env, CAST[id].look, { racket: false }); P.id = id; P.seated = true; P.at(s * 2.56, -2.38 + n * 0.64, -s * Math.PI / 2, -0.02); P.k = i; P.set(POSE.sit(0, i), 1); P.setMood('worry'); this.scene.add(P.root); return P; });
   }
   panel(tex, x, y, z, w, h, ry = 0, o = {}) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat(this.env, { map: tex, vc: false, ...o })); m.position.set(x, y, z); m.rotation.y = ry; this.scene.add(m); return m; }
   score(a, b) { const k = JSON.stringify([a, b]); if (k === this.sk) return; this.sk = k; this.slate.redraw((x, W, H) => { x.fillStyle = '#20262a'; x.fillRect(0, 0, W, H); x.fillStyle = '#ece8da'; x.font = '30px "Jersey 10"'; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillText(`${TARGET} to zero`, 14, 34); [a, b].forEach((r, i) => { const y = 84 + i * 50; x.textAlign = 'left'; x.fillText(r[0], 14, y); x.textAlign = 'right'; x.fillText(r[2], 178, y); x.strokeStyle = '#d8f03a'; x.lineWidth = 4; for (let n = 0; n < r[1]; n++) { x.beginPath(); x.moveTo(104 + n * 9, y - 18); x.lineTo(102 + n * 9, y); x.stroke(); } }); }); }
+  // Katie, a year ago, in a frame with a candle under it
+  photo() {
+    const { skin, hair } = CAST.Katie.look, c6 = n => '#' + n.toString(16).padStart(6, '0'), f = faceTex({ ...CAST.Katie.look, skin: c6(skin), hair: c6(hair) }, 'smile'), t = boardTex(128, 160, (x, W, H) => { x.fillStyle = '#5a4632'; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(64, 60, 4, 64, 60, 90); g.addColorStop(0, '#d8a860'); g.addColorStop(1, '#4a3424'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = c6(hair); x.beginPath(); x.ellipse(64, 62, 38, 46, 0, 0, 7); x.fill(); x.fillRect(27, 62, 74, 48); x.fillStyle = '#3a4f86'; x.beginPath(); x.ellipse(64, 168, 60, 42, 0, 0, 7); x.fill(); x.save(); x.beginPath(); x.ellipse(64, 66, 27, 36, 0, 0, 7); x.clip(); x.drawImage(f.image, 30, 26, 68, 80); x.restore(); x.fillStyle = c6(hair); x.beginPath(); x.ellipse(64, 34, 30, 15, 0, 0, 7); x.fill(); x.fillStyle = '#c01c24'; x.beginPath(); x.ellipse(64, 114, 34, 15, 0, 0, 7); x.fill(); x.fillRect(70, 112, 17, 48); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(70, 126, 17, 3); x.strokeStyle = '#1c1410'; x.lineWidth = 9; x.strokeRect(0, 0, W, H); });
+    this.panel(t, -1.42, 1.62, BZ - 0.065, 0.34, 0.425, 0, { glow: 0x1c140c }); const B = new Builder(this.scene); B.box(mat(this.env, { map: T.wood() }), -1.42, 1.3, BZ + 0.0, 0.42, 0.03, 0.16, { col: [0.62, 0.42, 0.3] }); B.box(mat(this.env, { tint: 0xe8e0cc, glow: 0x201c14 }), -1.42, 1.33, BZ + 0.02, 0.035, 0.09, 0.035); B.done(); this.wick = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.11), mat(this.env, { map: T.glow(), unlit: true, alpha: true, add: true, vc: false, tint: 0xffc060, fog: 0 })); this.wick.position.set(-1.42, 1.46, BZ + 0.05); this.scene.add(this.wick);
+  }
+  cloths(n) { // tablecloths, and what is under them
+    const cl = mat(this.env, { map: T.linen(), vc: false, tint: 0xd8d2c4 }), sh = mat(this.env, { tint: 0x2a2420, vc: false }), lump = (x, y, z, a, b, c, m = cl) => { const q = new THREE.Mesh(new THREE.SphereGeometry(1, 9, 6), m); q.position.set(x, y, z); q.scale.set(a, b, c); this.scene.add(q); return q; };
+    for (let i = 0; i < n; i++) { const x = -0.8 + i * 0.59 + (i % 2) * 0.05, z = 3.05 + (i % 3) * 0.06; lump(x, 0.04, z, 0.27, 0.21, 0.8); lump(x, 0.1, z - 0.66, 0.13, 0.15, 0.16); for (const s of [-1, 1]) lump(x + s * 0.08, 0.07, z + 0.86, 0.05, 0.09, 0.07, sh); if (!blood.k) continue; const p = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), mat(this.env, { map: T.splat(i % 4), alpha: true, vc: false, offset: 6, glow: 0x1c0202 })); p.position.set(x, 0.262, z - 0.6); p.rotation.set(-Math.PI / 2, 0, i * 1.7); p.renderOrder = 2; this.scene.add(p); }
+  }
+  // The snow brings the line down: one lamp, badly wired, and the fire
+  cut(on = true) { this.dark = on; for (const l of this.env.lights) if (l !== this.fire && l !== this.lamp) l.on = on ? 0.1 : 1; }
   // A chalk circle on the cork
   chalk(c) { this.ring.visible = !!c; if (c) { this.ring.position.set(c.x, c.y, BZ + 0.006); this.ring.scale.setScalar(c.r); } }
-  mood(m, pose = 'sit') { for (const P of this.crowd) { P.setMood(m); P.want = m; P.pz = Math.random() < 0.6 ? pose : 'sit'; } }
+  mood(m, pose = 'sit') { for (const P of this.crowd) { if (P.fall) continue; P.setMood(m); P.want = m; P.pz = Math.random() < 0.6 ? pose : 'sit'; } }
   update(dt, cam) {
-    this.t += dt; const f = Math.sin(this.t * 11) * 0.08 + Math.sin(this.t * 17.3) * 0.07; this.fire.power = 1.6 + f * 2; this.flames.forEach((m, i) => { m.scale.set(1 + f, 0.8 + 0.4 * Math.abs(Math.sin(this.t * (5 + i) + i)), 1); }); this.bulbs.forEach((m, i) => { m.visible = (this.t * 0.7 + i * 0.25) % 1 < 0.8; });
-    for (const P of this.crowd) { P.t += dt; P.live(dt); P.set((POSE[P.pz] || POSE.sit)(P.t, P.k), 0.08); if (P.pz !== 'headhands') P.lookAt(this.watch, 1); } this.gore.update(dt, cam); this.env.sync();
+    this.t += dt; const f = Math.sin(this.t * 11) * 0.08 + Math.sin(this.t * 17.3) * 0.07; this.fire.power = 1.6 + f * 2; this.flames.forEach((m, i) => { m.scale.set(1 + f, 0.8 + 0.4 * Math.abs(Math.sin(this.t * (5 + i) + i)), 1); }); this.bulbs.forEach((m, i) => { m.visible = !this.dark && (this.t * 0.7 + i * 0.25) % 1 < 0.8; }); this.wick.scale.set(1, 1 + f * 2, 1); if (this.dark) { this.dip = (this.dip ?? 3) - dt; if (this.dip < -0.35) this.dip = 1.6 + Math.random() * 3.4; this.lamp.on = this.dip < 0 ? 0.24 : 0.74 + f; this.fire.power += 0.5; }
+    for (const P of this.crowd) { if (P.fall) continue; P.t += dt; P.live(dt); P.set((POSE[P.pz] || POSE.sit)(P.t, P.k), 0.08); if (P.pz !== 'headhands') P.lookAt(P.gaze || this.watch, 1); } this.gore.update(dt, cam); this.env.sync();
   }
   dispose() { for (const P of this.crowd) P.dispose(); dispose(this.scene); }
 }

@@ -1,0 +1,19 @@
+// Noises that only this game makes.
+import { audio } from '../../engine/audio/audio.js';
+const at = fn => { if (audio.c) fn(audio.c.currentTime); };
+export const thunk = (pan = 0, g = 1) => at(t => { const o = audio.out(0.9 * g, pan); audio.burst(o, t, { type: 'lowpass', f: 1300, d: 0.05, g: 1 }); audio.tone(o, t, { f: 210, f2: 88, d: 0.09, g: 0.7 }); audio.burst(o, t + 0.012, { f: 2600, q: 4, d: 0.05, g: 0.16 }); });
+export const whoosh = (g = 1) => at(t => { const o = audio.out(0.3 * g); audio.burst(o, t, { f: 900, f2: 2400, q: 1.4, a: 0.05, d: 0.12, g: 0.5 }); });
+export const glass = (pan = -0.4, g = 1) => at(t => { const o = audio.out(0.5 * g, pan); audio.burst(o, t, { type: 'lowpass', f: 700, d: 0.09, g: 1 }); for (const f of [2300, 3150, 4100]) audio.tone(o, t, { f, d: 0.16, g: 0.12 }); });
+// A rocket a mile away: a whistle, a thump, and a crackle
+export const firework = (pan = 0, g = 1) => at(t => { const o = audio.out(0.55 * g, pan); audio.burst(o, t, { type: 'lowpass', f: 520, f2: 90, d: 0.9, g: 1.5, buf: audio.brown }); audio.tone(o, t, { f: 92, f2: 38, d: 0.4, g: 0.9 }); for (let i = 0; i < 14; i++) audio.burst(o, t + 0.35 + Math.random() * 1.1, { type: 'highpass', f: 2600, d: 0.03, g: 0.1 + Math.random() * 0.1 }); });
+export const whistle = (pan = 0) => at(t => { const o = audio.out(0.08, pan); audio.tone(o, t, { f: 700, f2: 1900, a: 0.1, d: 0.8, g: 0.6 }); });
+export const whimper = (g = 1) => at(t => { const o = audio.out(0.3 * g, 0.3); for (const d of [0, 0.26]) audio.tone(o, t + d, { f: 900 + Math.random() * 200, f2: 560, type: 'triangle', a: 0.03, d: 0.22, g: 0.6 }); });
+export const pant = () => at(t => { const o = audio.out(0.16, 0.3); for (let i = 0; i < 4; i++) audio.burst(o, t + i * 0.24, { f: 1500, q: 0.9, a: 0.04, d: 0.12, g: 0.5 }); });
+export const woof = () => at(t => { const o = audio.out(0.5, 0.2); audio.tone(o, t, { f: 420, f2: 190, type: 'sawtooth', a: 0.008, d: 0.12, g: 0.5 }); audio.burst(o, t, { f: 900, q: 1, d: 0.1, g: 0.7 }); });
+export const carDoor = (g = 1) => at(t => { const o = audio.out(0.8 * g); audio.burst(o, t, { type: 'lowpass', f: 480, d: 0.12, g: 1.4 }); audio.tone(o, t, { f: 120, f2: 60, d: 0.14, g: 0.8 }); audio.burst(o, t + 0.03, { f: 2100, q: 3, d: 0.05, g: 0.2 }); });
+export const flap = () => at(t => { const o = audio.out(0.5); for (let i = 0; i < 5; i++) audio.burst(o, t + i * 0.09 + Math.random() * 0.03, { type: 'lowpass', f: 900 - i * 90, d: 0.09, g: 0.7 }); });
+export const bang = () => at(t => { const o = audio.out(1.6); audio.burst(o, t, { type: 'lowpass', f: 900, f2: 120, d: 0.35, g: 1.6 }); audio.tone(o, t, { f: 110, f2: 34, d: 0.4, g: 1.4 }); for (const f of [1300, 2150, 2900]) audio.burst(o, t + 0.02, { f, q: 6, d: 0.2, g: 0.3 }); audio.burst(o, t + 0.14, { type: 'highpass', f: 3200, d: 0.25, g: 0.2 }); });
+export const fuse = () => at(t => { const o = audio.out(0.6, 0.4); audio.burst(o, t, { type: 'highpass', f: 1800, d: 0.06, g: 0.8 }); audio.tone(o, t, { f: 180, f2: 46, type: 'sawtooth', d: 0.5, g: 0.25 }); });
+export const clatter = () => at(t => { const o = audio.out(0.9, 0.3); for (const [d, g] of [[0, 1], [0.13, 0.6], [0.22, 0.35]]) { audio.burst(o, t + d, { type: 'lowpass', f: 900, d: 0.08, g }); audio.tone(o, t + d, { f: 640, d: 0.09, g: 0.2 * g }); audio.tone(o, t + d, { f: 130, f2: 80, d: 0.1, g: 0.8 * g }); } });
+// An engine that runs until you stop it
+export function engine() { if (!audio.c) return { stop() {} }; const c = audio.c, t = c.currentTime, o = audio.out(0, 0), osc = []; for (const [f, k] of [[46, 0.5], [92.5, 0.28], [139, 0.12]]) { const s = c.createOscillator(), e = c.createGain(); s.type = 'sawtooth'; s.frequency.value = f; e.gain.value = k; s.connect(e).connect(o); s.start(); osc.push(s); } o.gain.setTargetAtTime(0.16, t, 0.5); return { stop() { o.gain.setTargetAtTime(0, c.currentTime, 0.05); for (const s of osc) s.stop(c.currentTime + 0.5); } }; }

@@ -5,9 +5,9 @@ Short, story-driven sports games for the browser. Each one is its own story with
 | Folder | Game | State |
 |---|---|---|
 | [`ping-pong/`](ping-pong/) | One Serve, One Life | Finished |
-| [`darts/`](darts/) | One Dart, One Life | A preview of the first match |
+| [`darts/`](darts/) | One Dart, One Life | Finished, and being reviewed (on the [WIP] shelf) |
 | [`engine/`](engine/) | Graphics, sound, menus, input and saving | Shared by every game |
-| [`home/`](home/) | The page where you pick a game | |
+| [`home/`](home/) | The front page: a shelf you pick a game from | |
 
 ## Run it
 
@@ -23,7 +23,7 @@ Then open http://localhost:5173. `npm test` runs every game's tests.
 
 1. Make a folder with an `index.html` like the one in `darts/`, and a `src/page.js` that calls `page()` from `engine/page.js`.
 2. Give it its own `game.key` in its `main.js`, so that its saves stay separate.
-3. Add a line to `GAMES` in `home/home.js`.
+3. Add a line to `GAMES` in `home/home.js`, and a 3:4 picture for its case to `home/art/`. `wip: true` puts it on the [WIP] shelf; delete that when the game is ready, and it moves up to the main one.
 4. Add the folder to the `cp` line in `.github/workflows/pages.yml` and its tests to `package.json`.
 
 A push to `main` updates the site.

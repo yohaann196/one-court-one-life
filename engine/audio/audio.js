@@ -61,7 +61,7 @@ class Audio {
     if (far < 0.4) this.deafen(far < 0.12 ? 1 : 0.5);
   }
   deafen(k = 1) { // everything goes underwater, and one note stays
-    const c = this.c, t = c.currentTime, d = 3.6 * k; for (const b of [this.amb, this.mus]) { b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0.05, t, 0.02); b.gain.setTargetAtTime(b === this.amb ? 0.9 : 1, t + d * 0.6, 0.9); } const o = this.out(0.09 * k, 0, this.sfx, null); this.tone(o, t + 0.05, { f: 4130, a: 0.08, d, g: 1 }); this.tone(o, t + 0.05, { f: 4137, a: 0.1, d: d * 0.8, g: 0.7 });
+    if (!this.c) return; const c = this.c, t = c.currentTime, d = 3.6 * k; for (const b of [this.amb, this.mus]) { b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(0.05, t, 0.02); b.gain.setTargetAtTime(b === this.amb ? 0.9 : 1, t + d * 0.6, 0.9); } const o = this.out(0.09 * k, 0, this.sfx, null); this.tone(o, t + 0.05, { f: 4130, a: 0.08, d, g: 1 }); this.tone(o, t + 0.05, { f: 4137, a: 0.1, d: d * 0.8, g: 0.7 });
   }
   click(pan = 0) { if (!this.c) return; const t = this.c.currentTime, o = this.out(1.5, pan, this.sfx, this.sfxSend, 2.4); this.burst(o, t, { f: 3100, q: 2.5, a: 0.0004, d: 0.014, g: 1.2 }); this.tone(o, t, { f: 1450, f2: 900, d: 0.02, g: 0.7, type: 'square' }); this.tone(o, t, { f: 420, d: 0.05, g: 0.5 }); this.tone(o, t + 0.004, { f: 5200, d: 0.12, g: 0.06 }); }
   cock(pan = 0) { if (!this.c) return; const t = this.c.currentTime, o = this.out(0.95, pan, this.sfx, this.sfxSend, 1.8); for (const [d, f, g] of [[0, 2300, 0.6], [0.055, 1700, 0.8], [0.13, 2700, 1.1]]) { this.burst(o, t + d, { f, q: 4, a: 0.0005, d: 0.016, g }); this.tone(o, t + d, { f: f * 0.4, d: 0.022, g: g * 0.5, type: 'square' }); } }

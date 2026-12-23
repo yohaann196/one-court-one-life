@@ -7,3 +7,4 @@
 #throw { position: fixed; right: 5vw; bottom: 9vh; z-index: 5; width: clamp(110px, 18vmin, 160px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--yel); background: rgba(11,13,14,.5); color: var(--yel); font: 26px "Jersey 10", monospace; touch-action: none; -webkit-user-select: none; user-select: none; }
 #throw.on { background: var(--yel); color: var(--ink); }
 body:has(#touch.match:not([hidden])) #tip { top: calc(4vh + 56px); }
+#menu:not(.panel)::before { content: ""; position: fixed; inset: 0 58% 0 0; z-index: -1; background: linear-gradient(90deg, rgba(7,6,6,.84) 20%, transparent); pointer-events: none; }
