@@ -68,10 +68,9 @@ The full plots are on a [private page](https://claude.ai/artifact/PhBvvo7yBUWkmX
   - Are you happy with being the goalie?
   - Do you like that you never have to replay a match?
   - Notes:
-- [ ] **The final game.** It now has a full plot, in "The final game" tab. This isn't needed until hockey is done.
+- [ ] **The final game, *One Life Too Many*.** It now has a full plot, in "The final game" tab. This isn't needed until hockey is done.
   - Is the twist clear?
   - Do you like the five people at the table?
-  - Are you happy with the name?
   - Notes:
 
 - [ ] **Three more close-up games**, in the "Close-up games" tab. Tick any that you'd like made.
