@@ -16,12 +16,17 @@ const speech = (v, who, text) => { const s = 1.1 + text.length * 0.052; let n = 
 class Table {
   constructor() {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); this.mode = 'menu'; this.pausable = true; this.t = 0; this.grade = { sat: 0.9, shadow: [0.01, 0.005, 0], high: [1.05, 1, 0.9], vig: 0.95, grain: 0.06 }; const env = this.env = new Env({ up: 0x2a2420, down: 0x14100e, fog: 0x060404, near: 6, far: 20 }); this.scene.background = env.u.uFog.value; this.B = new Builder(this.scene); this.M = { metal: mat(env, { map: T.wood() }) };
-    this.w = new Watchers(this, { y: 0, z: 0 }); this.B.done(); this.w.shock(); this.x = 0; this.to = 0; this.z = this.toZ = 5.6; this.cam.position.set(0, 0, 5.6);
+    this.w = new Watchers(this, { y: 0, z: 0 }); this.B.done(); this.w.shock(); this.x = 0; this.to = 0; this.z = this.toZ = 7.5; this.cam.position.set(0, 0, 7.5);
   }
-  look(who) { this.to = who ? seat(who) : 0; this.toZ = who ? 3.7 : 5.6; }
+  look(who) { this.to = who ? seat(who) : 0; this.toZ = who ? 3.7 : 7.5; }
   say(P, who, text) { this.look(SEAT[who]); return speech(this, who, text); }
   update(dt) { this.t += dt; const k = 1 - Math.exp(-dt * 4); this.x += (this.to - this.x) * k; this.z += (this.toZ - this.z) * k; this.cam.position.set(this.x * 0.96, 0.02, this.z); this.cam.lookAt(this.x, this.z < 5 ? -0.26 * (5 - this.z) / 1.3 : 0, 0); this.w.update(dt); this.env.sync(); }
   dispose() { this.dead = true; dispose(this.scene); }
+}
+// A few seconds of them in the middle of the night. first: only their shapes. After that, they are talking about her
+export async function glimpse({ first = false } = {}) {
+  ui.clear(); game.fade = 0; const t = new Table(); audio.music('ward', { fade: 2, g: 0.35 }); await game.show(t, 'menu'); audio.beds({ crowd: 0.04 }, 1); await card('SOMEWHERE ELSE', { sub: first ? CODA.first : '', size: 28, ms: first ? 3200 : 1800, wait: true }); await fade(1, 0.8); await wait(first ? 1.2 : 0.6);
+  if (first) { audio.tick(1.6); await wait(0.25); audio.tick(1.6); await wait(3.4); } else { t.w.hurt = null; await speak(t, CODA.stop); t.look(); await wait(1.4); } audio.music(null, { fade: 1 }); await fade(0, 0.9);
 }
 // dead: how many people died tonight. car: whether you know whose car it was. again: whether you have seen this before
 export async function coda({ dead, car, again }) {

@@ -9,9 +9,10 @@ import { LEGS } from './board.js';
 import { BZ, OCHE, DOOR } from './pub.js';
 import { CAST, LEFT, EVERYBODY, SKILL } from './cast.js';
 import { ENDS, serveLast } from './state.js';
-import { PAST, OPENING, COLIN, WATCH, FOUR, PAPER, ROB, JEAN, TWO, YARD, FINAL } from './words.js';
+import { PAST, OPENING, COLIN, CRACK, WATCH, FOUR, PAPER, ROB, JEAN, TWO, YARD, FINAL } from './words.js';
 import { START, S, knows, soft, room, learn, face, shoot, youDie, wasItYou } from './scenes.js';
 import { Yard, Drive } from './yard.js';
+import { glimpse } from './coda.js';
 import { checkout, bullseye, wrongbed, bust, gameshot } from './endings.js';
 import { engine, bang, whistle, whimper, woof, carDoor, flap, fuse, pant } from './sounds.js';
 
@@ -66,7 +67,7 @@ async function colinEnd(v, m) {
   await speak(v, m.cold ? ['Colin: You. You hit me with a dart, and you didn\u2019t even say sorry. But I haven\u2019t got anybody else to ask.', 'Colin: My dog\u2019s in my car.'] : ['Colin: Listen. Please. My dog\u2019s in my car.']); await speak(v, ['Colin: Her name\u2019s Peggy. She\u2019s scared of fireworks. Somebody has to sit with her at midnight. Will you do it?']);
   const k = S().promise = await choice('Colin is waiting for you to answer.', ['\u201cI\u2019ll sit with her. I promise.\u201d', '\u201cI\u2019m sorry, Colin.\u201d', 'Say nothing.']); game.store();
   await shoot(v, C, 'Colin', ['She likes it if you cover her ears. Just cover her ears, and tell her\u2014', 'Then leave the window open a bit. So that she can\u2014', 'Please. She\u2019s only little. She won\u2019t understand why I\u2014'][k]);
-  await speak(v, ['Maureen: There\u2019s a receipt in his coat, from the petrol station in town. It\u2019s from a year ago tonight, at half past eleven.', 'You: What does that mean?', 'Maureen: That\u2019s when Katie was hit. He was five miles away. It wasn\u2019t him.', 'You: So you shot him for nothing.']); await wait(0.8); v.maureen.setMood('stern'); v.watch = V3(-0.5, 1.6, -0.75); await wait(0.9); await speak(v, ['Maureen: Then it was one of the rest of you. Who\u2019s next?']); await wait(0.4); await fade(0, 1.4); ui.bars(false); if (k === 0) await card('PEGGY', { sub: 'You promised.', ms: 2400, y: 0.4, wait: true });
+  await speak(v, ['Maureen: There\u2019s a receipt in his coat, from the petrol station in town. It\u2019s from a year ago tonight, at half past eleven.', 'You: What does that mean?', 'Maureen: That\u2019s when Katie was hit. He was five miles away. It wasn\u2019t him.', 'You: So you shot him for nothing.']); await wait(0.6); v.maureen.setMood('cry'); await talk(CRACK.letter); await speak(v, CRACK.read); await wait(0.4); v.maureen.setMood('stern'); v.watch = V3(-0.5, 1.6, -0.75); await wait(0.9); await speak(v, ['Maureen: Then it was one of the rest of you. Who\u2019s next?']); await wait(0.4); await fade(0, 1.4); ui.bars(false); await glimpse({ first: true }); if (k === 0) await card('PEGGY', { sub: 'You promised.', ms: 2400, y: 0.4, wait: true });
 }
 // Somebody else's match. You only see the end of it.
 async function watch(w) {
@@ -82,7 +83,7 @@ async function second() {
 async function jean() {
   const v = await room({ foe: 'Jean', bodies: 5, stains: 5 }), J = v.far, M = v.maureen, W = v.add('Marcus', -1.3, -1.45, 2.3); v.pub.cut(false); audio.music('ward', { fade: 3, g: 0.55 }); audio.tension(0.35); W.setMood('worry'); W.gaze = V3(0.6, 1.5, -0.7); J.at(0.62, OCHE + 0.42, Math.PI + 0.16); J.pz = 'ready'; J.setMood('calm'); v.pose = { eye: V3(-0.85, 1.62, 1.0), at: V3(0.2, 1.55, -2.7), fov: 46 }; v.snap = true; v.tally = { p: [18, 1], legs: [1, 1], turn: 1 }; v.pub.score(['MARCUS', 1, 18], ['JEAN', 1, 1]);
   await card('JEAN AGAINST MARCUS', { size: 24, ms: 1700, wait: true, paint: 0.4 }); ui.bars(true); await fade(1, 0.8); await speak(v, JEAN.one); J.dart = true; J.pz = 'aim'; J.shaky = 0; await wait(1.5); J.dart = false; J.pz = 'let'; await alive(v.fly(v.handOf(J), V3(0.62, 1.95, BZ + 0.005), 0.22, { flight: CAST.Jean.flight })); audio.gasp(0.7); await wait(0.9); J.pz = 'stand'; v.turn = true; W.gaze = v.head(J); J.setMood('smile'); await speak(v, JEAN.miss);
-  await face(v, J, 'stand', 'calm'); J.shaky = 0; await speak(v, JEAN.end); v.mark = v.head(J); await wait(1); M.setMood('worry'); v.mark = null; await wait(1.3); await shoot(v, J, 'Jean', JEAN.cut, { scream: 300 }); W.setMood('scream'); M.setMood('worry'); await wait(1.2); await fade(0, 1.6); ui.bars(false);
+  await face(v, J, 'stand', 'calm'); J.shaky = 0; await speak(v, JEAN.end); v.mark = v.head(J); await wait(1); M.setMood('worry'); v.mark = null; await wait(1.3); await shoot(v, J, 'Jean', JEAN.cut, { scream: 300 }); W.setMood('scream'); M.setMood('worry'); await wait(1.2); M.setMood('cry'); W.setMood('cry'); v.turn = true; await speak(v, CRACK.jean); v.turn = false; await wait(0.5); await fade(0, 1.6); ui.bars(false); await glimpse();
 }
 
 // ---- between matches ----------------------------------------------------------------------------------------------
@@ -103,7 +104,7 @@ async function midnight() {
     const k = O[await choice(out ? 'It\u2019s after midnight.' : 'It\u2019s nearly midnight.', O.map(o => o[1]))][0];
     if (k === 'go') { if (!done.has('dog') && !knows('car') && await choice(TWO.alone, ['Go back', 'Start the final anyway']) === 0) continue; break; }
     if (k === 'dog' || k === 'car') { ui.tip(null); if (k === 'dog') { await near(v, 'Maureen'); await speak(v, [TWO.asked[S().promise === 0 ? 0 : 1], ...TWO.ok]); done.add('dog'); } audio.door(); await fade(0, 0.8); here = null; out++; await yard(k === 'car'); continue; }
-    done.add(k); await near(v, k === 'list' ? 'Maureen' : k); if (k === 'list') await speak(v, TWO.list.lines); else if (k === 'Marcus') { await speak(v, TWO.Marcus.lines); await talk(TWO.Marcus.plain); await speak(v, TWO.plan); S().plan = true; learn('stone'); } else if (k === 'photo') { await talk(FOUR.photo.plain); learn('scarf'); } else if (knows('sheep')) await speak(v, TWO.Maureen.lines); else { await speak(v, FOUR.Maureen.lines); learn('sheep'); } await fade(0, 0.28); v.pose = WIDE; v.snap = true; await fade(1, 0.28);
+    done.add(k); await near(v, k === 'list' ? 'Maureen' : k); if (k === 'list') { const n = TWO.list.lines.findIndex(l => l.startsWith('Maureen looks')), look = v.watch; v.maureen.setMood('worry'); await speak(v, TWO.list.lines.slice(0, n)); v.watch = V3(3.2, 2.14, 2.15); await speak(v, TWO.list.lines[n]); v.maureen.setMood('cry'); v.watch = look; await speak(v, TWO.list.lines.slice(n + 1)); v.maureen.setMood('stern'); } else if (k === 'Marcus') { await speak(v, TWO.Marcus.lines); await talk(TWO.Marcus.plain); await speak(v, TWO.plan); S().plan = true; learn('stone'); } else if (k === 'photo') { await talk(FOUR.photo.plain); learn('scarf'); } else if (knows('sheep')) await speak(v, TWO.Maureen.lines); else { await speak(v, FOUR.Maureen.lines); learn('sheep'); } await fade(0, 0.28); v.pose = WIDE; v.snap = true; await fade(1, 0.28);
   }
   ui.tip(null); await fade(0, 0.8);
 }

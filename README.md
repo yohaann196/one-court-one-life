@@ -5,7 +5,7 @@ Short, story-driven sports games for the browser. Each one is its own story with
 ## The order to play them in
 
 1. **1st:** One Serve, One Life (table tennis), One Dart, One Life (darts) and One Blade, One Life (fencing), in any order.
-2. **2nd:** One Life Too Many. This is the last game, and it isn't finished yet.
+2. **2nd:** One Life Too Many. This is the last game, and it finishes the story.
 
 ## What's in here
 
@@ -14,10 +14,9 @@ Short, story-driven sports games for the browser. Each one is its own story with
 | [`ping-pong/`](ping-pong/) | One Serve, One Life | Finished |
 | [`darts/`](darts/) | One Dart, One Life | Finished, and being reviewed (on the [WIP] shelf) |
 | [`blade/`](blade/) | One Blade, One Life | Finished, and being reviewed (on the [WIP] shelf) |
+| [`too-many/`](too-many/) | One Life Too Many | Finished, and being reviewed |
 | [`engine/`](engine/) | Graphics, sound, menus, input and saving | Shared by every game |
 | [`home/`](home/) | The front page: a shelf you pick a game from | |
-
-What still needs a human to look at it is in [`TODO.md`](TODO.md).
 
 ## Run it
 

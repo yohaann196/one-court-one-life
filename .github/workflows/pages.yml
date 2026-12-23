@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - run: mkdir _site && cp -r index.html .nojekyll home engine ping-pong darts blade _site/ && rm -rf _site/*/test _site/*/*.md
+      - run: mkdir _site && cp -r index.html .nojekyll home engine ping-pong darts blade too-many _site/ && rm -rf _site/*/test _site/*/*.md
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

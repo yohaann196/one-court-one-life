@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Private page</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<link id="plain" rel="stylesheet" href="../engine/gate.css">
+</head>
+<body data-open="src/page.js">
+<form id="gate" hidden>
+  <label for="word">Password</label>
+  <input id="word" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+  <button>Continue</button>
+  <p id="wrong" role="alert"></p>
+</form>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="../engine/gate.js"></script>
+</body>
+</html>
