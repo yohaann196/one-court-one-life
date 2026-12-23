@@ -1,0 +1,9 @@
+/* What the darts game needs on top of the shared sheet. */
+#bug u { display: none; }
+#bug b.p { min-width: calc(var(--u)*22); }
+#still { position: fixed; left: 50%; bottom: 7vh; transform: translateX(-50%); z-index: 4; width: min(70vw, calc(var(--u)*200)); height: calc(var(--u)*10); background: rgba(5,8,8,.8); box-shadow: 0 0 0 var(--u) rgba(230,225,209,.5); }
+#still b { position: absolute; left: 32%; right: 32%; top: 0; bottom: 0; background: rgba(216,240,58,.22); box-shadow: inset var(--u) 0 0 var(--yel), inset calc(var(--u)*-1) 0 0 var(--yel); }
+#still i { position: absolute; top: 50%; width: calc(var(--u)*6); height: calc(var(--u)*6); margin: calc(var(--u)*-3); border-radius: 50%; background: var(--yel); } #still.out i { background: #e0303a; }
+#throw { position: fixed; right: 5vw; bottom: 9vh; z-index: 5; width: clamp(110px, 18vmin, 160px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--yel); background: rgba(11,13,14,.5); color: var(--yel); font: 26px "Jersey 10", monospace; touch-action: none; -webkit-user-select: none; user-select: none; }
+#throw.on { background: var(--yel); color: var(--ink); }
+body:has(#touch.match:not([hidden])) #tip { top: calc(4vh + 56px); }

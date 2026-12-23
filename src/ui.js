@@ -7,7 +7,7 @@ import { input } from './input.js';
 
 const $ = id => document.getElementById(id);
 const el = (t, props = {}, ...kids) => { const e = Object.assign(document.createElement(t), props); e.append(...kids); return e; };
-const VOICE = { 'Mrs Pell': 1.5, Billie: 1.7, Bee: 1.9, Danny: 1.25, Mum: 1.45, Dad: 0.85, Abbs: 0.9, Player: 1, Pruitt: 0.9, Varga: 1.45, Moss: 0.95, Kitts: 1.05, Takeda: 1.6, Rourke: 0.8, Osei: 1.4, Szabo: 1.55, Duarte: 1, Abendroth: 1.35, Fenwick: 1.75, Lindgren: 0.95, Oyelaran: 0.85, Pelletier: 1.6, You: 1.2 };
+export const VOICE = { 'Mrs Pell': 1.5, Billie: 1.7, Bee: 1.9, Danny: 1.25, Mum: 1.45, Dad: 0.85, Abbs: 0.9, Player: 1, Pruitt: 0.9, Varga: 1.45, Moss: 0.95, Kitts: 1.05, Takeda: 1.6, Rourke: 0.8, Osei: 1.4, Szabo: 1.55, Duarte: 1, Abendroth: 1.35, Fenwick: 1.75, Lindgren: 0.95, Oyelaran: 0.85, Pelletier: 1.6, You: 1.2 };
 
 export const ui = {
   wait: null, // resolver for whatever currently wants the 'act' key

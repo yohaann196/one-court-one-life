@@ -8,9 +8,10 @@ import { ENDS, encode, decode } from './save.js';
 const KEY = 'one-court-one-life-3';
 export const DEFAULT = { chapter: 0, name: 'ARLEN', found: [], deaths: 0, flags: {}, best: 0 };
 export const SETTINGS = { volume: 0.8, music: 0.7, sens: 1, big: 0, invert: false, calm: false, to: 5, gore: 1 };
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const load = () => { try { return JSON.parse(localStorage.getItem(game.key)) || {}; } catch { return {}; } };
 
 export const game = {
+  key: KEY, // each game in the series keeps its own
   save: null, past: { done: false, step: 0, said: 0 }, reach: 0, next: null, settings: { ...SETTINGS }, endings: [], view: null, time: 0, tasks: new Set(), paused: false, fade: 0,
   init(canvas) {
     let d = load(); this.fresh = !d.save && !d.endings?.length && !d.past; if (this.fresh) { let h = null; try { h = decode(decodeURIComponent(location.hash.slice(1))); } catch { /* not one of ours */ } if (h) { d = { ...d, ...h }; this.fresh = false; } }
@@ -25,7 +26,7 @@ export const game = {
   redeem(text) { const h = decode(text); if (!h) return false; this.adopt({ name: h.name, past: h.past.done ? h.past : this.past, endings: [...this.endings, ...h.endings], reach: Math.max(h.reach, this.reach), save: h.save || this.stored }); this.store(); return true; },
   get code() { return encode({ past: this.past, reach: this.reach, endings: this.endings, save: this.stored, name: this.name }); },
   store() {
-    try { localStorage.setItem(KEY, JSON.stringify({ save: this.stored, settings: this.settings, endings: this.endings, past: this.past, reach: this.reach, name: this.name })); } catch { /* private window: play on without saving */ }
+    try { localStorage.setItem(this.key, JSON.stringify({ save: this.stored, settings: this.settings, endings: this.endings, past: this.past, reach: this.reach, name: this.name })); } catch { /* private window: play on without saving */ }
     if (this.past.done && !this.nohash) try { history.replaceState(null, '', '#' + encodeURIComponent(this.code)); } catch { /* in a frame that will not have it */ }
   },
 
