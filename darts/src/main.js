@@ -1,6 +1,7 @@
 // One Dart, One Life. The title screen, the menus, and what gets saved.
 import { game } from '../../engine/game.js';
 import { ui, VOICE } from '../../engine/ui.js';
+import { ORDER } from '../../engine/order.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio/audio.js';
 import { quit } from '../../engine/stage.js';
@@ -39,7 +40,7 @@ async function title() {
   ui.clear(); game.fade = 0; game.save = null; const t = new Title(); await game.show(t, 'menu'); audio.space('room'); audio.beds({ wind: 0.2 }); audio.tension(0.8); audio.music('title', { fade: 3 }); t.start(); game.fadeTo(1, 1.8);
   for (;;) {
     const c = game.stored, L = []; if (c) L.push(['cont', `Continue: ${CHAPTERS[c.chapter]}`]); L.push(['new', c || game.seen ? 'New game' : 'Start']); if (game.reach > 0) L.push(['ch', 'Choose a chapter']); if (game.endings.length) L.push(['end', 'Endings']); L.push(['fun', 'Just the darts'], ['how', 'How to play'], ['opt', 'Options'], ['code', 'Save code'], ...ALL.map(a => [a.id, a.label]));
-    const k = L[await ui.menu('', ['Darts, from the ONE LIFE series', ...(game.endings.length ? [`You have seen ${game.endings.length} of the ${ENDS.length} endings`] : [])], L.map(l => l[1]))][0];
+    const k = L[await ui.menu('', ['Darts, from the ONE LIFE series', ORDER, ...(game.endings.length ? [`You have seen ${game.endings.length} of the ${ENDS.length} endings`] : [])], L.map(l => l[1]))][0];
     if (k === 'all') leave(); else if (k === 'how') await how(); else if (k === 'opt') await options(); else if (k === 'code') await codes(true); else if (k === 'end') await ui.menu('Endings', list(), ['Back'], { panel: true, back: true });
     else if (k === 'ch') { const C = CHAPTERS.slice(0, game.reach + 1), i = await ui.menu('Choose a chapter', ['You can go back to any chapter that you have already reached.'], [...C, 'Back'], { panel: true, back: true }); if (i >= 0 && i < C.length) return start({ ...fresh(), promise: c?.promise ?? 0, chapter: i }); }
     else if (k === 'fun') { const i = await ui.menu('Just the darts', ['A friendly match on an ordinary night, before any of this happened. Nobody gets shot. The easiest player is at the top.'], [...FRIENDS, 'Back'], { panel: true, back: true }); if (i >= 0 && i < FRIENDS.length) return start(null, () => friendly(FRIENDS[i])); }

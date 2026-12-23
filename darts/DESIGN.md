@@ -47,6 +47,32 @@ Only the car is needed to tell her the truth. The rest make the scene fuller. Cl
 
 The ending screens only say who killed Katie if you have found out.
 
+## The five Subscribers
+
+The same five people are behind every game in the series. Nobody in this game works out who they are. That happens in One Life Too Many, so the player should look back and see that the clues were here all along. There are two kinds: their public names, which turn up innocently, and their habits, which you see or hear when somebody is about to die.
+
+| Who | In public | Their habit |
+|---|---|---|
+| Constance Ashby | Owns The Moor Post. Kind, and remembers everybody's name | Stirs her tea, and never drinks it |
+| Hugo Lane | Rich, loud and funny | Jokes all night, and looks away when somebody dies |
+| Dr Ines Marlow | A surgeon | Clicks her pen, uses numbers instead of names, and writes everything down |
+| Victor Hale | A retired judge | Thinks that everybody deserves what they get, and lines things up |
+| Margot Quill | Runs a children's charity | Holds her necklace, cries, and then has some cake |
+
+A sixth guest, Mr Crewe, only ever bets by telephone.
+
+| Clue | Where |
+|---|---|
+| Len delivered a letter from a judge, Victor Hale. He said that whoever killed Katie deserved to die. | Len's last words |
+| Dr Marlow called Katie "Number Nine", and kept clicking her pen. | Anita's last words |
+| Margot Quill pays for Rob's girls to fence. She watched once, and cried. | Rob |
+| Hugo Lane got Marcus to tell him about your dent, and who was in the pub that night. | Marcus |
+| Constance Ashby's £10,000 reward. She came to the funeral, knew all about Jean's knees, and stirred her tea without drinking it. | The newspaper, then Jean |
+| Cameras that were put in for free. | Above the bar, and in the car park |
+| All five of them, watching the pub on their cameras. | Every ending |
+
+**Maureen isn't one of them.** They sent her the list of eight names in November, without saying who they were. The letter said that one of the eight would tell the truth if she pointed a gun at them. They paid for the cameras, and told her that the recording would be for the police. The men who put the cameras in looked under the cover on her car, so they knew the truth before the night began. If you haven't found out about the car, the last scene doesn't tell you.
+
 ## References to the other games
 
 The stories are separate: different people, different places, different reasons. These are small nods. Each one makes sense to somebody who has never played the other games, and none of them is needed to finish this one.

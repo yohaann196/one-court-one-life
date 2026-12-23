@@ -49,6 +49,38 @@ The masks are padlocked on, they play loud music, and the lights are very bright
 
 The hair clip can't be missed by accident: the game warns you if you are about to leave without it.
 
+## The five Subscribers
+
+The same five people are behind every game in the series. Nobody in this game works out who they are. That happens in One Life Too Many, so the player should look back and see that the clues were here all along. There are two kinds: their public names, which turn up innocently, and their habits, which you see or hear when somebody is about to die.
+
+| Who | In public | Their habit |
+|---|---|---|
+| Constance Ashby | Owns The Moor Post. Kind, and remembers everybody's name | Stirs her tea, and never drinks it |
+| Hugo Lane | Rich, loud and funny | Jokes all night, and looks away when somebody dies |
+| Dr Ines Marlow | A surgeon | Clicks her pen, uses numbers instead of names, and writes everything down |
+| Victor Hale | A retired judge | Thinks that everybody deserves what they get, and lines things up |
+| Margot Quill | Runs a children's charity | Holds her necklace, cries, and then has some cake |
+
+A sixth guest, Mr Crewe, only ever bets by telephone.
+
+| Clue | Where |
+|---|---|
+| Margot Quill pays for the hall. She cried about the wedding, and asked Sam hundreds of questions. This is how the two of you were picked. | The first Thursday |
+| Constance Ashby wrote the newspaper article herself. | The noticeboard at the club |
+| Five shapes in the café window. | The first fight |
+| The young man can't look, and the woman with the notebook is writing. | After Dev dies |
+| All five of them, one at a time, and the telephone. | The window in the changing room door |
+| The crying woman ordered cake. The doctor wrote down "Number Two". The young man turns his chair round. | Grace and Omar |
+| Dr Marlow calls her nurses by a number. | Omar, about Layla |
+| An old man bought forty padlocks, and laid them out in a straight row. | Omar |
+| One of the guests is a doctor. | The announcer |
+| The old lady stops stirring, and then starts again. | After Omar dies |
+| The old lady waves at you. | The last fight |
+| Four of them run. The old lady walks. | RIPOSTE |
+| Margot Quill has found another club, or sends flowers. | RIPOSTE, and one other ending |
+
+**The list of names is fake.** The police find it in the café in RIPOSTE. Each name is a real one with the letters mixed up: Nancy Beth Casso is Constance Ashby, Noel Haug is Hugo Lane, Lewis Moran is Ines Marlow, Olive Chart is Victor Hale and Marq Guillot is Margot Quill. The police guess that the letters are mixed up, but they don't know whose names to look for. A test checks that the letters match.
+
 ## References to the other games
 
 This game happens after the other two. The stories are separate, and each reference makes sense to somebody who has never played the other games. A reference has to be true whichever ending the player got. If it can't be, it reads the last ending from that game's save.

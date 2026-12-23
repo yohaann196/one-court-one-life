@@ -2,6 +2,13 @@
 
 Short, story-driven sports games for the browser. Each one is its own story with its own characters, and they all run on the same engine.
 
+## The order to play them in
+
+1. **1st:** One Serve, One Life (table tennis), One Dart, One Life (darts) and One Blade, One Life (fencing), in any order.
+2. **2nd:** One Life Too Many. This is the last game, and it isn't finished yet.
+
+## What's in here
+
 | Folder | Game | State |
 |---|---|---|
 | [`ping-pong/`](ping-pong/) | One Serve, One Life | Finished |

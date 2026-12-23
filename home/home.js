@@ -21,7 +21,10 @@ function drips(w = 1600, seed = 5) { let a = seed, x = 0, d = `M0 0H${w}V4`; con
 const game = g => `<a class="game" href="${to(g)}">
   <span class="stand" aria-hidden="true"><span class="disc" style="--art:url(${art(g.art + '-cover.webp')})"><i></i></span>
     <span class="box"><span class="spine">${sign([g.name.join(' ')])}</span><span class="cover"><img src="${art(g.art + '-cover.webp')}" alt="" width="600" height="800">${sign(g.name)}<b>${g.sport}</b><em></em>${g.wip ? '<u>WIP</u>' : ''}</span></span></span>
-  <span class="plate"><strong>${g.name.join(' ')}</strong><span>${g.note}</span><small>${g.sport}. ${progress(g)}</small><span class="go">${label(g)}</span></span></a>`;
+  <span class="plate"><i class="nth">Play 1st, in any order</i><strong>${g.name.join(' ')}</strong><span>${g.note}</span><small>${g.sport}. ${progress(g)}</small><span class="go">${label(g)}</span></span></a>`;
+// The last game in the series. It isn't finished, so there is nothing to click on yet.
+const soon = `<div class="game soon"><span class="stand" aria-hidden="true"><span class="box"><span class="spine">${sign(['One Life Too Many'])}</span><span class="cover">${sign(['One Life', 'Too Many'])}<b>Coming soon</b><em></em></span></span></span>
+  <span class="plate"><i class="nth">Play 2nd</i><strong>One Life Too Many</strong><span>The last game in the series. Play the other three before this one.</span><small>Coming soon.</small></span></div>`;
 const prop = (f, w, cls = '') => `<img class="prop ${cls}" src="${art(f + '.png')}" alt="" style="--w:${w}px">`;
 // Every game has a shelf to itself. props: what stands on the left and on the right of each one, in turn.
 const shelf = (id, games, props, tag = '') => games.length ? `<section class="shelf" ${tag ? `aria-labelledby="${id}"` : 'aria-label="Finished games"'}>${tag}${games.map((g, i) => { const [l, r] = props[i % props.length]; return `<div class="row">${l}${game(g)}${r}</div><div class="ledge"></div>`; }).join('')}</section>` : '';
@@ -33,9 +36,14 @@ await page('ONE LIFE', [new URL('./home.css', import.meta.url).href], `
 <section class="hero" aria-label="${top.name.join(' ')}"><img class="back" src="${art(top.art + '-hero.webp')}" alt="A man at a table tennis table begs for his life while an umpire points a revolver at his head."><div>
   <h2 aria-label="${top.name.join(' ')}">${sign(top.name)}</h2><p>Lose a game, and they point a gun at your head. Win, and you have to watch them do it to somebody else.</p><a class="btn" href="${to(top)}">${label(top)}</a></div>${drips()}</section>
 <section class="games" id="games"><h2>Our games</h2>
+<ol class="order" aria-label="The order to play them in">
+  <li><b>1st</b><p><strong>Table tennis, darts and fencing</strong><span>Play these first, in any order you like.</span></p></li>
+  <li><b>2nd</b><p><strong>One Life Too Many</strong><span>Play this last. It finishes the story. Coming soon.</span></p></li>
+</ol>
 <div class="bookcase" id="case">
 ${shelf('all', GAMES.filter(g => !g.wip), [[prop('books1', 292, 'tall'), prop('gun', 260, 'low')]])}
 ${shelf('wip', GAMES.filter(g => g.wip), [[candle, prop('books2', 300, 'tall')], [prop('books1', 292, 'tall flip'), candle]], `<div class="tag"><h3 id="wip">[WIP]</h3><p>Work in progress. You can play these, but they are still being checked.</p></div>`)}
+<section class="shelf" aria-label="Coming soon"><div class="row">${prop('books2', 300, 'tall flip')}${soon}${prop('gun', 260, 'low flip')}</div><div class="ledge"></div></section>
 <div class="shelf dark" aria-hidden="true"><div class="row">${prop('pint', 280, 'low')}<span class="eyes" id="eyes"><i></i><i></i></span></div><div class="ledge"></div></div>
 <div class="dim" aria-hidden="true"></div>
 </div></section>
@@ -48,7 +56,7 @@ const box = document.getElementById('case'), eyes = document.getElementById('eye
 function shine(x, y) { const r = box.getBoundingClientRect(); box.style.setProperty('--x', `${x - r.left}px`); box.style.setProperty('--y', `${y - r.top}px`); const e = eyes.getBoundingClientRect(); if (Math.hypot(x - e.left - e.width / 2, y - e.top) < 190) { eyes.classList.add('gone'); clearTimeout(hide); hide = setTimeout(() => eyes.classList.remove('gone'), 5000); } }
 addEventListener('pointermove', e => shine(e.clientX, e.clientY)); addEventListener('pointerdown', e => shine(e.clientX, e.clientY));
 if (!matchMedia('(hover: hover)').matches) { const c = () => shine(innerWidth * 0.5, innerHeight * 0.45); addEventListener('scroll', c, { passive: true }); c(); } // no mouse: the light stays in the middle of the screen as you scroll
-for (const a of document.querySelectorAll('.game')) a.addEventListener('focus', () => { const r = a.getBoundingClientRect(); if (a.matches(':focus-visible')) shine(r.left + r.width / 2, r.top + r.height * 0.4); });
+for (const a of document.querySelectorAll('a.game')) a.addEventListener('focus', () => { const r = a.getBoundingClientRect(); if (a.matches(':focus-visible')) shine(r.left + r.width / 2, r.top + r.height * 0.4); });
 
 // Take the disc out, and go dark.
 for (const a of document.querySelectorAll('a[href]')) a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return; e.preventDefault(); if (document.body.classList.contains('off')) return; a.classList.add('open'); document.body.classList.add('off'); setTimeout(() => { location.href = a.href; }, a.matches('.game') ? 950 : 550); });

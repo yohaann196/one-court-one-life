@@ -103,6 +103,34 @@ the ball in the air, the next table finishes.
 
 A game is five points, two clear, with sudden death at seven. *Options* has seven and eleven.
 
+## The five Subscribers
+
+The same five people are behind every game in the series. Nobody in this game works out who they are. That happens in One Life Too Many, so the player should look back and see that the clues were here all along. There are two kinds: their public names, which turn up innocently, and their habits, which you see or hear when somebody is about to die.
+
+| Who | In public | Their habit |
+|---|---|---|
+| Constance Ashby | Owns The Moor Post. Kind, and remembers everybody's name | Stirs her tea, and never drinks it |
+| Hugo Lane | Rich, loud and funny | Jokes all night, and looks away when somebody dies |
+| Dr Ines Marlow | A surgeon | Clicks her pen, uses numbers instead of names, and writes everything down |
+| Victor Hale | A retired judge | Thinks that everybody deserves what they get, and lines things up |
+| Margot Quill | Runs a children's charity | Holds her necklace, cries, and then has some cake |
+
+A sixth guest, Mr Crewe, only ever bets by telephone.
+
+| Clue | Where |
+|---|---|
+| Constance Ashby is offering £10,000 to find Katie's killer. | The radio, on the drive |
+| "Some rich guy called Hugo" told Kitts's flatmates about the club. | Kitts, before the first match |
+| The rules by the door sound like a judge called Victor Hale. | Rourke, before the first match |
+| Margot Quill gave Varga the form, and cried about her daughter. | Varga, before the first match |
+| Dr Marlow used to say that "Bed Four" was going to die. | Abendroth, with eight left |
+| An old lady upstairs stirs her tea and never drinks it. | Mrs Pell, with eight left |
+| One of them laughs until somebody is shot. The old lady knew Abbs's name, and his mum's. | Abbs, with eight left |
+| One guest will be betting by telephone again. | The Subscribers' sheet |
+| Five people at a window above the doors. | LET |
+
+**The umpire isn't one of them.** They have his grown-up son and daughter, and they send him a photo every month so that he keeps calling the score. Mrs Pell mentions the photo with four left. In LET, he is shot while he's trying to explain, and Abbs finds the letter in his pocket. In the other endings the police find the letter, or he says it himself.
+
 ## References to the other games
 
 This is the first story in the series: it happens about ten weeks before One Dart, One Life, and in the year before One
@@ -112,7 +140,7 @@ Blade, One Life. Anything said here has to be true before those games start.
 |---|---|---|
 | The radio says that the police haven't found the driver who killed Katie Tull, on her way home from The Lamb. | One Dart | The drive to Nethersea |
 | The lock on the front door says "Haddad Locksmiths". Omar Haddad made it. He didn't know what it was for. | One Blade | Nora Szabo, between matches with eight left |
-| "Next year, we will also be offering a night of fencing." | One Blade | The subscribers' sheet, under the teacups |
+| "At New Year, we hope to be able to show you some darts. Next year, there will also be a night of fencing." | One Dart and One Blade | The subscribers' sheet, under the teacups |
 
 **The truth always gets out.** Two months later, somebody who works at Nethersea sends the newspapers a list of everybody
 who was killed. It was Mr Abbs. In every ending except LET, the building is empty by the time the police get there: the

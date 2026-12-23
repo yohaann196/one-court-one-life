@@ -5,6 +5,7 @@ import { T, srand, rnd, boardTex, signTex, faceTex } from '../../engine/gfx/text
 import { Person, POSE, still } from '../../engine/gfx/person.js';
 import { mask } from './kit.js';
 import { CAST } from './cast.js';
+import { Watchers } from '../../engine/gfx/watchers.js';
 
 const F = '"Jersey 10"', c6 = n => '#' + n.toString(16).padStart(6, '0');
 class Place {
@@ -18,7 +19,7 @@ class Place {
 export const DECK = 2.2, EDGE = 2.35;
 export class Pool extends Place {
   // bodies: who is lying at the bottom. near: who is lying at the side, by your door
-  constructor({ bodies = [], near = [], night = false } = {}) {
+  constructor({ bodies = [], near = [], night = false, crowd = false } = {}) {
     super({ up: 0x46524f, down: 0x2c3634, fog: 0x0a1110, near: 8, far: 24 }); this.Y = DECK; this.grade = { sat: 0.86, shadow: [0, 0.014, 0.012], high: [0.98, 1.05, 1.02], vig: 0.7, grain: 0.05 }; this.beds = { buzz: 0.1, drone: 0.22 };
     const { B, M, env } = this, t = [0.82, 0.96, 0.94], X = 9, Z = 4, H = 7.2, wall = (a, b, c, d, y0, y1, col = t) => { const l = Math.hypot(c - a, d - b); B.wall(M.tile, a, b, c, d, y0, y1, { u: l / 1.1, v: (y1 - y0) / 1.1, sub: 1, col }); };
     B.floor(M.tile, -X, -Z, X, Z, 0, { u: X * 1.7, v: Z * 1.7, sub: 0.8, col: [0.62, 0.86, 0.88] }); for (const z of [-2.2, 0, 2.2]) B.floor(this.flat(0x1e3c48), -X, z - 0.12, X, z + 0.12, 0.004, { sub: 1 });
@@ -33,21 +34,14 @@ export class Pool extends Place {
     for (const s of [-1, 1]) B.box(M.boards, 1.7, DECK, s * 5.2, 0.6, 0.06, 2, { col: [0.8, 0.68, 0.56] }); // the planks you came across on, pulled back
     // the doors, one on each side
     for (const s of [-1, 1]) { this.panel(T.door(), -2.2, DECK + 1.05, s * 7.97, 1, 2.1, s > 0 ? Math.PI : 0, { tint: 0xb8d0cc }); this.panel(signTex(s > 0 ? 'BLUE' : 'RED', { w: 128, bg: s > 0 ? '#1f4a78' : '#8a2420', fg: '#efe8d4' }), -2.2, DECK + 2.36, s * 7.95, 0.8, 0.36, s > 0 ? Math.PI : 0, { glow: 0x141414 }); }
-    this.cafe(night); if (!night) for (const z of [-1.6, 1.6]) { B.box(mat(env, { unlit: true, tint: 0xf2fff8, fog: 0 }), 0, 5.35, z, 0.16, 0.06, 1.6); B.box(M.metal, 0, 5.41, z, 0.3, 0.06, 1.7); for (const q of [-0.6, 0.6]) B.box(M.metal, 0, 5.4, z + q, 0.02, 1.8, 0.02); }
+    this.cafe = new Watchers(this, { dark: night, crowd }); this.live.push((t, dt) => this.cafe.update(dt)); if (!night) for (const z of [-1.6, 1.6]) { B.box(mat(env, { unlit: true, tint: 0xf2fff8, fog: 0 }), 0, 5.35, z, 0.16, 0.06, 1.6); B.box(M.metal, 0, 5.41, z, 0.3, 0.06, 1.7); for (const q of [-0.6, 0.6]) B.box(M.metal, 0, 5.4, z + q, 0.02, 1.8, 0.02); }
     const L = [env.light(0, 5.1, -1.6, 0xeafff6, 1.7, 6.5), env.light(0, 5.1, 1.6, 0xeafff6, 1.5, 6.5), env.light(0, 3.4, -0.4, 0xdff0ea, 0.65, 4)]; env.light(0, 5, -6.6, 0xffc070, 1.5, 6); env.light(-5, 1.4, -1, 0x4fa0a0, 0.8, 5); env.light(5.5, 1.4, 0, 0x3f8a90, 0.7, 5); env.light(-2, 4.4, 6.4, 0xb0d0c8, 1.1, 5);
     this.live.push(t => { const f = Math.sin(t * 2.1) + Math.sin(t * 5.3) > 1.72 ? 0.35 : 1; L[0].on = f; L[1].on = Math.sin(t * 1.3 + 2) + Math.sin(t * 7.1) > 1.86 ? 0.5 : 1; }); B.done();
     bodies.forEach((id, i) => this.lay(id, -1.9 - (i >> 1) * 1.5 + (i % 2) * 5.4, i % 2 ? -1.1 : -1.5 + i * 0.3, 0, 0.7 + i * 1.3)); near.forEach((id, i) => this.lay(id, 1.0 + i * 0.75, 5.2, DECK, 0.12)); this.stains = [...bodies.map((_, i) => [-1.9 - (i >> 1) * 1.5 + (i % 2) * 5.4, 0, i % 2 ? -1.1 : -1.5 + i * 0.3]), ...near.map((_, i) => [1.0 + i * 0.75, DECK, 5.4])];
   }
-  // They serve drinks up there.
-  cafe(dark) {
-    const tx = boardTex(384, 96, (x, W, H) => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffd890'); g.addColorStop(1, '#b8702c'); x.fillStyle = g; x.fillRect(0, 0, W, H); for (let i = 0; i < 5; i++) { x.fillStyle = 'rgba(255,248,214,.9)'; x.beginPath(); x.arc(40 + i * 76, 16, 7, 0, 7); x.fill(); } });
-    this.panel(tx, 0, 5.35, -7.95, 8, 1.7, 0, { unlit: true, fog: 0.3, tint: dark ? 0x3a2c24 : 0xffffff }); const { B, M } = this; for (const [x, y, w, h] of [[0, 4.42, 8.3, 0.12], [0, 6.2, 8.3, 0.12], [-4.1, 4.42, 0.12, 1.9], [4.1, 4.42, 0.12, 1.9], [-1.36, 4.42, 0.07, 1.8], [1.36, 4.42, 0.07, 1.8]]) B.box(M.metal, x, y, -7.9, w, h, 0.14, { col: [0.3, 0.32, 0.32] });
-    const who = boardTex(64, 96, (x, W, H) => { x.clearRect(0, 0, W, H); x.fillStyle = '#120c0a'; x.beginPath(); x.ellipse(32, 18, 9, 11, 0, 0, 7); x.fill(); x.fillRect(27, 26, 10, 8); x.beginPath(); x.moveTo(12, 96); x.lineTo(14, 44); x.quadraticCurveTo(16, 33, 32, 32); x.quadraticCurveTo(48, 33, 50, 44); x.lineTo(52, 96); x.fill(); x.lineWidth = 7; x.strokeStyle = '#120c0a'; x.beginPath(); x.moveTo(48, 42); x.lineTo(55, 58); x.lineTo(46, 50); x.stroke(); x.fillStyle = 'rgba(255,244,210,.9)'; x.fillRect(43, 38, 5, 9); x.fillRect(45, 47, 1.5, 6); x.fillStyle = '#f0e6d0'; x.beginPath(); x.moveTo(28, 34); x.lineTo(36, 34); x.lineTo(32, 48); x.fill(); });
-    this.subs = Array.from({ length: 9 }, (_, i) => { const m = this.panel(who, -3.5 + i * 0.87 + rnd(-0.14, 0.14), 5.1 + rnd(-0.1, 0.08), -7.88 + (i % 2) * 0.02, i % 2 ? 0.86 : -0.86, 1.3, 0, { alpha: true, unlit: true, fog: 0, double: true }); m.k = i; m.y = m.position.y; return m; }); this.live.push((t, dt) => { for (const m of this.subs) { m.position.y = m.y + Math.sin(t * 0.8 + m.k * 1.7) * 0.012 + (this.flee ? Math.abs(Math.sin(t * 9 + m.k)) * 0.05 : 0); if (this.flee) m.position.x += (m.k < 4 ? -1 : 1) * dt * 1.9; m.visible = Math.abs(m.position.x) < 4; } });
-  }
   // Somebody who has already lost
   lay(id, x, z, y, ry) { const P = new Person(this.env, { ...CAST[id].look }, { racket: false, shadow: false }); P.setMood('dead'); P.stain(1.4, 0.2); P.set({ ...POSE.stand(1), shR: [-0.4, 0, -1.1], shL: [0.2, 0, 0.7], elR: [-0.5, 0, 0], hpR: [-0.2, 0, -0.3], knR: [0.6, 0, 0], neck: [0.1, 0.5, 0.3] }, 1); P.at(x, z, ry, y + 0.13); P.root.rotation.x = -Math.PI / 2; still(P, this.scene); }
-  frighten() { this.flee = true; }
+  frighten() { this.cafe.run(); }
 }
 
 // ---- the changing room. The screens are on the far wall, the door to the pool is on your right.
@@ -60,6 +54,7 @@ export class Room extends Place {
     ['KIT', 'KEYS', 'LOST', 'TED', 'JO', 'PAM', 'STAN'].forEach((n, i) => { const z = -2.3 + i * 0.62; B.box(M.locker, -X + 0.24, 0, z, 0.46, 1.95, 0.6, { col: [0.86, 0.96, 0.98], sub: 0.5 }); this.panel(signTex(n, { w: 96, h: 32, size: 12, weight: 2, bg: '#e0dac4', fg: '#22302e', border: false }), -X + 0.475, 1.5, z, 0.26, 0.09, Math.PI / 2); });
     for (const [x, z, l] of [[-1.55, -1.1, 2.4], [2.6, -1.4, 2.2]]) { B.box(M.wood, x, 0.42, z, 0.36, 0.05, l, { col: [1, 0.82, 0.6], sub: 0.4 }); for (const s of [-1, 1]) B.box(M.metal, x, 0, z + s * (l / 2 - 0.15), 0.3, 0.42, 0.05); } B.box(M.metal, X - 0.06, 1.7, -1.4, 0.06, 0.06, 2.2); for (let i = 0; i < 6; i++) B.box(M.metal, X - 0.12, 1.64, -2.3 + i * 0.36, 0.1, 0.03, 0.03);
     this.panel(T.grate(), 0.2, 0.006, 0.9, 0.34, 0.34).rotation.x = -Math.PI / 2; this.panel(T.door(), X - 0.02, 1.05, 1.5, 1, 2.1, -Math.PI / 2, { tint: 0xb8d0cc }); this.panel(signTex('POOL', { w: 128, bg: '#1f4a78', fg: '#efe8d4' }), X - 0.03, 2.32, 1.5, 0.8, 0.32, -Math.PI / 2, { glow: 0x141414 }); this.pane = this.panel(T.windowLit(), X - 0.035, 1.6, 1.5, 0.4, 0.34, -Math.PI / 2, { unlit: true, tint: 0xd8f0e4 });
+    if (!night) { this.cafe = new Watchers(this, { y: 30, z: -20 }); this.live.push((t, dt) => { if (this.looking) this.cafe.update(dt); }); } // what you can see through the window in the door
     if (notice) this.board(); B.box(M.metal, 0, 1.56, Z0 + 0.06, 3.5, 0.92, 0.1, { col: [0.26, 0.28, 0.3] }); this.tv = SCREENS.map((id, i) => { const tx = boardTex(96, 80, () => {}), m = this.panel(tx, -1.29 + i * 0.86, 2.02, Z0 + 0.125, 0.76, 0.66, 0, { unlit: true, fog: 0 }); m.tx = tx; m.who = id; this.panel(signTex(id.toUpperCase(), { w: 96, h: 24, size: 11, weight: 2, bg: '#15191a', fg: '#c8ccc0', border: false }), m.position.x, 1.63, Z0 + 0.125, 0.4, 0.1); return m; });
     let last = -1; this.live.push(t => { const n = Math.floor(t * 8); if (n === last) return; last = n; for (const m of this.tv) m.tx.redraw((x, W, H) => tied(x, W, H, m.who, t)); });
     const L = env.light(0, 2.5, -0.6, 0xeafff4, night ? 0.5 : 1.6, 5); B.box(mat(env, { unlit: true, tint: night ? 0x3a4a48 : 0xf2fff8, fog: 0 }), 0, H - 0.08, -0.6, 0.16, 0.05, 1.4); env.light(0, 2, -2.7, 0x9fd0e0, 0.95, 3); env.light(0.6, 2.3, 1.9, 0xdff0e4, night ? 0.32 : 0.9, 3.6); env.light(2.6, 1.7, 1.5, 0xe8fff0, 0.5, 1.8); this.live.push(t => { L.on = Math.sin(t * 1.7) + Math.sin(t * 6.1) > 1.8 ? 0.4 : 1; }); B.done();

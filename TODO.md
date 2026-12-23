@@ -59,6 +59,19 @@ Every game now has small references to the other two. They're listed in [ping-po
 - [ ] Keep all of them? Name any you want taken out.
   - Notes:
 
+### The people behind it all
+
+There are now clues in all three games about who is running everything, so that players can look back later and say "it was so obvious".
+
+- [ ] **Fencing.** You can see five shapes in the café window, and people talk about them. Look through the window in the changing room door between fights. Can you tell the five of them apart?
+  - Notes:
+- [ ] **Darts.** Look at the camera above the bar, ask Maureen about her list of names, and watch the new scene before each ending. Is it clear that somebody pushed her into it?
+  - Notes:
+- [ ] **Table tennis.** The umpire now has a reason for what he does. The LET ending explains it best. Is it clear?
+  - Notes:
+- [ ] **Too many clues, or too few?** Did any of them feel forced?
+  - Notes:
+
 ## 4. Plots for the next games
 
 The full plots are on a [private page](https://claude.ai/artifact/PhBvvo7yBUWkmXcGab36Wi) that only you can open, because anybody can read this repo. Choose an answer there, or tick here. Nothing gets built until you approve it.
@@ -68,9 +81,9 @@ The full plots are on a [private page](https://claude.ai/artifact/PhBvvo7yBUWkmX
   - Are you happy with being the goalie?
   - Do you like that you never have to replay a match?
   - Notes:
-- [ ] **The final game, *One Life Too Many*.** It now has a full plot, in "The final game" tab. This isn't needed until hockey is done.
-  - Is the twist clear?
-  - Do you like the five people at the table?
+- [ ] **The final game, *One Life Too Many*.** You said "overall approved". The plot is in "The final game" tab, with the new clues added.
+  - Two small questions are still open, at the bottom of that tab.
+  - Tell Claude when you want it built.
   - Notes:
 
 - [ ] **Three more close-up games**, in the "Close-up games" tab. Tick any that you'd like made.
@@ -88,6 +101,9 @@ Once a plot is approved, Claude adds small hints about it to the games that are 
 - [ ] Look at it on a computer, your iPad and your phone. Is anything too dark, too small or in the wrong place?
   - Notes:
 - [ ] Are the one-line descriptions of the games right?
+  - Notes:
+
+- [ ] The order to play the games in is now on the front page and on every title screen. Is it easy to see?
   - Notes:
 
 ## 6. One Serve, One Life

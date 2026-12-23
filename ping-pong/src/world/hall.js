@@ -6,6 +6,7 @@ import { letter } from '../../../engine/gfx/lettering.js';
 import { Person, POSE, stroke, mixPose, walkPose, fall, falling, still, legs } from '../../../engine/gfx/person.js';
 import { makeGun } from '../../../engine/gfx/gun.js';
 import { Gore } from '../../../engine/gfx/gore.js';
+import { Watchers } from '../../../engine/gfx/watchers.js';
 import { TB } from '../pong/physics.js';
 import { CAST, gone } from '../story/cast.js';
 import { audio } from '../../../engine/audio/audio.js';
@@ -74,6 +75,8 @@ export class Hall {
     this.gore = new Gore(env, g, flats, o.gore ?? 1); this.stewards = [new Steward(this, 'steward1', 2.0, -0.5, -Math.PI / 2)]; const need = Math.max(-1, ...LAYOUT[round].map(l => l[4])); for (let i = 1; i <= need; i++) this.stewards.push(new Steward(this, ['', 'steward2', 'steward3', 'steward2', 'steward3'][i], ...[0, [-5.3, -0.4, 1.57], [5.3, -0.4, -1.57], [-1.9, -5.6, 1.57], [1.9, -5.6, 1.57]][i]));
     this.sides = LAYOUT[round].map(([x, z, a, b, s]) => new Side(this, x, z, a, b, this.stewards[s])); this.seat(gone(round)); this.old(gone(round).length); this.B.done(); this.fx = env.light(0, -9, 0, 0xffe0a0, 0, 7);
   }
+  // The people who pay to watch: a window above the doors
+  upstairs() { const B = new Builder(this.scene), W = new Watchers({ B, M: this.M, scene: this.scene, env: this.env }, { y: 3.6, z: 6.36, turn: true }); B.done(); this.watchers = W; W.hide = () => { this.watchers = null; W.mesh.visible = false; }; return W; }
   build() {
     const { B, env, group: g } = this, X = 9.6, Z0 = -9.4, Z1 = 6.5, h = 4.9, M = this.M = new Proxy({}, { get: (t, k) => t[k] ||= mat(env, { map: T[k]() }) }), o = (l, y) => ({ u: l / 2, v: y / 2, sub: 1.6 });
     B.floor(M.boards, -X, Z0, X, Z1, 0, { u: 9, v: 8, sub: 0.9 }); B.ceil(M.ceiling, -X, -13, X, Z1, h, { u: 14, v: 15, sub: 2, col: [0.5, 0.55, 0.55] }); for (let z = -8; z < 6; z += 3.5) B.box(M.wood, 0, h - 0.3, z, X * 2, 0.3, 0.22, { col: [0.4, 0.4, 0.38], scale: 1.5, sub: 2 });
@@ -102,7 +105,7 @@ export class Hall {
   // Whatever would not scrub out.
   old(n) { srand(n * 7 + 3); const G = this.gore; for (let i = 0; i < n; i++) { const [x, z] = i % 4 === 0 ? [0, -2.1] : i % 4 === 1 ? [-3.5, -2] : i % 4 === 2 ? [3.5, -2] : [0, -7.4]; for (let k = 0; k < 6; k++) G.stamp(x + rnd(-0.8, 0.8), 0, z + rnd(-0.7, 0.5), rnd(0.15, 0.6)); for (let k = 0; k < 7; k++) G.smear(x * (1 - k * 0.1), z - k * 0.42, rnd(-0.2, 0.2), 0.45); } if (n) { for (let k = 0; k < 5 + n; k++) G.stamp(rnd(-0.6, 0.6), TB.Y, rnd(-1.3, -0.3), rnd(0.04, 0.17), 3); } }
   show(rows, foot) { const k = JSON.stringify([rows, foot]); if (k === this.bk) return; this.bk = k; this.board.redraw((c, W, H) => { c.fillStyle = '#16211f'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8b8a7e'; c.lineWidth = 3; c.strokeRect(3, 3, W - 6, H - 6); rows.forEach((r, i) => { c.strokeStyle = r[3] ? '#d8f03a' : '#7c2226'; letter(c, r[0], 14, 16 + i * 32, 19, 2.6); c.strokeStyle = '#e6e1d1'; letter(c, String(r[1]), 196, 16 + i * 32, 19, 2.6, 'center'); letter(c, String(r[2]), 232, 16 + i * 32, 19, 2.6, 'center'); }); c.strokeStyle = '#97968c'; letter(c, foot, W / 2, 83, 9, 1.5, 'center'); }); }
-  update(dt, cam) { this.t += dt; for (const s of this.sides) s.update(dt); for (const s of this.stewards) s.update(dt, this.t); if (this.udead) this.umpire.set({ ...POSE.slump(0, 1), neck: [-0.5, 0.1, -0.5] }, 0.25); else { this.umpire.set(POSE.sit(this.t), 0.2); this.umpire.live(dt); if (this.ulook) this.umpire.lookAt(this.ulook, 1); } if (this.ft > 0) { this.ft -= dt; this.fx.on = this.ft > 0 ? 1 : 0; this.env.sync(); } this.gore.update(dt, cam); }
+  update(dt, cam) { this.t += dt; this.watchers?.update(dt); for (const s of this.sides) s.update(dt); for (const s of this.stewards) s.update(dt, this.t); if (this.udead) this.umpire.set({ ...POSE.slump(0, 1), neck: [-0.5, 0.1, -0.5] }, 0.25); else { this.umpire.set(POSE.sit(this.t), 0.2); this.umpire.live(dt); if (this.ulook) this.umpire.lookAt(this.ulook, 1); } if (this.ft > 0) { this.ft -= dt; this.fx.on = this.ft > 0 ? 1 : 0; this.env.sync(); } this.gore.update(dt, cam); }
   dispose() { this.umpire.dispose(); for (const s of this.stewards) s.P.dispose(); for (const s of this.sides) for (const P of s.P) P.dispose(); }
 }
 void color; void fall;

@@ -7,7 +7,7 @@ import { V3 } from './view.js';
 import { DECK } from './places.js';
 import { HOME } from './cast.js';
 import { ENDS, fresh } from './state.js';
-import { ENDINGS, RIPOSTE, FEINT, SALUTE, TOUCHE } from './words.js';
+import { ENDINGS, LIST, RIPOSTE, FEINT, SALUTE, TOUCHE } from './words.js';
 import { S, blank, open, voice, after, lastWords } from './scenes.js';
 import { club } from './story.js';
 import { credits } from './credits.js';
@@ -30,8 +30,8 @@ export async function riposte(v, make) {
     if (w === 0) break; v.shotAt(); G.fl = 0.07; ui.lens(24); await wait(0.25); game.fade = 0; audio.thud(0, 1.2); await wait(1.4); if (await alive(ui.menu(RIPOSTE.again, ['You only have to try this part again.'], ['Try again', 'Quit to the title'], { panel: true }))) throw QUIT; v = await make(); document.getElementById('mesh').hidden = true; v.cast.Sam.pz = 'fence'; await fade(1, 0.4);
   }
   const G = v.cast.Guard; G.mark = null; await wait(0.7); v.lock = null; v.thrust = 0; G.pz = 'hurt'; await wait(0.3); v.die(G, 'back'); clash(-0.5, 0.7); stab(); audio.scream(260, { dist: 0.3 }); ui.sub(RIPOSTE.sam, { ms: 3200 }); await wait(2.6); await fade(0, 0.6); audio.music(null, { fade: 2 }); G.root.visible = false;
-  const P2 = v.cast.Sam; v.far = P2; v.me.dir = 1; v.mine.visible = false; P2.at(0, -0.3, 0, DECK); P2.stain(0.8); P2.pz = 'stand'; P2.dropped = false; P2.pz = 'loose'; v.pose = { eye: V3(0, DECK + 1.62, 0.75), at: V3(0, DECK + 1.52, -0.3), fov: 40 }; v.snap = true; await fade(1, 0.6); await talk(RIPOSTE.open); padlock(); await wait(0.2); v.unmask(P2); P2.setMood('cry'); await wait(1); audio.music('dawn', { fade: 3, g: 0.7 }); v.turn = true; await speak(v, RIPOSTE.meet); await speak(v, RIPOSTE.face.slice(0, 5)); v.turn = false; v.place.frighten(); v.pose = { eye: V3(0.3, DECK + 1.6, 1.4), at: V3(0, 5.3, -7.9), fov: 40, k: 2 }; audio.panic(5); await talk(RIPOSTE.face[5]); await wait(1); await fade(0, 1.6);
-  const h = await hall('TWO MONTHS LATER', 'The church hall. A Thursday.'); h.turn = true; await speak(h, RIPOSTE.end); h.turn = false; h.pose = null; h.mine.visible = true; h.far.pz = 'fence'; await wait(0.7); taps(1); await speak(h, RIPOSTE.tap); await wait(0.9); await fade(0, 2.4); await ending('riposte');
+  const P2 = v.cast.Sam; v.far = P2; v.me.dir = 1; v.mine.visible = false; P2.at(0, -0.3, 0, DECK); P2.stain(0.8); P2.pz = 'stand'; P2.dropped = false; P2.pz = 'loose'; v.pose = { eye: V3(0, DECK + 1.62, 0.75), at: V3(0, DECK + 1.52, -0.3), fov: 40 }; v.snap = true; await fade(1, 0.6); await talk(RIPOSTE.open); padlock(); await wait(0.2); v.unmask(P2); P2.setMood('cry'); await wait(1); audio.music('dawn', { fade: 3, g: 0.7 }); v.turn = true; await speak(v, RIPOSTE.meet); await speak(v, RIPOSTE.face.slice(0, 5)); v.turn = false; v.place.frighten(); v.pose = { eye: V3(0.3, DECK + 1.6, 1.4), at: V3(0, 5.3, -7.9), fov: 32, k: 2 }; audio.panic(5); await talk(RIPOSTE.face[5]); v.pose = { ...v.pose, at: V3(-0.67, 5.28, -7.9), fov: 17 }; await talk(RIPOSTE.face[6]); await wait(1.6); await fade(0, 1.6);
+  const h = await hall('TWO MONTHS LATER', 'The church hall. A Thursday.'); h.turn = true; await speak(h, RIPOSTE.end); await alive(ui.doc(LIST)); await speak(h, RIPOSTE.after); h.turn = false; h.pose = null; h.mine.visible = true; h.far.pz = 'fence'; await wait(0.7); taps(1); await speak(h, RIPOSTE.tap); await wait(0.9); await fade(0, 2.4); await ending('riposte');
 }
 // ---- 2. You tap the floor ----
 export async function feint(v) {

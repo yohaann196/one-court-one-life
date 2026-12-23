@@ -6,6 +6,6 @@
   "private": true,
   "scripts": {
     "start": "node serve.mjs",
-    "test": "node --test ping-pong/test/*.test.mjs darts/test/*.test.mjs blade/test/*.test.mjs"
+    "test": "node --test engine/test/*.test.mjs ping-pong/test/*.test.mjs darts/test/*.test.mjs blade/test/*.test.mjs"
   }
 }

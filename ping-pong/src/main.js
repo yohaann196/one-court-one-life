@@ -1,5 +1,6 @@
 import { game, DEFAULT } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
+import { ORDER } from '../../engine/order.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio/audio.js';
 import { run, quit, exhibition, FRIENDS, Title, CHAPTERS, HOW, HOWT, list } from './story/story.js';
@@ -42,7 +43,7 @@ async function title() {
   const t = new Title(S.gore); ui.clear(); game.fade = 0; game.save = null; await game.show(t, 'menu'); audio.space('hall'); audio.beds({ rain: 0.12, buzz: 0.08 }); audio.tension(1); audio.music('title', { fade: 3 }); t.start(); game.fadeTo(1, 1.8);
   for (;;) {
     const c = game.stored, items = []; if (c) items.push({ id: 'cont', label: `Continue: ${CHAPTERS[game.past.done ? c.chapter || 1 : 0]}` }); items.push({ id: 'new', label: c || game.past.done || game.endings.length ? 'New game' : 'Start' }); if (game.reach > 1) items.push({ id: 'ch', label: 'Choose a chapter' }); if (game.endings.length) items.push({ id: 'end', label: 'Endings' }); items.push({ id: 'ex', label: 'Just the ping-pong' }, { id: 'how', label: 'How to play' }, { id: 'opt', label: 'Options' }, { id: 'code', label: 'Save code' }, ...ALL);
-    const k = items[await ui.menu('', ['Table tennis, from the ONE LIFE series', ...(game.endings.length ? [`You have seen ${game.endings.length} of the ${ENDS.length} endings`] : [])], items)].id;
+    const k = items[await ui.menu('', ['Table tennis, from the ONE LIFE series', ORDER, ...(game.endings.length ? [`You have seen ${game.endings.length} of the ${ENDS.length} endings`] : [])], items)].id;
     if (k === 'all') leave(); else if (k === 'how') await how(); else if (k === 'opt') await options(); else if (k === 'code') await codes();
     else if (k === 'end') await ui.menu('Endings', list(), ['Back'], { panel: true, back: true });
     else if (k === 'ch') { const L = CHAPTERS.slice(1, game.reach + 1), i = await ui.menu('Choose a chapter', ['You can go back to any chapter that you have already reached.'], [...L, 'Back'], { panel: true, back: true }); if (i >= 0 && i < L.length) { game.save = from(i + 1); await game.fadeTo(0, 1.2); audio.beds({}, 1); await run(); return; } }

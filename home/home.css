@@ -44,6 +44,9 @@ header { position: sticky; top: 0; z-index: 20; display: flex; align-items: cent
 .game:focus-visible { outline-offset: 10px; }
 .plate { display: block; width: 250px; padding-bottom: 22px; } .plate > * { display: block; } .plate strong { font-size: 34px; line-height: 1; } .plate > span { margin-top: 10px; color: var(--bone); } .plate small { margin-top: 8px; color: var(--dim); font-size: 19px; } .plate .go { display: inline-block; margin-top: 16px; color: #fff; }
 
+.nth { display: inline-block !important; margin-bottom: 10px; padding: 0 9px 3px; font-style: normal; background: var(--lit); color: #111; font-size: 20px; } .soon .nth { background: #b3141c; color: #fff; }
+.soon:hover .box { transform: rotateY(21deg); } .soon .cover { background: radial-gradient(circle at 50% 78%, #6a0a10, #1c0406 55%, #050203); }
+.order { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1180px; margin: 0 auto 34px; padding: 0; } .order li { display: flex; align-items: center; gap: 20px; padding: 16px 22px 18px; background: #17140c; border: 2px solid var(--lit); } .order b { flex: none; font-size: 58px; line-height: 1; color: var(--lit); } .order p { margin: 0; } .order strong, .order span { display: block; } .order strong { font-size: 28px; line-height: 1.05; } .order span { margin-top: 5px; color: var(--bone); } .order li + li { border-color: #b3141c; } .order li + li b { color: #ff5a50; }
 .tag { position: relative; z-index: 6; display: flex; align-items: center; gap: 18px; padding: 12px 20px 14px; margin: 14px 0 0; background: repeating-linear-gradient(-45deg, #17140c 0 16px, #211c10 16px 32px); border: 2px solid var(--lit); } .tag h3 { font-size: 40px; line-height: 1; color: var(--lit); } .tag p { color: var(--bone); }
 .shelf .tag + .row { min-height: 400px; }
 .candle { position: relative; margin-right: 8px; display: flex; } .candle::before { content: ""; position: absolute; left: -250px; bottom: -110px; width: 600px; height: 500px; background: radial-gradient(closest-side, rgba(255,150,50,.5), rgba(255,130,40,.16) 50%, transparent); animation: flame 3.1s infinite; pointer-events: none; }
@@ -66,6 +69,7 @@ footer { padding: 34px 20px 60px; text-align: center; color: var(--dim); font-si
 @media (max-width: 680px) {
   body { font-size: 21px; } header { height: 58px; } .logo { height: 25px; } .hero { align-items: flex-end; min-height: 74vh; min-height: 74svh; } .hero .back { height: 66%; object-position: 76% 0; } .hero::before { background: linear-gradient(0deg, #2c0508 34%, rgba(44,5,8,.8) 48%, rgba(44,5,8,.1) 72%); } .hero > div { padding-bottom: 30px; } .hero p { font-size: 22px; margin: 18px 0; }
   .games { padding: 84px 10px 30px; } .games > h2 { font-size: 38px; } .bookcase { padding: 14px 14px 0; } .row { padding: 30px 12px 0; } .game { flex-direction: column; align-items: center; gap: 0; } .stand { width: min(210px, 56vw); transform: translateX(-13%); order: 0; } .plate { width: min(310px, 74vw); padding: 24px 0 26px; text-align: center; }
+  .order { grid-template-columns: 1fr; gap: 12px; } .order b { font-size: 46px; } .order strong { font-size: 25px; }
   .tag { flex-direction: column; gap: 4px; text-align: center; } .dark .row { padding-left: 12px; min-height: 130px; } .dark .prop { width: 180px; }
 }
 @media (max-height: 480px) and (min-width: 681px) { .hero { min-height: 82vh; } .hero > div { padding: 20px 20px 24px 0; } .hero .sign { width: 270px; } .hero p { margin: 14px 0; font-size: 21px; } header { height: 52px; } .logo { height: 23px; } }
