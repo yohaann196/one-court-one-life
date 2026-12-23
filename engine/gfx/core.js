@@ -40,6 +40,11 @@ export class Env {
 
 const shared = { uRes: { value: new THREE.Vector2(480, 270) }, uTime: { value: 0 }, uJit: { value: 1 } };
 
+// Draw a scene into a picture of its own, w by h, in the middle of drawing something else
+export function drawInto(r, rt, scene, cam) {
+  const was = r.getRenderTarget(), res = shared.uRes.value, x = res.x, y = res.y; res.set(rt.width, rt.height); r.setRenderTarget(rt); r.render(scene, cam); r.setRenderTarget(was); res.set(x, y);
+}
+
 const VERT = `
 uniform vec2 uRes; uniform float uJit;
 uniform int uLN; uniform vec4 uLP[${MAX_LIGHTS}]; uniform vec3 uLC[${MAX_LIGHTS}];
