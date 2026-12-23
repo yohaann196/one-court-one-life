@@ -51,6 +51,13 @@ The full plots are on a [private page](https://claude.ai/artifact/PhBvvo7yBUWkmX
 - [ ] Two small additions to darts that would set up the final game. They're in the same tab.
   - Notes:
 
+- [ ] **Four close-up games**, in the "Close-up games" tab. Tick any that you'd like made.
+  - [ ] One Grip, One Life (arm wrestling)
+  - [ ] One Card, One Life (Snap)
+  - [ ] One Break, One Life (pool)
+  - [ ] One Touch, One Life (fencing)
+  - Notes:
+
 Saved for later, if you want them: basketball, boxing, crazy golf and tennis.
 
 Once a plot is approved, Claude adds small hints about it to the games that are already out.
