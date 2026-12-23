@@ -1,7 +1,7 @@
 // The game's own page, put in place once the gate has let you through.
 const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../style.css', import.meta.url).href });
 await new Promise((ok, no) => { css.onload = ok; css.onerror = no; document.head.append(css); });
-document.getElementById('plain')?.remove(); document.title = 'One Court, One Life';
+document.getElementById('plain')?.remove(); document.title = 'One Serve, One Life';
 document.head.append(Object.assign(document.createElement('meta'), { name: 'theme-color', content: '#0b0d0e' }));
 document.body.innerHTML = `<canvas id="view" aria-label="Game view"></canvas>
 <div id="bars" aria-hidden="true"><i></i><i></i></div>

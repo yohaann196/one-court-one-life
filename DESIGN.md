@@ -1,4 +1,4 @@
-# ONE COURT, ONE LIFE: design
+# ONE SERVE, ONE LIFE: design
 
 **This file spoils everything.** Play first if you can.
 
@@ -71,7 +71,7 @@ its name, what happened, and what the name means.
 
 1. **Let**: Billie puts her bat down and you put yours down too. Nobody has lost. Mr Abbs, who served when somebody once
    asked him to do the same, shoots the umpire instead of either of you.
-2. **Walkover**: you walk home on the last morning. They shoot Billie.
+2. **Walkover**: Billie offers to be shot in your place on the last morning, and you let her. (Anybody who simply walks out is shot, which is why nobody does.)
 3. **Return**: you lose. Billie has to write a name, and writes Danny's.
 4. **Your Serve**: you win, and write a name.
 5. **Change of Ends**: you win, leave the form blank, and become a steward.

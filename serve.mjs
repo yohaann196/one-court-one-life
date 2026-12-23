@@ -21,4 +21,4 @@ http.createServer(async (req, res) => {
   } catch {
     res.writeHead(404); res.end('Out.');
   }
-}).listen(port, '127.0.0.1', () => console.log(`ONE COURT, ONE LIFE  ->  http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`ONE SERVE, ONE LIFE  ->  http://localhost:${port}`));

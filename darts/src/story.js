@@ -10,7 +10,7 @@ import { BZ, OCHE } from './pub.js';
 
 const START = { eye: V3(0, 1.6, 1.15), at: V3(0, 1.42, -2.4), fov: 48 };
 export class Title {
-  constructor() { const v = this.v = new DartsView({ crowd: false, armed: false }); this.scene = v.scene; this.cam = v.cam; this.grade = v.grade; v.far.root.visible = false; v.far.shadow.visible = false; this.t = 0; v.shot = c => { const t = this.t; c.position.set(-0.55 + Math.sin(t * 0.13) * 0.12, 1.55, -0.9); c.lookAt(-0.42 + Math.sin(t * 0.1) * 0.05, 1.66, BZ); c.fov = 40; }; }
+  constructor() { const v = this.v = new DartsView({ crowd: false, armed: false }); this.scene = v.scene; this.cam = v.cam; this.grade = v.grade; v.far.root.visible = false; v.far.shadow.visible = false; this.t = 0; v.shot = c => { const t = this.t; c.position.set(-0.55 + Math.sin(t * 0.13) * 0.12, 1.55, -0.9); c.lookAt(-0.42 + Math.sin(t * 0.1) * 0.05, 1.98, BZ); c.fov = 40; }; }
   start() { ui.card(['ONE DART,', 'ONE LIFE'], { hold: true, size: 40, y: 0.24, paint: 1.6 }); }
   update(dt, f) { this.t += dt; this.v.update(dt, f); } dispose() { ui.nocard(); this.v.dispose(); }
 }

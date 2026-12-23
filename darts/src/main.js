@@ -20,7 +20,7 @@ game.pause = async () => {
 };
 async function title() {
   ui.clear(); game.fade = 0; const t = new Title(); await game.show(t, 'menu'); audio.space('room'); audio.beds({ wind: 0.2 }); audio.tension(0.8); audio.music('title', { fade: 3 }); t.start(); game.fadeTo(1, 1.8);
-  for (;;) { const L = [['go', 'Start'], ...(game.met ? [['skip', 'Skip to the match']] : []), ['fun', 'Just the darts'], ['how', 'How to play'], ['opt', 'Options']], k = L[await ui.menu('', [], L.map(l => l[1]))][0]; if (k === 'how') await how(); else if (k === 'opt') await options(); else { audio.start(); await game.fadeTo(0, 0.9); return k === 'fun' ? friendly : () => run(k === 'skip'); } }
+  for (;;) { const L = [['go', 'Start'], ...(game.met ? [['skip', 'Skip to the match']] : []), ['fun', 'Just the darts'], ['how', 'How to play'], ['opt', 'Options']], k = L[await ui.menu('', ['Darts, from the ONE LIFE series'], L.map(l => l[1]))][0]; if (k === 'how') await how(); else if (k === 'opt') await options(); else { audio.start(); await game.fadeTo(0, 0.9); return k === 'fun' ? friendly : () => run(k === 'skip'); } }
 }
 async function boot() {
   await Promise.all([document.fonts.load('20px "Jersey 10"'), document.fonts.load('20px "Old Standard TT"')]).catch(() => {}); const b = document.getElementById('boot');

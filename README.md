@@ -1,4 +1,4 @@
-# One Court, One Life
+# One Serve, One Life
 
 A psychological horror table tennis game for the browser. Sixteen people are invited to a knockout at a seaside club that is cut off by the tide. The matches are all played at once, in one hall. Beside every table there is a steward, and a revolver.
 

@@ -5,7 +5,7 @@ import { ui } from './ui.js';
 import { audio } from './audio/audio.js';
 import { ENDS, encode, decode } from './save.js';
 
-const KEY = 'one-court-one-life-3';
+const KEY = 'one-court-one-life-3'; // the game's old name. Changing this would lose everybody's saves
 export const DEFAULT = { chapter: 0, name: 'ARLEN', found: [], deaths: 0, flags: {}, best: 0 };
 export const SETTINGS = { volume: 0.8, music: 0.7, sens: 1, big: 0, invert: false, calm: false, to: 5, gore: 1 };
 const load = () => { try { return JSON.parse(localStorage.getItem(game.key)) || {}; } catch { return {}; } };
