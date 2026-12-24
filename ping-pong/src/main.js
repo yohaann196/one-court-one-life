@@ -1,6 +1,6 @@
 import { game, DEFAULT } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
-import { ORDER, GOING, LATER } from '../../engine/order.js';
+import { ORDER, LATER } from '../../engine/order.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio/audio.js';
 import { run, quit, exhibition, FRIENDS, Title, CHAPTERS, HOW, HOWT, list } from './story/story.js';
@@ -35,7 +35,7 @@ const from = chapter => ({ ...structuredClone(DEFAULT), name: game.name || 'ARLE
 
 game.pause = async () => {
   const v = game.view; if (game.paused || !v?.pausable) return; if (v.stop) { v.stop(); return; } game.paused = true; const mode = input.mode; input.setMode('menu'); const keep = ui.wait, nav = ui.nav; ui.nav = null; let out = false;
-  for (;;) { const s = game.save, st = s ? [`Papers found <b>${s.found.length} of ${DOC_COUNT}</b> &nbsp; Longest rally <b>${Math.max(s.best, v.sim?.longest || 0)}</b>`] : []; const k = await ui.menu('Paused', st, ['Back to the game', 'How to play', 'Options', 'Save code', 'Save and quit to the title', GOING.label], { panel: true, back: true }); if (k === 5) await ui.menu(GOING.label, GOING.lines('Win four matches, and stay alive until the morning. Everybody who loses gets shot.'), ['Back'], { panel: true, back: true }); else if (k === 1) await how(); else if (k === 2) await options(); else if (k === 3) await codes(false); else { out = k === 4; break; } }
+  for (;;) { const s = game.save, st = s ? [`Papers found <b>${s.found.length} of ${DOC_COUNT}</b> &nbsp; Longest rally <b>${Math.max(s.best, v.sim?.longest || 0)}</b>`] : []; const k = await ui.menu('Paused', st, ['Back to the game', 'How to play', 'Options', 'Save code', 'Save and quit to the title'], { panel: true, back: true }); if (k === 1) await how(); else if (k === 2) await options(); else if (k === 3) await codes(false); else { out = k === 4; break; } }
   game.paused = false; ui.wait = keep; ui.nav = nav; input.setMode(mode); if (out) quit();
 };
 

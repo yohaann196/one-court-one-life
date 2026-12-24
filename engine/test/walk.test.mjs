@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const node = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : t[k] ?? node(), apply: () => node(), set: () => true }); globalThis.document = node(); globalThis.addEventListener ??= () => {}; globalThis.window ??= globalThis; // these only do sums, but the files that they are in expect a page
-const { best, reach } = await import('../walk.js'), { clear, notice } = await import('../../blade/src/guard.js'), { LATER, STILL, GOING } = await import('../order.js');
+const { best, reach } = await import('../walk.js'), { clear, notice } = await import('../../blade/src/guard.js'), { LATER, STILL } = await import('../order.js');
 
 const eye = [0, 1.6, 0], ahead = [0, 0, -1], box = (x0, z0, x1, z1, tall) => ({ x0, z0, x1, z1, tall });
 test('you pick up the thing you are looking at', () => {
@@ -18,4 +18,4 @@ test('the guard can see you, hear you, and miss you', () => {
   assert.ok(notice(g, 0, at(0, 4), [], false) > 1); assert.equal(notice(g, 0, at(0, 4), crate, false), 0); assert.ok(notice(g, 0, at(0, 4), bench, false) > 1); assert.equal(notice(g, 0, at(0, 9), [], true), 0); assert.equal(notice(g, 0, at(0, -3), [], false), 0); assert.ok(notice(g, 0, at(0, -3), [], true) > 0); assert.ok(notice(g, 0, at(0, -1), [], false) > 3); assert.equal(notice(g, 0, at(3, 3), [], false), 0);
   assert.ok(notice(g, 0, at(0, 2), [], false) > notice(g, 0, at(0, 6), [], false)); assert.equal(clear(at(-2, 2.5), at(2, 2.5), crate), false); assert.equal(clear(at(-2, 3.5), at(2, 3.5), crate), true);
 });
-test('all three games say what is not explained, and where it is', () => { for (const t of [LATER, STILL, GOING.lines('').join(' ')]) assert.match(t, /last.*One Life Too Many|One Life Too Many.*last/); });
+test('all three games say what is not explained, and where it is', () => { for (const t of [LATER, STILL]) assert.match(t, /last.*One Life Too Many|One Life Too Many.*last/); });

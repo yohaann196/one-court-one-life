@@ -1,7 +1,7 @@
 // One Blade, One Life. The title screen, the menus, and what gets saved.
 import { game } from '../../engine/game.js';
 import { ui, VOICE } from '../../engine/ui.js';
-import { ORDER, GOING } from '../../engine/order.js';
+import { ORDER } from '../../engine/order.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio/audio.js';
 import { quit } from '../../engine/stage.js';
@@ -32,8 +32,8 @@ async function codes(top) {
 
 game.pause = async () => {
   const v = game.view; if (game.paused || !v?.pausable) return; game.paused = true; const mode = input.mode, keep = ui.wait, nav = ui.nav; input.setMode('menu'); ui.nav = null; let out = false;
-  const L = [['back', 'Back to the game'], ...(game.save ? [['know', 'What you know'], ['why', GOING.label]] : []), ['how', 'How to play'], ['opt', 'Options'], ...(game.save ? [['code', 'Save code']] : []), ['quit', game.save ? 'Save and quit to the title' : 'Quit to the title']];
-  for (;;) { const k = L[await ui.menu('Paused', [], L.map(l => l[1]), { panel: true, back: true })]?.[0]; if (k === 'know') await know(); else if (k === 'why') await ui.menu(GOING.label, GOING.lines('Win your fights, and stay alive until Saturday. If you die, they\u2019ll shoot Sam as well. Listen to what the others tell you, because it might help you to save Sam.'), ['Back'], { panel: true, back: true }); else if (k === 'how') await how(); else if (k === 'opt') await options(); else if (k === 'code') await codes(false); else { out = k === 'quit'; break; } }
+  const L = [['back', 'Back to the game'], ...(game.save ? [['know', 'What you know']] : []), ['how', 'How to play'], ['opt', 'Options'], ...(game.save ? [['code', 'Save code']] : []), ['quit', game.save ? 'Save and quit to the title' : 'Quit to the title']];
+  for (;;) { const k = L[await ui.menu('Paused', [], L.map(l => l[1]), { panel: true, back: true })]?.[0]; if (k === 'know') await know(); else if (k === 'how') await how(); else if (k === 'opt') await options(); else if (k === 'code') await codes(false); else { out = k === 'quit'; break; } }
   game.paused = false; ui.wait = keep; ui.nav = nav; input.setMode(mode); if (out) quit();
 };
 const start = async (save, go = run) => { audio.start(); game.save = save; await game.fadeTo(0, 0.9); ui.nocard(); audio.beds({}, 1); await go(); };

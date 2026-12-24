@@ -33,7 +33,7 @@ Between the matches you walk around the pub, and later the yard, to talk to peop
 
 ## What the player is told
 
-Before every game: your goal is to stay alive, nobody will explain who is behind it, and One Life Too Many answers it. The same text is in the Pause menu, under "What's going on?". The endings say it again, for whatever is still open.
+Before every game: your goal is to stay alive, nobody will explain who is behind it, and One Life Too Many answers it. The endings say it again, for whatever is still open.
 
 ## Clues
 
