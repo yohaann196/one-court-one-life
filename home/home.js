@@ -14,7 +14,7 @@ const GAMES = [
 const art = f => new URL(`./art/${f}`, import.meta.url).href;
 const line = (s, y, size) => strokes(s, 0, y, size).map(l => 'M' + l.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L')).join('');
 const sign = (L, cls = '') => `<svg class="sign ${cls}" viewBox="-3 -3 ${Math.ceil(Math.max(...L.map(s => measure(s, 30)))) + 6} ${L.length * 44 - 8}" aria-hidden="true"><path d="${L.map((s, i) => line(s, i * 44, 30)).join('')}"/></svg>`;
-const hash = /^#[\w%'-]+$/.test(location.hash) && !document.getElementById(location.hash.slice(1)) && !['#games', '#ads', '#who', '#how', '#know'].includes(location.hash) ? location.hash : ''; // an old bookmark with a save code in it still works
+const hash = /^#[\w%'-]+$/.test(location.hash) && !document.getElementById(location.hash.slice(1)) && !['#games', '#ads', '#how', '#know'].includes(location.hash) ? location.hash : ''; // an old bookmark with a save code in it still works
 const to = g => `${g.dir}/${g.dir === 'ping-pong' ? hash : ''}`, saved = g => read(g.key), on = g => is(g.going(saved(g)));
 const done = g => Math.min(g.endings, new Set(list(g.seen(saved(g)))).size), label = g => on(g) ? 'Continue' : done(g) ? 'Play again' : 'Play free', words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 const total = GAMES.reduce((n, g) => n + g.endings, 0), found = GAMES.reduce((n, g) => n + done(g), 0), hours = GAMES.reduce((n, g) => n + g.time, 0) / 60, first = GAMES.filter(g => !g.last), last = GAMES.filter(g => g.last);
@@ -43,7 +43,7 @@ const advert = ({ g, head, text, small }) => `<li><a class="ad ad${g}" href="${t
 
 await page('ONE LIFE', [new URL('./home.css', import.meta.url).href], `
 <a class="skip" href="#games">Go to the games</a>
-<header><h1 aria-label="One Life">${sign(['ONE LIFE'], 'logo')}</h1><nav aria-label="On this page"><a href="#games">Games</a><a href="#who">What\u2019s going on?</a><a href="#how">How it works</a><a href="#know">Before you play</a></nav><a class="btn" href="${to(next)}">${label(next)}</a></header>
+<header><h1 aria-label="One Life">${sign(['ONE LIFE'], 'logo')}</h1><nav aria-label="On this page"><a href="#games">Games</a><a href="#how">How it works</a><a href="#know">Before you play</a></nav><a class="btn" href="${to(next)}">${label(next)}</a></header>
 <main>
 <section class="hero" aria-label="One Life"><div class="room" aria-hidden="true"><img src="${art('room.webp')}" alt="" width="1280" height="720"><canvas id="room"></canvas></div><div class="say">
   <h2 aria-label="One Life">${sign(['ONE LIFE'])}</h2><p>${words[GAMES.length]} short horror games about sport. If you lose, they kill you. If you win, you have to watch them kill somebody else.</p>
@@ -63,10 +63,6 @@ ${tape(['FREE', 'NO DOWNLOAD', 'NO ACCOUNT', 'PLAYS IN YOUR BROWSER', 'ONE LIFE 
 </div></section>
 
 <section class="ads" id="ads"><h2>You\u2019re invited</h2><p class="lead">Somebody has been putting these up around town. It\u2019s free to enter, and you can start right now.</p><ul class="wall">${ADS.map(advert).join('')}</ul></section>
-
-<section class="who" id="who"><div class="pane"><img src="${art('window.webp')}" alt="Five people are eating dinner behind a window. There is a sixth chair, with nobody in it, and a telephone." width="1200" height="300" loading="lazy"><i></i></div>
-<h2>Who are they?</h2><p class="lead">You will see these five people in every game. They\u2019re always watching, and nobody will tell you who they are. That\u2019s on purpose.</p>
-<ol><li><h3>For now, just stay alive</h3><p>In the first three games, your only goal is to survive. You don\u2019t have to work out who is behind it.</p></li><li><h3>Look around</h3><p>Between matches you can walk about, talk to people and open things. You\u2019ll find small clues about the five of them.</p></li><li><h3>Then find out everything</h3><p>One Life Too Many, the last game, puts you at their table. It explains who they are, why they do this, and how they choose people.</p></li></ol></section>
 
 <section class="how" id="how"><h2>How it works</h2><ul>
 ${tile('how-play', 'A sword fight, seen through your own eyes. A red circle shows where the next hit is coming from.', 'Play', 'Everything follows your mouse. On a phone or a tablet, you only need one thumb. Every game teaches you as you go.')}
