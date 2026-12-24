@@ -18,6 +18,7 @@ import { sneak } from './sneak.js';
 import { off, heat, cash, wins, sunday } from './endings.js';
 import { hud } from './hud.js';
 import * as snd from './sounds.js';
+import { one, note } from '../../engine/onelife.js';
 
 const FIVE = Object.values(NAME), add = (v, who, x, z, ry, o = {}) => { const P = v.add(who, x, z, ry, o.y || 0, o.look); if (o.pz) P.pz = o.pz; if (o.mood) P.setMood(o.mood); return P; };
 export class Title {
@@ -41,7 +42,7 @@ async function taxi() {
 async function drinks() {
   const s = S(); if (!s.cp) {
     const o = await open(new Outside(), { space: 'open' }), J = add(o, 'Joel', 0, -8.2, 0, { y: 0.3 }); J.pz = 'tray'; o.place.w.wave = true; at(o, [0, 1.6, 5], [0, 5, -10], 46); audio.music('ward', { fade: 2, g: 0.7 }); soft(fade(1, 0.8)); at(o, [0, 1.62, -6.4], [0, 1.95, -8.2], 44, { k: 0.9 }); await card('MOOR HOUSE', { ms: 2200, wait: true, y: 0.3 }); o.base = V3(0, 1.62, -6.4); await speak(o, DRINKS.door[0]); J.setMood('worry'); await talk(DRINKS.door[1]); audio.door(); await fade(0, 0.4);
-    if (!game.seen) { ui.clear(); await alive(ui.menu(TOLD.title, fill(TOLD.body, { N: ENDS.length }), ['Start'], { panel: true })); game.seen = true; } mark('bet');
+    if (!game.seen) { ui.clear(); await alive(ui.menu(TOLD.title, [...fill(TOLD.body.slice(0, -1), { N: ENDS.length }), ...(one() ? note() : TOLD.body.slice(-1))], ['Start'], { panel: true })); game.seen = true; } mark('bet');
   }
   const v = await open(new House('Hugo'), { space: 'open' }), P = {}; for (const [n, x, z, ry] of [['Constance', -1.55, -2.1, 0.55], ['Margot', -2.5, -2.45, 0.7], ['Hugo', 1.6, -2.15, -0.5], ['Ines', 2.45, -2.5, -0.8], ['Victor', 3.0, -1.5, -1.1]]) { P[n] = add(v, n, x, z, ry, { mood: { Victor: 'stern', Ines: 'calm' }[n] || 'smile' }); P[n].gaze = V3(0, 1.62, 0.9); } for (const x of [-2.2, 0, 2.2]) v.env.light(x, 2.3, 0.1, 0xffd8a8, 1.5, 5); const eye = [0, 1.62, 0.9]; at(v, eye, [0, 1.7, -4], 60); v.base = V3(...eye); audio.music('ward', { fade: 2, g: 0.5 }); await fade(1, 0.6); v.turn = true; await speak(v, DRINKS.meet); v.turn = false; at(v, eye, [0, 2.1, -7], 64, { k: 4 }); for (const n in P) { P[n].gaze = null; P[n].looks = 1; P[n].stare = false; P[n].gaze = V3(0, 3, -9); } await wait(0.5);
   const R = await plates(v, DRINKS.during); for (const n in P) P[n].gaze = V3(...eye); v.turnTo(P.Victor); v.turn = true; await speak(v, fill(R.got > R.n * 0.45 ? DRINKS.good : DRINKS.bad, { N: R.got, ALL: R.n })); await speak(v, DRINKS.end); await fade(0, 0.6);

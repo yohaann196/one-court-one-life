@@ -12,6 +12,7 @@ import { CAST, NAME, num } from './cast.js';
 import { TIPS, PLAY, LAST, AFTER } from './words.js';
 import { hud } from './hud.js';
 import * as snd from './sounds.js';
+import { over } from '../../engine/onelife.js';
 
 export const S = () => game.save, knows = id => game.found.includes(id), soft = p => { p.catch(() => {}); return p; }, ease = () => game.settings.ease || 0;
 export const mark = cp => { const s = S(); s.cp = cp; game.stored = structuredClone(s); game.store(); };
@@ -27,7 +28,7 @@ export async function voice(v, lines) { for (const l of [].concat(lines)) { if (
 // k: which tip. s: how many seconds to show it for, or for ever
 export const tip = (k, s) => { const mine = game.tipping = {}; if (!k) return ui.tip(null); ui.tip(TIPS[k][0], TIPS[k][input.touch ? 2 : 1]); if (s) game.wait(s).then(() => { if (game.tipping === mine) ui.tip(null); }); };
 // "Try again?" Back to the title if you say no
-export const retry = async ({ title, body }) => { ui.sub(null); if (await alive(ui.menu(title, [body, PLAY.easier], PLAY.again, { panel: true }))) throw QUIT; };
+export const retry = async ({ title, body }) => { ui.sub(null); await over(title); if (await alive(ui.menu(title, [body, PLAY.easier], PLAY.again, { panel: true }))) throw QUIT; };
 // Play something until you have done it. fn(e) says if you did. e goes up every time, and makes it easier
 export async function until_(fn, lost) { for (let e = ease(); ; e++) { const r = await fn(e); if (r) return r; await retry(typeof lost === 'function' ? lost() : lost); } }
 // People talking while you are busy. It never makes you wait

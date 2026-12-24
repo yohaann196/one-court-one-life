@@ -13,13 +13,14 @@ import { Yard } from './yard.js';
 import { credits } from './credits.js';
 import { coda } from './coda.js';
 import { woof, pant } from './sounds.js';
+import { finished } from '../../engine/onelife.js';
 
 export const list = () => ENDS.map((id, i) => game.endings.includes(id) ? `<b>${i + 1}. ${ENDINGS[id].title}</b>` : `${i + 1}. Not seen yet. <i>${ENDINGS[id].hint}</i>`);
 async function ending(id) {
   await coda({ dead: id === 'checkout' ? 6 : 7, car: knows('car'), again: game.endings.length > 0 });
-  const E = ENDINGS[id], total = ENDS.length, keep = { promise: S().promise, dog: S().dog }; if (!game.endings.includes(id)) game.endings.push(id); game.last = id; game.reach = ENDS.length; game.save = game.stored = null; game.store(); ui.clear(); await game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
+  const did = finished(), E = ENDINGS[id], total = ENDS.length, keep = { promise: S().promise, dog: S().dog }; if (!game.endings.includes(id)) game.endings.push(id); game.last = id; game.reach = ENDS.length; game.save = game.stored = null; game.store(); ui.clear(); await game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
   await alive(ui.ending({ n: ENDS.indexOf(id) + 1, total, title: E.title, happened: E.happened(knows('car')), term: E.term, more: STILL })); await wait(0.4); await alive(ui.credits(credits(id))); const n = game.endings.length;
-  const opts = [['Go back to midnight', { ...fresh(), ...keep, chapter: 4 }], ['Go back to the start of the final', { ...fresh(), ...keep, chapter: 5 }], ['Finish', null]], k = await alive(ui.menu(n === total ? 'You have seen every ending' : `You have seen ${n} of the ${total} endings`, [...list(), n === total ? 'Thank you for playing.' : 'You don\u2019t have to play the whole game again to see the others.'], opts.map(o => o[0]), { panel: true })); game.next = opts[k][1]; audio.music(null, { fade: 3 }); throw QUIT;
+  const opts = [['Go back to midnight', { ...fresh(), ...keep, chapter: 4 }], ['Go back to the start of the final', { ...fresh(), ...keep, chapter: 5 }], ['Finish', null]], k = await alive(ui.menu(n === total ? 'You have seen every ending' : `You have seen ${n} of the ${total} endings`, [...did, ...list(), n === total ? 'Thank you for playing.' : 'You don\u2019t have to play the whole game again to see the others.'], opts.map(o => o[0]), { panel: true })); game.next = opts[k][1]; audio.music(null, { fade: 3 }); throw QUIT;
 }
 const NIGHT = { Maureen: { from: [3.5, 1.2, 0.3], to: [3.6, 1.2, 0.34], at: [4.6, 1.16, 0.6], fov: 46, s: 9 }, Marcus: { from: [4.0, 1.5, 0.95], to: [3.9, 1.5, 1.0], at: [2.75, 1.56, 1.5], fov: 38, s: 9 } };
 async function outside(o, view) { const y = new Yard(o); ui.clear(); game.fade = 0; await game.show(y, 'menu'); shot(y, view); return y; }

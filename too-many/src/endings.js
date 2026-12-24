@@ -21,13 +21,14 @@ import { cab, drive } from './drive.js';
 import { credits } from './credits.js';
 import { hud } from './hud.js';
 import * as snd from './sounds.js';
+import { finished } from '../../engine/onelife.js';
 
 export const list = () => ENDS.map((id, i) => game.endings.includes(id) ? `<b>${i + 1}. ${ENDINGS[id].title}</b>` : `${i + 1}. Not seen yet. <i>${ENDINGS[id].hint}</i>`);
 const all = () => Object.keys(NEEDS).every(knows);
 async function ending(id, P) {
-  const E = ENDINGS[id], total = ENDS.length, { lost, soup } = S(), keep = { lost, soup }; game.endings = [...game.endings.filter(e => e !== id), id]; game.last = id; game.reach = LAST; game.save = game.stored = null; game.store(); ui.clear(); hud.off(); await game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
+  const did = finished(), E = ENDINGS[id], total = ENDS.length, { lost, soup } = S(), keep = { lost, soup }; game.endings = [...game.endings.filter(e => e !== id), id]; game.last = id; game.reach = LAST; game.save = game.stored = null; game.store(); ui.clear(); hud.off(); await game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
   await alive(ui.ending({ n: ENDS.indexOf(id) + 1, total, title: E.title, happened: fill(E.happened, { P }), term: E.term })); await wait(0.4); await alive(ui.credits(credits(id, lost, P))); const n = game.endings.length;
-  const opts = [['Go back to the last bet', mend({ ...fresh(LAST), ...keep })], ...(all() ? [] : [['Go back and look round the house', mend({ ...fresh(4), ...keep })]]), ['Finish', null]], k = await alive(ui.menu(n === total ? 'You have seen every ending' : `You have seen ${n} of the ${total} endings`, [...list(), n === total ? 'Thank you for playing.' : 'You don\u2019t have to play the whole game again to see the others.'], opts.map(o => o[0]), { panel: true })); game.next = opts[k][1]; audio.music(null, { fade: 3 }); throw QUIT;
+  const opts = [['Go back to the last bet', mend({ ...fresh(LAST), ...keep })], ...(all() ? [] : [['Go back and look round the house', mend({ ...fresh(4), ...keep })]]), ['Finish', null]], k = await alive(ui.menu(n === total ? 'You have seen every ending' : `You have seen ${n} of the ${total} endings`, [...did, ...list(), n === total ? 'Thank you for playing.' : 'You don\u2019t have to play the whole game again to see the others.'], opts.map(o => o[0]), { panel: true })); game.next = opts[k][1]; audio.music(null, { fade: 3 }); throw QUIT;
 }
 const strip = l => l.replace(/^[A-Z]\w+: /, '');
 const shake = (v, k, s = 1) => game.run(dt => { s -= dt; v.shake = Math.max(v.shake, k); return v.dead || s <= 0; });

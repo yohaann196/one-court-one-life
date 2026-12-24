@@ -17,6 +17,7 @@ import { CAST, losers } from './cast.js';
 import { BRIEF, BED, DOCS, TALK, LEFT, WINDOW, TEA } from './texts.js';
 import { eased } from '../pong/opponents.js';
 import { QUIT, begin, finish, quit, alive, wait, until, fade, talk, choice, card, run as frames, speak, shot, V3, go } from '../../../engine/stage.js';
+import { doom, over } from '../../../engine/onelife.js';
 
 const S = () => game.save, named = n => n[0] + n.slice(1).toLowerCase(), soft = p => { p.catch(() => {}); return p; };
 export const CHAPTERS = ['Before the tournament', 'Arriving at Nethersea', 'Round one: Pruitt', 'Between matches: eight left', 'Quarter-final: Varga', 'Between matches: four left', 'Semi-final: Moss', 'The last morning', 'The final: Billie', 'The winner\u2019s form'];
@@ -53,10 +54,10 @@ async function match(r) {
     let res; for (;;) { await until(() => (v.over || v.gameOver) && !v.busy && !v.leaning && !v.offering || v.down); if (v.down) return bothDown(v);
       const w = (v.over || v.gameOver).w, last = !!v.over, n = last ? 6 : v.sim.score.games[w], k = last ? 2 : n - 1; v.gameOver = null; v.pausable = true; ui.tip(null); if ((v.hits || 0) > 6) s.flags.taught = 1; s.best = Math.max(s.best, v.sim.longest); game.store(); v.ump(last ? 'Game. And match' : 'Game', last ? 'game and match' : 'game'); audio.music(null, { fade: 1.6 }); await wait(1.1);
       if (w === 0) { const P = R.pull[k], bang = last || (!P.never && Math.random() < n / 6), dead = await theirs(v, n, { ...P, bang }); if (dead === 'bang') { res = 'won'; if (!last) { v.ump('Game, match', 'game and match'); } break; } if (R.between) await R.between(v); }
-      else { const Y = R.you[k] || { mood: 'numb', before: R.lost }; const out = await yours(v, n, { ...Y, bang: last }); if (out === 'bang') { res = 'lost'; break; } }
+      else { const Y = R.you[k] || { mood: 'numb', before: R.lost }; if (last) doom(); const out = await yours(v, n, { ...Y, bang: last }); if (out === 'bang') { res = 'lost'; break; } }
       cp = s.flags.cp = { r, games: [...v.sim.score.games], total: v.sim.score.total, known: !!v.known }; game.store(); v.play(1); if (r || v.known) audio.music(TRACK[r], { fade: 4 }); audio.beds(v.H.beds, 0.6); v.ump('Play', 'play'); await wait(0.5); v.sim.hold = false; }
     if (res === 'won') { s.flags.known = 1; delete s.flags.cp; await won(v, r); return 'won'; }
-    v.pausable = false; s.deaths++; s.flags['lost' + r] = (s.flags['lost' + r] || 0) + 1; game.store(); v.shot = null; ui.lens(0); await wait(0.8);
+    v.pausable = false; s.deaths++; s.flags['lost' + r] = (s.flags['lost' + r] || 0) + 1; game.store(); v.shot = null; ui.lens(0); await wait(0.8); if (s.one && r === 3) { game.show(blank(), 'menu'); await returned(); } await over(`You lost to ${R.who}, and you were shot`);
     const c = await choice(r === 3 ? 'You lost the final, and you were shot. Billie is the champion.' : `You lost the match to ${R.who}, and you were shot. Do you want to try again?`, ['Play the last game again', 'Start the match again', r === 3 ? 'Let the story end here' : 'Stop for now']); if (c === 2) { if (r === 3) { game.show(blank(), 'menu'); await returned(); } throw QUIT; } if (c === 1) { cp = null; delete s.flags.cp; game.store(); }
   }
 }

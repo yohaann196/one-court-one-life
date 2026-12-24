@@ -26,7 +26,7 @@ function drips(w = 1600, seed = 5) { let a = seed, x = 0, d = `M0 0H${w}V4`; con
 const pips = g => `<span class="pips"><span aria-hidden="true">${Array.from({ length: g.endings }, (_, i) => `<i${i < done(g) ? ' class="on"' : ''}></i>`).join('')}</span><small>${done(g) ? `You have seen ${done(g)} of ${g.endings} endings` : `${g.endings} endings`}</small></span>`;
 const box = g => `<span class="stand" aria-hidden="true"><span class="disc" style="--art:url(${art(g.art + '-cover.webp')})"><i></i></span>
     <span class="box"><span class="spine">${sign([g.name.join(' ')])}</span><span class="cover"><img src="${art(g.art + '-cover.webp')}" alt="" width="600" height="800" loading="lazy">${sign(g.name)}<b>${g.sport}</b><em></em></span></span></span>`;
-const plate = g => `<span class="plate"><strong>${g.name.join(' ')}</strong><span class="facts"><span>${g.sport}</span><span class="time">About ${g.time} minutes</span></span><span class="note">${g.note}</span>${pips(g)}<span class="go">${label(g)}</span></span>`;
+const plate = g => `<span class="plate"><strong>${g.name.join(' ')}</strong><span class="facts"><span>${g.sport}</span><span class="time">About ${g.time} minutes</span></span><span class="note">${g.note}</span>${pips(g)}${saved(g).won === true ? '<span class="won">Finished in One Life mode</span>' : ''}<span class="go">${label(g)}</span></span>`;
 const prop = (f, w, cls = '') => `<img class="prop ${cls}" src="${art(f + '.png')}" alt="" loading="lazy" style="--w:${w}px">`, step = (n, name, text) => `<div class="step"><b>${n}</b><h3>${name}</h3><p>${text}</p></div>`;
 const candle = `<span class="candle">${prop('candle', 100)}<i></i></span>`, tile = (f, alt, h, p) => `<li><img src="${art(f + '.webp')}" alt="${alt}" width="640" height="400" loading="lazy"><h3>${h}</h3><p>${p}</p></li>`, ask = (q, a) => `<details><summary>${q}</summary><p>${a}</p></details>`;
 
@@ -66,7 +66,7 @@ ${tape(['FREE', 'NO DOWNLOAD', 'NO ACCOUNT', 'PLAYS IN YOUR BROWSER', 'ONE LIFE 
 
 <section class="how" id="how"><h2>How it works</h2><ul>
 ${tile('how-play', 'A sword fight, seen through your own eyes. A red circle shows where the next hit is coming from.', 'Play', 'Everything follows your mouse. On a phone or a tablet, you only need one thumb. Every game teaches you as you go.')}
-${tile('how-lose', 'A man begs for his life while an umpire points a revolver at his head.', 'Don\u2019t lose', 'Somebody dies after every match. If it\u2019s you, you can try again from that match. You never have to start the whole game again.')}
+${tile('how-lose', 'A man begs for his life while an umpire points a revolver at his head.', 'Don\u2019t lose', 'Somebody dies after every match. If it\u2019s you, you can try again from that match. If you want the name to be true, pick One Life mode: die once, and the story is over.')}
 ${tile('how-end', 'Somebody in a mask is waiting for you. Five people are watching from a window behind them.', 'Choose how it ends', 'What you do in the last chapter decides which ending you get. The game tells you before you make that choice.')}
 </ul></section>
 
@@ -78,6 +78,7 @@ ${ask('Which one should I start with?', 'Table tennis, darts or fencing. They ha
 ${ask('How long does it take?', `${GAMES.map(g => `${g.name.join(' ')} takes about ${g.time} minutes.`).join(' ')} That is for one ending. You can go back to any chapter to see the others.`)}
 ${ask('Why doesn\u2019t the story explain everything?', 'Because the first three games are told by people who don\u2019t know what\u2019s going on. If something isn\u2019t explained, you haven\u2019t missed it. One Life Too Many answers it.')}
 ${ask('Does it save?', 'Yes. Each game saves by itself, in this browser. To carry on somewhere else, copy the save code from that game\u2019s first menu.')}
+${ask('What is One Life mode?', 'When you start a new game, you can choose Normal or One Life. In Normal, if you die, you only have to play that part again. In One Life, if you die, the story is over, and you start again from the beginning. You always keep the endings that you\u2019ve seen.')}
 ${ask('Do I need sound?', 'You can play without it, but the games are much better with headphones.')}
 </section>
 <section class="end" id="end">${tape(['FREE', 'PLAYS IN YOUR BROWSER', 'NOTHING TO INSTALL', 'WHAT HAVE YOU GOT TO LOSE?'], 'back')}<h2>It\u2019s free. What have you got to lose?</h2><a class="btn" href="${to(next)}">${label(next)}: ${next.name.join(' ')}</a></section>

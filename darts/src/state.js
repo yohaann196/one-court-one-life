@@ -15,7 +15,7 @@ export const CLUES = {
   stone: 'There was stone dust in the dent in your bumper. You hit a gatepost, not a person.',
   car: 'Maureen\u2019s car has a broken headlight, and Katie\u2019s red scarf is caught behind the bumper. Maureen killed Katie, and she doesn\u2019t know.',
 };
-export const fresh = () => ({ chapter: 0, promise: 2, cp: null, at: '', did: [], calm: 0 }); // at: which part of the chapter. did: what you have already looked at. calm: how much practice has helped
+export const fresh = () => ({ chapter: 0, promise: 2, cp: null, at: '', did: [], calm: 0, one: false }); // at: which part of the chapter. did: what you have already looked at. calm: how much practice has helped
 const A = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', IDS = Object.keys(CLUES), FIELDS = [['v', 2], ['seen', 1], ['has', 1], ['chapter', 3], ['reach', 3], ['promise', 2], ['endings', 5], ['found', 8]]; // 25 bits, then 10 to catch typing mistakes
 const sum = bits => { let h = 11; for (const c of 'LAMB' + bits) h = (h * 31 + c.charCodeAt(0)) % 1021; return h.toString(2).padStart(10, '0'); };
 const mask = (all, some) => all.reduce((m, k, i) => m | (some.includes(k) ? 1 << i : 0), 0), unmask = (all, m) => all.filter((_, i) => m >> i & 1);

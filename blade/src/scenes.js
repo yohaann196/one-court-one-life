@@ -10,6 +10,7 @@ import { CLUES } from './state.js';
 import { SIGNS, TIPS } from './words.js';
 import { QUEST } from './explore.js';
 import { padlock, chime, drop } from './sounds.js';
+import { doom, over } from '../../engine/onelife.js';
 
 export const S = () => game.save, knows = id => game.found.includes(id), soft = p => { p.catch(() => {}); return p; };
 export async function open(place, o) { ui.clear(); ui.bars(false); game.fade = 0; game.rate = 1; const v = new View(place, o); await game.show(v, 'match'); return v; }
@@ -40,7 +41,7 @@ export async function fight(v, foe, make, { music, name = foe, tips = false, kno
       if (tips) { if (e.type === 'wind' && !told.has('b')) { told.add('b'); tipFor('block'); } if (e.type === 'block' && ++blocks === 1) tipFor('strike'); if (e.type === 'push' && !told.has('p')) { told.add('p'); tipFor('edge'); } if (e.type === 'push' && b.pos > 1) ui.tip(null); } audio.tension(Math.min(1, 0.45 + Math.abs(b.pos) * 0.18));
       if (e.type === 'push' && b.pos > 0 && !told.has(b.pos)) { told.add(b.pos); if (foe === 'Dev' && b.pos === 2) P.shaking = 1; const l = SIGNS[foe]?.[b.pos - 1]; if (l) game.wait(0.5).then(() => { if (!v.dead && v.fighting) ui.sub(l, { ms: 3400 }); }); } if (e.type === 'hit' && b.pos < 0 && !told.has(b.pos)) { told.add(b.pos); const l = SIGNS.mine[-b.pos - 1]; if (l) ui.sub(l, { ms: 3000 }); }
     } })); ui.tip(null); ui.sub(null); P.shaking = 0; if (w === 0) { s.ease = 0; return v; }
-    s.ease++; game.store(); await youDie(v); const k = await alive(ui.menu(`${name} killed you`, ['You only have to play this fight again.', s.ease > 1 ? 'It will be a little slower this time.' : 'You can also make the swords slower in Options.'], ['Fight again', 'Quit to the title'], { panel: true })); if (k) throw QUIT; v = await make(); await fade(1, 0.6);
+    s.ease++; doom(); game.store(); await youDie(v); await over(`${name} killed you`); const k = await alive(ui.menu(`${name} killed you`, ['You only have to play this fight again.', s.ease > 1 ? 'It will be a little slower this time.' : 'You can also make the swords slower in Options.'], ['Fight again', 'Quit to the title'], { panel: true })); if (k) throw QUIT; v = await make(); await fade(1, 0.6);
   }
 }
 // The last thing you see is somebody who did not want to do it.

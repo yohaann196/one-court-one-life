@@ -16,6 +16,7 @@ import { credits } from './credits.js';
 import { UMPIRE } from './texts.js';
 import { SAID, friendly } from './past.js';
 import { QUIT, alive, wait, until, fade, talk, tween, choice, card, run as frames, speak, shot, V3, go } from '../../../engine/stage.js';
+import { finished } from '../../../engine/onelife.js';
 
 const named = n => n[0] + n.slice(1).toLowerCase(), soft = p => { p.catch(() => {}); return p; }, me = () => named(game.save.name);
 export const blank = () => { const t = new Title(0); t.update = () => {}; game.fade = 0; return t; };
@@ -37,10 +38,10 @@ export const ENDINGS = {
 };
 export const nth = id => ENDS.indexOf(id) + 1;
 async function ending(id, { who = '' } = {}) {
-  const E = ENDINGS[id], name = game.save.name, total = ENDS.length; if (!game.endings.includes(id)) game.endings.push(id); game.last = id; game.save = game.stored = null; game.store(); ui.clear(); game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
+  const did = finished(), E = ENDINGS[id], name = game.save.name, total = ENDS.length; if (!game.endings.includes(id)) game.endings.push(id); game.last = id; game.save = game.stored = null; game.store(); ui.clear(); game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
   await alive(ui.ending({ n: nth(id), total, title: E.title, happened: E.happened.map(h => h.replaceAll('{WHO}', who)), term: E.term, more: STILL })); await wait(0.4);
   await alive(ui.credits(credits({ name, you: E.you, her: E.her, champion: ['serve', 'ends', 'retired'].includes(id) }))); const n = game.endings.length, again = { name, found: ['yours'], flags: { knocked: 1, taught: 1, known: 1, brief: 3 } }, opts = [['Go back to the last morning', { ...again, chapter: 7 }]]; if (game.reach >= 9) opts.push(['Go back to filling in the form', { ...again, chapter: 9 }]); opts.push(['Finish', null]);
-  const k = await alive(ui.menu(n === total ? 'You have seen every ending' : `You have seen ${n} of the ${total} endings`, [...list(), n === total ? 'Thank you for playing.' : 'You don\u2019t have to play the whole game again to see the others.'], opts.map(o => o[0]), { panel: true })); game.next = opts[k][1]; audio.music(null, { fade: 3 }); throw QUIT;
+  const k = await alive(ui.menu(n === total ? 'You have seen every ending' : `You have seen ${n} of the ${total} endings`, [...did, ...list(), n === total ? 'Thank you for playing.' : 'You don\u2019t have to play the whole game again to see the others.'], opts.map(o => o[0]), { panel: true })); game.next = opts[k][1]; audio.music(null, { fade: 3 }); throw QUIT;
 }
 export const list = () => ENDS.map((id, i) => game.endings.includes(id) ? `<b>${i + 1}. ${ENDINGS[id].title}</b>` : `${i + 1}. Not seen yet. <i>${ENDINGS[id].hint}</i>`);
 // Danny, on the phone or in his kitchen, talking to somebody who is not going to answer.

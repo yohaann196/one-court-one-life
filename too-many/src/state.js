@@ -15,7 +15,7 @@ export const CLUES = {
   files: 'Victor thinks that every player has done something wrong. But Rosie couldn\u2019t drive, so his file about her was made up.',
   mirror: 'Margot practises how to cry. She finds the players through her charity, and she never asks what they\u2019re called.',
 };
-export const fresh = (chapter = 0) => ({ chapter, cp: null, soup: 0, lost: lostBy(chapter), ease: 0 });
+export const fresh = (chapter = 0) => ({ chapter, cp: null, soup: 0, lost: lostBy(chapter), ease: 0, one: false });
 // Who would have died by the start of each chapter, if you never helped anybody
 export function lostBy(ch) { const lost = []; if (ch > 2) lost.push('Gordon', 'Pauline'); if (ch > 3) lost.push('Sofia'); if (ch > 5) lost.push('Ruth'); return lost; }
 export const alive = s => PLAYERS.filter(p => !s.lost.includes(p));

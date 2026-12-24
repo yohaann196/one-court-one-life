@@ -19,6 +19,7 @@ import { Yard, Drive } from './yard.js';
 import { glimpse } from './coda.js';
 import { checkout, bullseye, wrongbed, bust, gameshot } from './endings.js';
 import { engine, bang, whistle, whimper, woof, carDoor, flap, fuse, pant } from './sounds.js';
+import { doom, over, one, note } from '../../engine/onelife.js';
 
 export class Title {
   constructor() { const v = this.v = new DartsView({ foe: null, armed: false }); this.scene = v.scene; this.cam = v.cam; this.grade = v.grade; this.t = 0; v.pub.cut(); v.shot = c => { const t = this.t; c.position.set(-0.4 + Math.sin(t * 0.13) * 0.14, 1.32, 0.45); c.lookAt(-1.18 + Math.sin(t * 0.1) * 0.05, 2.02, BZ); c.fov = 44; }; }
@@ -53,7 +54,7 @@ async function party() {
 async function opening() {
   const v = await room({ crowd: LEFT.one }), M = v.maureen, C = v.far; M.at(0, BZ + 0.85, 0); C.at(0.92, -1.3, -2.7); C.pz = 'stand'; C.gaze = V3(0, 1.6, BZ + 0.85); C.setMood('worry'); v.watch = V3(0, 1.6, 0.75); v.pub.watch.set(0, 1.6, BZ + 0.85); audio.beds(v.pub.beds); audio.music('ward', { fade: 4, g: 0.6 }); audio.tension(0.25);
   ui.bars(true); await fade(1, 1.6); await wait(0.6); M.setMood('stern'); await speak(v, OPENING.one.slice(0, 5)); v.turn = true; await speak(v, OPENING.one.slice(5)); v.turn = false; v.pose = { ...START, fov: 58 }; v.pub.mood('fear'); await wait(2.2); await talk(OPENING.nobody); v.pose = START; await wait(0.3); v.turn = true; await speak(v, OPENING.two); v.turn = false; await fade(0, 0.7); ui.bars(false);
-  if (!game.seen) await alive(ui.menu('Before you start', ['<b>Your goal is to stay alive.</b> If you lose a match, you get shot.', `This story has <b>${ENDS.length} different endings</b>.`, 'Which one you get depends on what you do <b>after midnight</b>, just before the final match, and during it. The game will tell you clearly when you are making one of those choices.', 'Between matches, <b>talk to people</b>. What they tell you will help you work out who killed Katie. Everything you find out is kept in the Pause menu.', 'You will never have to replay the whole game to see another ending.', LATER], ['Start'], { panel: true }));
+  if (!game.seen) await alive(ui.menu('Before you start', ['<b>Your goal is to stay alive.</b> If you lose a match, you get shot.', `This story has <b>${ENDS.length} different endings</b>.`, 'Which one you get depends on what you do <b>after midnight</b>, just before the final match, and during it. The game will tell you clearly when you are making one of those choices.', 'Between matches, <b>talk to people</b>. What they tell you will help you work out who killed Katie. Everything you find out is kept in the Pause menu.', ...(one() ? note() : ['You will never have to replay the whole game to see another ending.']), LATER], ['Start'], { panel: true }));
   game.seen = true;
 }
 
@@ -61,14 +62,14 @@ async function opening() {
 const put = (m, c) => { m.legs = [...c.legs]; m.nerves = [...c.nerves]; m.first = c.first; m.hits = c.hits; m.cuts = c.cuts; m.cold = c.cold; m.told = { ...c.told }; };
 // Plays until somebody has won. make() builds the room again if you die and want another go.
 async function contest(v, make, opts, music) {
-  const s = S(), m = new Match(v, opts); if (s.calm && !s.cp) { m.nerves[0] -= 0.07; s.calm = 0; } const again = async (label, st, note = 'You only have to play this leg again. Everything before it is saved.') => { const k = await alive(ui.menu('Maureen shot you', [note], [label, 'Quit to the title'], { panel: true })); if (k) throw QUIT; m.v = v = await make(); put(m, st); v.pose = {}; v.snap = true; v.far.setMood(m.hits ? 'cry' : 'worry'); if (m.hits) v.far.stain(0.9); if (m.told.dark) v.pub.cut(); audio.music(music, { fade: 2, g: 0.75 }); audio.tension(0.6); await fade(1, 0.7); };
+  const s = S(), m = new Match(v, opts); if (s.calm && !s.cp) { m.nerves[0] -= 0.07; s.calm = 0; } const again = async (label, st, note = 'You only have to play this leg again. Everything before it is saved.') => { await over('Maureen shot you'); const k = await alive(ui.menu('Maureen shot you', [note], [label, 'Quit to the title'], { panel: true })); if (k) throw QUIT; m.v = v = await make(); put(m, st); v.pose = {}; v.snap = true; v.far.setMood(m.hits ? 'cry' : 'worry'); if (m.hits) v.far.stain(0.9); if (m.told.dark) v.pub.cut(); audio.music(music, { fade: 2, g: 0.75 }); audio.tension(0.6); await fade(1, 0.7); };
   if (s.cp) { put(m, s.cp); if (m.hits) { v.far.stain(0.9); v.far.setMood('cry'); } if (m.told.dark) v.pub.cut(); } audio.music(music, { fade: 3, g: 0.75 }); audio.tension(0.35 + 0.2 * (m.legs[0] + m.legs[1]));
   for (let lost = 0; ;) {
     if (m.dark && m.legs[0] + m.legs[1] > 0 && !m.told.dark) { m.told.dark = true; fuse(); v.pub.cut(); audio.beds({ wind: 0.26 }, 0.4); audio.gasp(0.8); await wait(1.4); await speak(v, ROB.dark); }
     const st = s.cp = m.state; game.store(); const w = await m.leg(); audio.tension(0.35 + 0.2 * (m.legs[0] + m.legs[1]));
-    if (m.legs[w] < LEGS) { await wait(0.5); if (w === 1) await m.wallYou(); else for (;;) { const keep = m.state, r = await m.wallHim(); if (r === 'hand') return { v, m, hand: true }; if (r !== 'shot') break; v.far.setMood('scream'); await wait(0.3); await youDie(v, ['Maureen: Did you just throw that at me?']); await again('Throw that dart again', keep, 'You only have to throw that one dart again.'); } v.zoom = 0; continue; }
+    if (m.legs[w] < LEGS) { await wait(0.5); if (w === 1) await m.wallYou(); else for (;;) { const keep = m.state, r = await m.wallHim(); if (r === 'hand') return { v, m, hand: true }; if (r !== 'shot') break; v.far.setMood('scream'); await wait(0.3); doom(); await youDie(v, ['Maureen: Did you just throw that at me?']); await again('Throw that dart again', keep, 'You only have to throw that one dart again.'); } v.zoom = 0; continue; }
     if (w === 0) { s.cp = null; return { v, m }; }
-    await youDie(v, ['Maureen: Was it you?'], { ask: wasItYou(v) }); st.nerves[1] = Math.min(1.1, SKILL[v.foe] + 0.12 * ++lost + (st.nerves[1] - SKILL[v.foe] > 0.1 ? 0.2 : 0)); await again('Play the leg again', st);
+    doom(); await youDie(v, ['Maureen: Was it you?'], { ask: wasItYou(v) }); st.nerves[1] = Math.min(1.1, SKILL[v.foe] + 0.12 * ++lost + (st.nerves[1] - SKILL[v.foe] > 0.1 ? 0.2 : 0)); await again('Play the leg again', st);
   }
 }
 const colinRoom = () => room({ crowd: LEFT.one }), robRoom = () => room({ foe: 'Rob', crowd: ['Jean', 'Marcus'], bodies: 4, stains: 4 }), lastRoom = () => room({ foe: 'Marcus', bodies: 6, stains: 6 });

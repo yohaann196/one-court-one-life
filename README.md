@@ -20,6 +20,8 @@ Short, story-driven sports games for the browser. Each one is its own story with
 
 These games are violent, and they are not for children. The blood and the flashes can be turned down in Options.
 
+When you start a new game, you choose Normal or One Life. In Normal, you replay only the part you died in. In One Life, dying ends the story. The rule is in [`engine/onelife.js`](engine/onelife.js).
+
 ## Run it
 
 There is nothing to install or build. It needs Node 18 or later only to serve the files.
