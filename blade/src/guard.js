@@ -1,22 +1,14 @@
 // The one guard who is on duty at night. He walks round and round with a torch, and he can see, and he can hear.
-import { THREE, mat, clamp } from '../../engine/gfx/core.js';
+import { clamp } from '../../engine/gfx/core.js';
+import { clear, notice, torch as beam_ } from '../../engine/guard.js';
 import { audio } from '../../engine/audio/audio.js';
 import { ui } from '../../engine/ui.js';
 import { V3 } from './view.js';
 import { VOICE } from './cast.js';
 import { UPSTAIRS, SNEAK } from './explore.js';
 
-const FAR = 7, WIDE = Math.cos(0.5), HEAR = 5;
-// Can you see p from g? Only the tall boxes are in the way
-export function clear(g, p, solids) { for (const s of solids) { if (!s.tall) continue; let a = 0, b = 1, ok = true; for (const [k, lo, hi] of [['x', s.x0, s.x1], ['z', s.z0, s.z1]]) { const d = p[k] - g[k]; if (Math.abs(d) < 1e-6) { if (g[k] < lo || g[k] > hi) ok = false; continue; } let t0 = (lo - g[k]) / d, t1 = (hi - g[k]) / d; if (t0 > t1) [t0, t1] = [t1, t0]; a = Math.max(a, t0); b = Math.min(b, t1); } if (ok && a < b) return false; } return true; }
-// How quickly he notices you, from 0 (not at all) to about 4 a second. ry: which way he is facing
-export function notice(g, ry, p, solids, running) {
-  const dx = p.x - g.x, dz = p.z - g.z, d = Math.hypot(dx, dz), open = clear(g, p, solids); if (d < 1.2 && open) return 4; const c = (dx * Math.sin(ry) + dz * Math.cos(ry)) / (d || 1); let n = 0; if (open && d < FAR && c > WIDE) n = 3 - 2 * d / FAR; if (running && d < HEAR) n = Math.max(n, 1.2); return n;
-}
-function torch(v, G) {
-  const L = [v.env.light(0, 3, 0, 0xfff0c0, 1.7, 3.6), v.env.light(0, 3, 0, 0xfff0c0, 1.2, 2.6)], m = mat(v.env, { unlit: true, vc: false, alpha: true, add: true, double: true, fog: 0, tint: 0xfff0c0, opacity: 0.07 }), g = new THREE.ConeGeometry(1.5, 5.4, 10, 1, true); g.translate(0, -2.7, 0); g.rotateX(-Math.PI / 2 - 0.13); const cone = new THREE.Mesh(g, m); cone.renderOrder = 5; v.scene.add(cone);
-  return on => { const r = G.root, a = r.rotation.y, s = Math.sin(a), c = Math.cos(a), h = v.Y; L[0].pos.set(r.position.x + s * 3, h + 0.7, r.position.z + c * 3); L[1].pos.set(r.position.x + s * 1.3, h + 0.9, r.position.z + c * 1.3); for (const l of L) l.on = on ? 1 : 0; cone.visible = on; cone.position.set(r.position.x + s * 0.3, h + 1.25, r.position.z + c * 0.3); cone.rotation.y = a; };
-}
+export { clear, notice };
+const torch = (v, G) => beam_(v.env, v.scene, G, v.Y);
 // Round and round. If he sees you for long enough, you stop walking about, and you get back the word in end
 export function prowl(v, G, R, end) {
   let i = 0, sus = 0, said = false, beat = 0; const beam = torch(v, G), go = () => { const [x, z] = R[i++ % R.length]; G.path = { x, z, ry: G.root.rotation.y, done: go }; }; G.busy = true; G.speed = 1.45; G.pz = 'guard'; go();

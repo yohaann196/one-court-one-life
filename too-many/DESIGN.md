@@ -22,26 +22,28 @@ They have known who you are all along. You wouldn't stop ringing Constance's new
 
 ## Chapters
 
-| Chapter | |
+It's an action game. People mostly talk while you're doing something else.
+
+| Chapter | What you do |
 |---|---|
-| 0. The taxi | Mr Crewe dies. Shown once, and skippable after that. |
-| 1. Drinks | Read their faces, and bet on which waiter will drop a glass. |
-| 2. The first course | The egg-and-spoon race. Pauline, Callum, Ruth, Gordon, Sofia and Amir are playing. Then it's played again. |
-| 3. The main course | Constance checks who you are. Then hoopla. |
-| 4. Between the courses | Half an hour to talk to each of them alone, and to take photos. |
-| 5. Dessert | The hammer game. The curtain opens on an empty chair, and they tell you that they know. |
+| 0. The taxi | Drive to the house. Then Mr Crewe collapses, and you race him to the hospital through heavy traffic. He dies. |
+| 1. Drinks | Shoot plates on the terrace with the five. |
+| 2. The first course | Play the egg-and-spoon race as Sofia. Keep smiling while they look at you. Choose somebody, and play the sack race as them. |
+| 3. The main course | Keep smiling with Victor's gun against your head. Choose somebody, and play the hoopla. |
+| 4. Between the courses | Walk round the house in the dark. Stay out of the guards' torches, and take photos behind people's backs. |
+| 5. Dessert | Choose somebody, and play the hammer. They tell you that they know who you are. Then they hunt you through the house, and you shoot your way to the front door. |
 | 6. The last bet | You choose how it ends, and the game says what each choice means. |
 
-You can use your chips to help a player. That changes who is still alive at the end, and who the last scenes are about. If Constance's box is still switched on, she changes the result.
+You play as whoever you bet on, so that person lives, and the next one in line comes last instead. If you come last yourself, that person is shot, and you try that game again. Amir never dies before the end. If you haven't taken Constance's box, it pulls at your egg, your sack, your rings and your hammer.
 
 ## Endings
 
 | | How |
 |---|---|
-| ALL BETS OFF | Turn the five against each other. You need to have found out everything in chapter 4. |
-| DEAD HEAT | Lock the doors, and send your photos to the police. Victor shoots you. All five are caught. |
+| ALL BETS OFF | Turn the five against each other. You need to have found out everything in chapter 4. Then you wrestle a guard for his gun, hold off the rest, and chase Constance through the house. |
+| DEAD HEAT | Lock the doors, and push them away while your photos send. Victor shoots you. All five are caught. |
 | CASH OUT | Take the money. Two players die, and you become the one who bets by telephone. |
-| THE HOUSE WINS | Make one last bet with Constance. She cheats, and you come last in the egg-and-spoon race. Joel sends the photos. |
+| THE HOUSE WINS | Make one last bet with Constance. She cheats, twice, and you come last in the egg-and-spoon race. Joel sends the photos. |
 
 The truth about the five gets out in three of the four endings.
 
@@ -54,7 +56,7 @@ The game works for somebody who hasn't played the others. It looks at their save
 | Glass cases: a bat, three darts, and a mask with a padlock | All three | The hall, chapter 4 |
 | Front pages about each of them | All three | Constance's study |
 | Hugo's cheque book | All three | The terrace |
-| Notes about Number Eight, the nurse, and Katie Tull | All three | The kitchen |
+| Notes about Number Eight and Katie Tull | Table tennis, darts | The kitchen |
 | The letters to the umpire and to Maureen | Table tennis, darts | The library |
 | The couple from the fencing club | Fencing | Upstairs |
 | What happened to the umpire's children, to Maureen, and to the couple | All three. These change with the ending you had | The news, in ALL BETS OFF |

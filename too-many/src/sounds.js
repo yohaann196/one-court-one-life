@@ -13,6 +13,7 @@ export const cough = (pan = 0.85) => at(t => { const o = audio.out(0.5, pan); fo
 export const habit = id => ({ ashby: () => spoon(0), hugo: () => cough(), marlow: () => pen(), hale: () => fork(), quill: () => beads() })[id]();
 export const stare = () => at(t => { const o = audio.out(0.5); for (const f of [98, 104]) audio.tone(o, t, { f, type: 'sawtooth', a: 0.25, d: 0.9, g: 0.2 }); audio.burst(o, t, { f: 300, f2: 1200, q: 3, a: 0.5, d: 0.4, g: 0.4 }); });
 export const got = () => at(t => { const o = audio.out(0.3); audio.tone(o, t, { f: 660, d: 0.12, g: 0.3 }); audio.tone(o, t + 0.09, { f: 990, d: 0.25, g: 0.3 }); });
+export const note = n => at(t => { const o = audio.out(0.16); audio.tone(o, t, { f: 392 * 2 ** ([0, 2, 4, 7, 9, 12][n] / 12), d: 0.18, g: 0.3 }); });
 export const bad = () => at(t => { const o = audio.out(0.6); audio.tone(o, t, { f: 150, f2: 70, type: 'square', d: 0.4, g: 0.3 }); });
 export const chip = (n = 1) => at(t => { const o = audio.out(0.55); for (let i = 0; i < n; i++) { const d = i * 0.07; audio.burst(o, t + d, { f: R(2100, 2700), q: 6, d: 0.03, g: 1 }); audio.tone(o, t + d, { f: R(1300, 1500), d: 0.05, g: 0.2 }); } });
 export const bell = () => at(t => { const o = audio.out(0.45); for (const [f, d, g] of [[2093, 1.4, 0.4], [4186, 0.7, 0.18], [5920, 0.4, 0.1]]) audio.tone(o, t, { f, d, g }); });

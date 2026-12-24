@@ -1,0 +1,11 @@
+// Which way to walk to get somewhere, from anywhere in the house. It spreads out from where you want to be, like water.
+export class Field {
+  constructor(solids, { x0 = -12.6, z0 = -7, x1 = 21, z1 = 10.2, cell = 0.3, r = 0.24 } = {}) { this.x0 = x0; this.z0 = z0; this.c = cell; this.W = Math.ceil((x1 - x0) / cell); this.H = Math.ceil((z1 - z0) / cell); this.free = new Uint8Array(this.W * this.H); for (let j = 0; j < this.H; j++) for (let i = 0; i < this.W; i++) { const x = x0 + (i + 0.5) * cell, z = z0 + (j + 0.5) * cell; this.free[j * this.W + i] = solids.some(s => !s.off && x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r) ? 0 : 1; } this.d = new Float32Array(this.W * this.H).fill(1e9); }
+  key(x, z) { const i = Math.min(this.W - 1, Math.max(0, Math.floor((x - this.x0) / this.c))), j = Math.min(this.H - 1, Math.max(0, Math.floor((z - this.z0) / this.c))); return this.free[j * this.W + i] ? j * this.W + i : this.near(i, j); }
+  // The nearest place that you could stand
+  near(i, j) { for (let r = 1; r < 5; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const m = i + a, n = j + b; if (m >= 0 && n >= 0 && m < this.W && n < this.H && this.free[n * this.W + m]) return n * this.W + m; } return j * this.W + i; }
+  to(x, z) { const { d, W, free } = this, Q = [this.key(x, z)]; d.fill(1e9); d[Q[0]] = 0; for (let q = 0; q < Q.length; q++) { const k = Q[q], v = d[k] + 1; for (const n of [k - 1, k + 1, k - W, k + W]) if (n >= 0 && n < d.length && Math.abs(n % W - k % W) < 2 && free[n] && d[n] > v) { d[n] = v; Q.push(n); } } this.end = { x, z }; }
+  at(x, z) { return this.d[this.key(x, z)] * this.c; }
+  // Where to walk to next. It looks at all eight ways round, and it never cuts a corner through a wall
+  next(x, z) { const { d, W, free } = this, k = this.key(x, z); if (d[k] < 2) return this.end; let b = k, v = d[k]; for (const [a, c] of [[1, 0], [-1, 0], [0, W], [0, -W], [1, W], [1, -W], [-1, W], [-1, -W]]) { const n = k + a + c; if (n < 0 || n >= d.length || !free[n] || Math.abs(n % W - k % W) > 1) continue; if (a && c && !(free[k + a] && free[k + c])) continue; if (d[n] < v) { v = d[n]; b = n; } } return { x: this.x0 + (b % W + 0.5) * this.c, z: this.z0 + (Math.floor(b / W) + 0.5) * this.c }; }
+}

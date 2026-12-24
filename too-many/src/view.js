@@ -1,5 +1,5 @@
 // Through your eyes. One class for every place: the camera, the people in it, and what your hand is doing.
-import { THREE, dispose, mat, clamp, lerp, smooth, YELLOW } from '../../engine/gfx/core.js';
+import { THREE, dispose, mat, clamp, lerp, smooth } from '../../engine/gfx/core.js';
 import { Builder } from '../../engine/gfx/build.js';
 import { T, boardTex } from '../../engine/gfx/textures.js';
 import { Person, POSE, fall, falling, legs } from '../../engine/gfx/person.js';
@@ -11,8 +11,8 @@ import { game } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
 import { CAST, VOICE, NAME } from './cast.js';
 import { SEATS, TOP, UP, GLASS, LINE } from './places.js';
-import { PLAYERS } from './games.js';
 import { hud } from './hud.js';
+import { near } from '../../engine/walk.js';
 import { stir, ha, PAN } from './sounds.js';
 
 // On a squarer screen, see further up and down, so that nothing is cut off at the sides
@@ -66,21 +66,27 @@ export class View {
   spoon(P) { const g = new THREE.Group(), B = new Builder(g); B.box(mat(this.env, { map: T.wood() }), 0, -0.24, 0.012, 0.014, 0.22, 0.01); B.box(mat(this.env, { map: T.wood() }), 0, -0.3, 0.01, 0.05, 0.07, 0.012); B.done(); g.position.y = -0.04; P.j.haR.add(g); P.egg = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), mat(this.env, { tint: 0xf0dcc0, vc: false })); P.egg.scale.set(1, 1.25, 1); P.egg.position.set(0, -0.265, 0.052); g.add(P.egg); P.sp = g; P.hold = { shR: [-1.05, 0.05, 0], elR: [-0.5, 0, 0] }; }
   noSpoon(P) { P.sp?.removeFromParent(); P.sp = P.egg = P.hold = null; }
 
+  // Your own gun, held out in front of you. dir: which way it is pointing, or null to put it away
+  weapon(on = true) {
+    if (!this.mine) { const env = this.env, g = new THREE.Group(), G = makeGun(env), h = new THREE.Mesh(new THREE.SphereGeometry(0.045, 7, 6), mat(env, { map: T.cloth(), tint: this.skin || YOU.skin, vc: false })), B = new Builder(g); G.g.rotation.set(-Math.PI / 2, 0, 0); G.g.scale.setScalar(1.25); g.add(G.g); h.position.set(0, -0.055, 0.075); h.scale.set(0.8, 1.1, 1); g.add(h); B.box(mat(env, { map: T.cloth(), tint: YOU.shirt }), 0.015, -0.13, 0.3, 0.085, 0.09, 0.42); B.done(); this.scene.add(g); G.load(6); this.mine = { g, G, kick: 0, fl: 0, d: V3(0, 0, -1), down: 0 }; }
+    this.mine.on = on; this.mine.g.visible = on; const q = V3(), r = V3(), u = V3(), X = new THREE.Matrix4();
+    this.carry = dt => { const m = this.mine, c = this.cam; if (!m.on) return; m.kick *= Math.exp(-dt * 9); m.fl -= dt; m.G.flash.visible = m.fl > 0; m.down += ((m.low ? 1 : 0) - m.down) * damp(9, dt); c.getWorldDirection(q); r.crossVectors(q, c.up).normalize(); u.crossVectors(r, q); const sway = this.feet ? Math.sin(this.feet.bob * 3.9) * 0.008 : 0; m.g.position.copy(c.position).addScaledVector(q, 0.52 - m.kick * 0.05).addScaledVector(r, 0.17 + sway).addScaledVector(u, -0.17 - m.down * 0.22 + Math.abs(sway) * 0.6 + m.kick * 0.03); const to = this.point && !this.feet ? this.point : q; m.d.lerp(to, this.feet ? 1 : damp(26, dt)).normalize(); X.lookAt(V3(), m.d, c.up); m.g.quaternion.setFromRotationMatrix(X); m.g.rotateX(m.kick * 0.5 - m.down * 0.7); };
+    return this.mine;
+  }
+  bang(dist = 0.02) { const m = this.mine; m.kick = 1; m.fl = 0.05; this.shake = Math.max(this.shake, 0.02); audio.shot({ dist }); }
   say(P, who, text) {
-    if (['Announcer', 'Newsreader', 'You'].includes(who)) P = null; else P = this.cast[who] || null; const s = 1.1 + text.length * 0.052; if (P && this.turn) this.turnTo(P); if (P) P.talking = s * 0.82; const v = VOICE[who]; if (v && who !== 'You') { let n = 0; const until = this.t + s * 0.8, g = () => { if (n++ < Math.min(26, text.length / 3) && this.t < until && !this.dead) { audio.blip(v); setTimeout(g, 70); } }; g(); } ui.sub(text, { who, ms: s * 1000 }); return s;
+    if (['Announcer', 'Newsreader', 'You'].includes(who)) P = null; else P = this.cast[who] || null; const s = 1 + text.length * 0.045; if (P && this.feet && this.turn) this.feet.face(() => this.head(P).add(V3(0, -0.05, 0)), { fov: near(this.feet, P), k: 5 }); else if (P && this.turn) this.turnTo(P); if (P) P.talking = s * 0.82; const v = VOICE[who]; if (v && who !== 'You') { let n = 0; const until = this.t + s * 0.8, g = () => { if (n++ < Math.min(26, text.length / 3) && this.t < until && !this.dead) { audio.blip(v); setTimeout(g, 70); } }; g(); } ui.sub(text, { who, ms: s * 1000 }); return s;
   }
   turnTo(P, fov) { const h = this.head(P), e = this.base || V3(...EYE), far = h.distanceTo(e); this.pose = { eye: e.clone().lerp(h, P.seat ? 0.12 : 0), at: h.add(V3(0, -0.06, 0)), fov: fov || clamp(80 / far, 20, 42), k: 6 }; }
   gun(P, at) { P.mark = at; }
   shotAt() { audio.shot({ dist: 0.02 }); audio.deafen?.(0.6); this.flash = 0.6; this.shake = 0.1; game.run(dt => this.dead || (this.flash = Math.max(0, this.flash - dt * 6)) === 0); }
   die(P, how = 'back') { P.gone = true; P.path = null; P.talking = 0; fall(P, how); }
-  dirTo(P) { const h = this.head(P).sub(this.at0), f = Math.hypot(h.x, h.z); return [Math.atan2(h.x, -h.z), Math.atan2(h.y, f)]; }
-  // Looking round the table. Says who you are looking at
-  gazing() { const e = this.at0 = V3(...EYE), yaw = this.tip.x * 1.0, pit = this.tip.y > 0 ? this.tip.y * 0.3 : this.tip.y * 1.05; let on = pit < -0.42 ? 'plate' : null, best = 0.17; if (!on) for (const n in SEATS) { const [a, b] = this.dirTo(this.cast[n]), d = Math.hypot(a - yaw, (b - pit) * 0.7); if (d < best) { best = d; on = WHO[n]; } } this.yp = [yaw, pit]; const wide = clamp(1.5 - this.cam.aspect * 0.45, 0.5, 0.85), y = yaw * wide, p = pit * 0.62 - 0.05, D = 3; this.pose = { eye: e, at: V3(Math.sin(y) * Math.cos(p) * D, e.y + Math.sin(p) * D, e.z - Math.cos(y) * Math.cos(p) * D), fov: 56, k: 14 }; const w = V3(Math.sin(yaw) * Math.cos(pit), Math.sin(pit), -Math.cos(yaw) * Math.cos(pit)).add(this.cam.position).project(this.cam); hud.aim(w.x * 0.5 + 0.5, 0.5 - w.y * 0.5, !!on && on !== 'plate'); return on; }
-  chips(n) { if (!this.stack) { const g = this.stack = new THREE.Group(); for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.009, 14), mat(this.env, { tint: i % 2 ? YELLOW : 0xf4f0e0, vc: false })); m.position.y = i * 0.0098 + 0.005; g.add(m); } this.scene.add(g); } this.stack.visible = n > 0; this.stack.children.forEach((m, i) => { m.visible = i < n; }); return this.stack; }
 
-  aim(dt, f) { if (input.mouse === 1 && !input.touch) { this.raw.x = input.mx; this.raw.y = -input.my; } else { this.raw.x = f.mx; this.raw.y = -f.mz; } const k = damp(this.quick || 18, dt); this.tip.x += (clamp(this.raw.x, -1, 1) - this.tip.x) * k; this.tip.y += (clamp(this.raw.y, -1, 1) - this.tip.y) * k; }
+  // Where your hand is: -1 to 1, y up. hit: you have only just clicked, tapped, or pressed Space. up: you have only just let go
+  aim(dt, f) { const on = !!input.ptr || input.k.has('Space') || input.k.has('Enter') || !!input.padHeld; this.hit = !ui.busy && !game.paused && (on && !this.held); this.up = !on && this.held; this.held = on; if (this.up && input.touch) { this.last = { ...this.tip }; }
+    if (input.mouse === 1 && !input.touch) { this.raw.x = input.mx; this.raw.y = -input.my; } else { this.raw.x = f.mx; this.raw.y = -f.mz; } const k = damp(this.quick || 18, dt); this.tip.x += (clamp(this.raw.x, -1, 1) - this.tip.x) * k; this.tip.y += (clamp(this.raw.y, -1, 1) - this.tip.y) * k; }
   update(dt, f) {
-    this.t += dt; this.aim(dt, f); this.place.update(dt); this.camera(dt); for (const id in this.cast) this.body(this.cast[id], dt); this.gore.update(dt, this.cam); for (const m of this.mirrors) m.draw(this, game.screen.r);
+    this.t += dt; this.aim(dt, f); this.place.update(dt); if (this.feet) { this.feet.update(dt, f, this.cam); this.eye.copy(this.cam.position); this.place.eye = this.cam.position; this.snap = true; this.cam.fov = widen(this.cam.fov, this.cam.aspect); if (this.shake > 0.001) { this.shake *= Math.pow(0.02, dt); this.cam.rotation.x += (Math.random() - 0.5) * this.shake; this.cam.rotation.y += (Math.random() - 0.5) * this.shake; } this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(); this.fired = !ui.busy && (f.has('fire') || f.has('act')); } else this.camera(dt); this.tweak?.(dt, f); if (this.dead) return; for (const id in this.cast) this.body(this.cast[id], dt); this.carry?.(dt); this.gore.update(dt, this.cam); for (const m of this.mirrors) m.draw(this, game.screen.r);
   }
   camera(dt) {
     const c = this.cam; this.shake *= Math.pow(0.02, dt); const j = this.shake; if (this.shot) { this.shot(c, this.t, dt); this.eye.copy(c.position); this.snap = true; c.updateProjectionMatrix(); c.updateMatrixWorld(); return; } const p = this.pose, k = this.snap ? 1 : damp(p.k || 6, dt); this.snap = false; this.eye.lerp(p.eye, k); this.look.lerp(p.at, k); c.position.copy(this.eye); if (p.bob) c.position.y += p.bob; c.fov += (widen(p.fov ?? 58, c.aspect) - c.fov) * k; c.up.set(p.roll || 0, 1, 0); const h = p.still ? 0 : 1; c.lookAt(this.look.x + (Math.random() - 0.5) * j, this.look.y + Math.sin(this.t * 1.6) * 0.004 * h + (Math.random() - 0.5) * j, this.look.z); c.updateProjectionMatrix(); c.updateMatrixWorld();
@@ -92,4 +98,4 @@ export class Mirror {
   constructor(v, { x, y, z, w, h, ry = 0, rx = 0, res = 200, tint = 0xc8d0d0, you = null, order = 0 }) { this.w = w; this.h = h; this.you = you; this.c = V3(x, y, z); this.n = V3(Math.sin(ry) * Math.cos(rx), -Math.sin(rx), Math.cos(ry) * Math.cos(rx)); this.up = V3(Math.sin(ry) * Math.sin(rx), Math.cos(rx), Math.cos(ry) * Math.sin(rx)); this.rt = new THREE.WebGLRenderTarget(res, Math.round(res * h / w), { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.cam = new THREE.PerspectiveCamera(); this.rt.texture.keep = true; const m = this.m = v.place.panel(this.rt.texture, x, y, z, w, h, ry, { unlit: true, fog: 0, tint }); m.material.uniforms.uUvT.value.set(-1, 1, 1, 0); m.rotation.order = 'YXZ'; m.rotation.x = rx; m.renderOrder = order; v.mirrors.push(this); if (you) you.root.visible = false; }
   draw(v, r) { if (!this.m.visible) return; const { c, n, cam } = this, E = v.cam.position, d = E.clone().sub(c).dot(n); if (d < 0.05) return; const e = E.clone().addScaledVector(n, -2 * d); cam.position.copy(e); cam.up.copy(this.up); cam.lookAt(e.clone().add(n)); cam.updateMatrixWorld(true); const right = V3().crossVectors(n, this.up), q = c.clone().sub(e), a = q.dot(right), b = q.dot(this.up); cam.projectionMatrix.makePerspective(a - this.w / 2, a + this.w / 2, b + this.h / 2, b - this.h / 2, d + 0.01, 60); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); this.m.visible = false; if (this.you) this.you.root.visible = true; const old = r.getRenderTarget(); r.setRenderTarget(this.rt); r.render(v.scene, cam); r.setRenderTarget(old); this.m.visible = true; if (this.you) this.you.root.visible = false; }
 }
-export { clamp, lerp, smooth, POSE, PLAYERS };
+export { clamp, lerp, smooth, POSE };

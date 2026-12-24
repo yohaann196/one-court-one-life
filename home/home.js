@@ -9,7 +9,7 @@ const GAMES = [
   { dir: 'ping-pong', art: 'serve', name: ['One Serve,', 'One Life'], sport: 'Table tennis', note: 'Sixteen people enter a table tennis tournament. Only one of them goes home.', time: 35, endings: 6, key: 'one-court-one-life-3', seen: d => d.endings, going: d => d.save },
   { dir: 'darts', art: 'dart', name: ['One Dart,', 'One Life'], sport: 'Darts', note: 'Eight people are locked in a pub. One of them killed the landlady\u2019s daughter.', time: 35, endings: 5, key: 'one-dart-one-life-1', seen: d => d.ends, going: d => d.story },
   { dir: 'blade', art: 'blade', name: ['One Blade,', 'One Life'], sport: 'Fencing', note: 'You wake up in an empty swimming pool, with a real sword. You are fighting for the person you were going to marry.', time: 35, endings: 4, key: 'one-blade-one-life-1', seen: d => d.ends, going: d => d.story },
-  { dir: 'too-many', art: 'many', name: ['One Life', 'Too Many'], sport: 'Betting', note: 'You are having dinner with five people who bet on who will die. They think that you are one of them.', time: 30, endings: 4, key: 'one-life-too-many-1', seen: d => d.ends, going: d => d.story, last: true },
+  { dir: 'too-many', art: 'many', name: ['One Life', 'Too Many'], sport: 'Action', note: 'You sneak into a dinner party where people bet on who will die. Survive their games, and then get out of the house.', time: 25, endings: 4, key: 'one-life-too-many-1', seen: d => d.ends, going: d => d.story, last: true },
 ];
 const art = f => new URL(`./art/${f}`, import.meta.url).href;
 const line = (s, y, size) => strokes(s, 0, y, size).map(l => 'M' + l.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L')).join('');
