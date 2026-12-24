@@ -8,6 +8,7 @@ import { audio } from '../../engine/audio/audio.js';
 import { input } from '../../engine/input.js';
 import { game } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
+import { near } from '../../engine/walk.js';
 import { sword, mask, ring, arm, REACH } from './kit.js';
 import { DECK, EDGE } from './places.js';
 import { Bout, STEPS } from './bout.js';
@@ -20,7 +21,7 @@ export const GLASS = 0.78, APART = 1.5, STEP = 0.5; // how far away the glass is
 const EYE = 1.62, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class View {
-  constructor(place, { foe = null, plastic = false, masks = true } = {}) {
+  constructor(place, { foe = null, plastic = false, masks = true, poles = false } = {}) { this.poles = poles; plastic ||= poles; // poles: broom handles
     this.place = place; this.scene = place.scene; this.env = place.env; this.grade = place.grade; this.Y = place.Y; this.cam = new THREE.PerspectiveCamera(56, 1, 0.03, 60); this.t = 0; this.mode = 'match'; this.shake = 0; this.flash = 0; this.cast = {}; this.plastic = plastic; this.masks = masks; this.pausable = true;
     this.gore = new Gore(this.env, this.scene, this.Y ? [{ y: DECK, x0: -0.55, x1: 0.55, z0: -EDGE, z1: EDGE }, { y: DECK, x0: -11, x1: 11, z0: 4, z1: 8 }, { y: DECK, x0: -11, x1: 11, z0: -8, z1: -4 }] : [], 1); if (blood.k) for (const [x, y, z] of place.stains || []) { this.gore.stamp(x, y, z, 1.5, 0); this.gore.stamp(x + 0.3, y, z + 0.3, 0.9, 1); }
     this.me = { z: APART / 2, want: APART / 2, dir: 1 }; this.eye = V3(0, this.Y + EYE, this.me.z); this.look = V3(0, this.Y + 1.4, -1); this.pose = null; this.snap = true; this.tip = { x: 0.1, y: -0.1 }; this.raw = { x: 0.1, y: -0.1 }; this.thrust = 0; this.sway = 0;
@@ -30,15 +31,15 @@ export class View {
   // masked: 'dark' on the bridge, 'wire' in the changing room, or nothing
   add(id, x, z, ry = 0, { armed = false, masked = this.masks ? (this.Y ? 'dark' : 'wire') : null, y = this.Y, look } = {}) {
     const L = { ...CAST[id].look, ...look }, P = new Person(this.env, L, { racket: false }); P.id = id; P.at(x, z, ry, y); P.pz = 'stand'; P.set(POSE.stand(0), 1); P.setMood('calm'); P.tipAt = V3(0, y + 1.2, z + 0.6); this.scene.add(P.root); this.cast[id] = P;
-    if (id === 'Guard') arm(P, this.env); else if (masked) { this.number(P); P.mask = mask(this.env, { dark: masked === 'dark', big: L.hairStyle === 'curly' ? 1.1 : 1 }); P.j.neck.add(P.mask); } if (armed) { P.sword = sword(this.env, { plastic: this.plastic, col: 0x5aa0c8 }); this.scene.add(P.sword); } return P;
+    if (id === 'Guard') arm(P, this.env); else if (masked) { this.number(P); P.mask = mask(this.env, { dark: masked === 'dark', big: L.hairStyle === 'curly' ? 1.1 : 1 }); P.j.neck.add(P.mask); } if (armed) { P.sword = sword(this.env, { plastic: this.plastic, pole: this.poles, col: this.poles ? 0x8a6238 : 0x5aa0c8 }); this.scene.add(P.sword); } return P;
   }
   number(P) { // front and back, in the colour of your side of the pool
     const c = CAST[P.id], t = boardTex(48, 48, (x, W, H) => { x.fillStyle = c.side === 'red' ? '#a8241e' : '#22558a'; x.fillRect(0, 0, W, H); x.fillStyle = '#f0ead8'; x.font = '46px "Jersey 10"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.n, W / 2 + 1, H / 2 + 2); }), m = mat(this.env, { map: t, vc: false }), W = P.look.wide || 1; for (const s of [1, -1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), m); q.position.set(0, 0.3, s * 0.122 * W); q.rotation.set(s > 0 ? -0.05 : 0.05, s > 0 ? 0 : Math.PI, 0); P.j.spine.add(q); }
   }
   arm() { // a white sleeve, a glove, and what you are holding
-    this.mine = new THREE.Group(); const own = this.plastic ? 0x7a4a3a : 0xd9d6cc, sl = mat(this.env, { map: T.cloth(), tint: own }), gl = mat(this.env, { map: T.cloth(), tint: this.plastic ? CAST.You.look.skin : 0xb8b09a }), B = new Builder(this.mine);
+    this.mine = new THREE.Group(); const own = this.plastic && !this.poles ? 0x7a4a3a : 0xd9d6cc, sl = mat(this.env, { map: T.cloth(), tint: own }), gl = mat(this.env, { map: T.cloth(), tint: this.plastic && !this.poles ? CAST.You.look.skin : 0xb8b09a }), B = new Builder(this.mine);
     const tube = (m, P, n = 7) => { const at = (i, k) => { const [x, y, z, r] = P[i], a = k / n * 6.2832; return [x + Math.cos(a) * r, y + Math.sin(a) * r, z]; }; for (let i = 0; i + 1 < P.length; i++) for (let k = 0; k < n; k++) B.quad(m, at(i + 1, k), at(i + 1, k + 1), at(i, k + 1), at(i, k), { col: k % 2 ? [1, 1, 1] : [0.9, 0.9, 0.9] }); const [x, y, z] = P[0]; for (let k = 0; k < n; k++) B.quad(m, at(0, k), at(0, k + 1), [x, y, z], [x, y, z]); };
-    tube(gl, [[0, -0.004, 0.012, 0.026], [0.002, -0.006, -0.03, 0.04], [0.006, -0.012, -0.08, 0.037], [0.012, -0.022, -0.13, 0.03]], 8); for (let i = 0; i < 4; i++) B.box(gl, -0.03, -0.022 + (i % 2) * 0.003, 0.004 - i * 0.022, 0.024, 0.03, 0.019, { col: [0.84, 0.84, 0.84] }); tube(sl, [[0.012, -0.022, -0.12, 0.041], [0.035, -0.06, -0.26, 0.05], [0.09, -0.15, -0.5, 0.062]]); B.done(); this.steel = sword(this.env, { plastic: this.plastic }); this.mine.add(this.steel); this.mine.scale.setScalar(1); this.scene.add(this.mine); this.mine.visible = false;
+    tube(gl, [[0, -0.004, 0.012, 0.026], [0.002, -0.006, -0.03, 0.04], [0.006, -0.012, -0.08, 0.037], [0.012, -0.022, -0.13, 0.03]], 8); for (let i = 0; i < 4; i++) B.box(gl, -0.03, -0.022 + (i % 2) * 0.003, 0.004 - i * 0.022, 0.024, 0.03, 0.019, { col: [0.84, 0.84, 0.84] }); tube(sl, [[0.012, -0.022, -0.12, 0.041], [0.035, -0.06, -0.26, 0.05], [0.09, -0.15, -0.5, 0.062]]); B.done(); this.steel = sword(this.env, { plastic: this.plastic, pole: this.poles, ...(this.poles ? { col: 0x9a7044 } : {}) }); this.mine.add(this.steel); this.mine.scale.setScalar(1); this.scene.add(this.mine); this.mine.visible = false;
   }
   head(P = this.far) { return P.head.getWorldPosition(V3()); }
   chest(P = this.far) { return P.j.spine.localToWorld(V3(0, 0.28, 0.1)); }
@@ -49,7 +50,7 @@ export class View {
   glass(x, y, deep = 0) { const d = GLASS + deep, k = d / GLASS; return V3(this.eye.x, this.eye.y, this.eye.z).addScaledVector(this.fwd, d).addScaledVector(this.right, x * k).addScaledVector(UP, y * k); }
   onGlass(p) { const d = p.clone().sub(this.eye), f = Math.max(0.1, d.dot(this.fwd)), k = GLASS / f; return { x: d.dot(this.right) * k, y: d.y * k }; }
   say(P, who, text) {
-    if (who === 'Announcer') P = null; if (who === 'Guard') P = this.cast.Guard || null; if (P && this.turn) this.pose = { ...this.pose, at: this.head(P).add(V3(0, -0.05, 0)), fov: 38, k: 6 }; const s = 1.1 + text.length * 0.052; if (P) P.talking = s * 0.82; const v = VOICE[who]; if (v && who !== 'You') { let n = 0; const until = this.t + s * 0.8, g = () => { if (n++ < Math.min(26, text.length / 3) && this.t < until && !this.dead) { audio.blip(v); setTimeout(g, 70); } }; g(); } ui.sub(text, { who, ms: s * 1000 }); return s;
+    if (who === 'Announcer') P = null; if (who === 'Guard') P = this.cast.Guard || null; if (P && this.feet) this.feet.face(() => this.head(P).add(V3(0, -0.05, 0)), { fov: near(this.feet, P), k: 5 }); else if (P && this.turn) this.pose = { ...this.pose, at: this.head(P).add(V3(0, -0.05, 0)), fov: 38, k: 6 }; const s = 1.1 + text.length * 0.052; if (P) P.talking = s * 0.82; const v = VOICE[who]; if (v && who !== 'You') { let n = 0; const until = this.t + s * 0.8, g = () => { if (n++ < Math.min(26, text.length / 3) && this.t < until && !this.dead) { audio.blip(v); setTimeout(g, 70); } }; g(); } ui.sub(text, { who, ms: s * 1000 }); return s;
   }
 
   // ---- the fight ----
@@ -87,7 +88,7 @@ export class View {
     if (this.lock) { this.lk = (this.lk || 0) + (this.thrust - (this.lk || 0)) * damp(20, dt); const d = this.lock.clone().sub(h).normalize(); to = to.lerp(this.lock.clone().addScaledVector(d, 0.25), this.lk); const D = h.distanceTo(this.lock); h.addScaledVector(d, Math.max(0, D - REACH + 0.18) * this.lk); } else this.lk = 0; const L = h.distanceTo(to); m.position.copy(h); m.lookAt(to); this.steel.scale.z = this.lock ? 1 : clamp(L / REACH, 0.5, 1); if (this.salute) { const s = smooth(this.salute); m.position.lerp(this.glass(0.02, -0.26, -0.34), s); const q = m.quaternion.clone(); m.lookAt(m.position.clone().add(V3(0, 1, 0)).addScaledVector(this.fwd, 0.12)); m.quaternion.slerpQuaternions(q, m.quaternion.clone(), s); }
   }
   update(dt, f) {
-    this.t += dt; this.aim(dt, f); const k = damp(7, dt); this.me.z += (this.me.want - this.me.z) * k; this.sway *= 1 - damp(4, dt); this.place.update(dt); this.camera(dt); for (const id in this.cast) this.body(this.cast[id], dt); this.mySword(dt); for (const r of [this.red, this.red2, this.yel, this.dot]) if (r.visible) r.quaternion.copy(this.cam.quaternion);
+    this.t += dt; this.aim(dt, f); const k = damp(7, dt); this.me.z += (this.me.want - this.me.z) * k; this.sway *= 1 - damp(4, dt); this.place.update(dt); if (this.feet) { this.feet.update(dt, f, this.cam); this.eye.copy(this.cam.position); this.snap = true; this.tweak?.(dt, f); } else this.camera(dt); for (const id in this.cast) this.body(this.cast[id], dt); this.mySword(dt); for (const r of [this.red, this.red2, this.yel, this.dot]) if (r.visible) r.quaternion.copy(this.cam.quaternion);
     for (const m of this.sparks) if (m.visible) { m.life -= dt; m.v.y -= 6 * dt; m.position.addScaledVector(m.v, dt); m.lookAt(this.cam.position); m.rotateZ(Math.atan2(m.v.y, m.v.x) + 1.57); if (m.life < 0) m.visible = false; } this.gore.update(dt, this.cam);
   }
   // Their arm, straight at something. Good enough that the sword can do the rest.

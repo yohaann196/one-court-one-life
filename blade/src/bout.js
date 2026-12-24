@@ -7,6 +7,8 @@ export const BLOCK = 0.15, STRIKE = 0.13, FAST = 0.75; // how close is close eno
 export const FOES = {
   Sam0: { wind: 1.15, lunge: 0.34, gap: [0.6, 0.9], open: [1.8, 2.4], combo: [1, 1], feint: 0 },
   Sam1: { wind: 0.8, lunge: 0.28, gap: [0.6, 1.1], open: [0.9, 1.7], combo: [1, 1], feint: 0 },
+  Finn: { wind: 1.1, lunge: 0.34, gap: [0.6, 1], open: [1.6, 2.2], combo: [1, 1], feint: 0 },
+  Grace: { wind: 0.92, lunge: 0.3, gap: [0.5, 0.9], open: [1.2, 1.9], combo: [1, 2], feint: 0 },
   Dev: { wind: 0.86, lunge: 0.28, gap: [0.7, 1.3], open: [0.75, 1.7], combo: [1, 1], feint: 0 },
   Layla: { wind: 0.62, lunge: 0.22, gap: [0.3, 0.7], open: [0.6, 1.5], combo: [1, 3], feint: 0.12 },
   Sam: { wind: 0.58, lunge: 0.2, gap: [0.35, 0.9], open: [0.5, 1.3], combo: [1, 3], feint: 0.28, clever: true },

@@ -10,8 +10,9 @@ const WIDE = 8, HIGH = 1.7, PW = 1120, PH = 238, FAR = 11, K = 1.4, FLOOR = -1.6
 export const SEATS = { hale: -3.17, quill: -2.12, ashby: -0.67, marlow: 0.57, hugo: 2.07, phone: 3.23, pen: 1.32 };
 export const seat = who => SEATS[who]; // where that is, in metres from the middle of the window
 const TOP = 0.76, Z = 0.46, INK = 0x4a3a30, PALE = 0xf6e8c4, GOLD = 0xffd45a, RED = 0xa8242c, V3 = (x, y, z) => new THREE.Vector3(x, y, z), hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
-// Only what changes somebody's outline
-const LOOK = { hale: { wide: 1.2 }, quill: { hairStyle: 'long', wide: 0.95, skirt: 1 }, ashby: { hairStyle: 'bun', wide: 0.94, skirt: 1 }, marlow: { hairStyle: 'long', wide: 0.95 }, hugo: { hairStyle: 'curly', wide: 1 } };
+// Their outlines, and a hint of what they are wearing. The lamps are behind them and above them, so their faces stay dark
+const evening = (coat, hair, skin, o) => ({ shirt: coat, shorts: coat, trousers: coat, glove: skin, hair, skin, ...o });
+const LOOK = { hale: evening(0x55688c, 0xb0a698, 0x9a6a4c, { wide: 1.2 }), quill: evening(0x8c3c5c, 0x7a4a2a, 0xa4704e, { hairStyle: 'long', wide: 0.95, skirt: 1 }), ashby: evening(0x4c7a60, 0xc8c0b4, 0xa8765a, { hairStyle: 'bun', wide: 0.94, skirt: 1 }), marlow: evening(0x5c5c80, 0x3e2c26, 0x8a5a40, { hairStyle: 'long', wide: 0.95 }), hugo: evening(0x90382e, 0x8a5a2c, 0xa8744e, { hairStyle: 'curly', wide: 1 }) };
 const LEFT = ['hale', 'quill']; // which way they run
 
 // A stack of rings, as in person.js: n flat sides and no curves
@@ -26,12 +27,12 @@ function wall(m) {
 export class Room {
   constructor({ crowd = false } = {}) {
     this.t = 3; this.P = {}; this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(0.66, 0.4, 0.17); this.cam = new THREE.PerspectiveCamera(2 * Math.atan(HIGH / 2 / FAR) * 180 / Math.PI, WIDE / HIGH, 1, 30); this.cam.position.set(0, 1.0, FAR); this.cam.lookAt(0, 0, 0);
-    // The light is all behind them. Just enough comes back off the table to see that they are made of flat sides
-    const env = this.env = new Env({ up: 0x60422e, down: 0x1c100b, sun: 0xff9a48, sunDir: [1, 0.35, -0.55], fog: 0, near: 90, far: 99 }); for (const x of [-4.2, -2.9, -1.5, -0.1, 1.2, 3]) env.light(x, 0.55, -0.75, 0xff9a48, 1.3, 1.5);
+    // Most of the light is above and behind them. A bit comes from one side, so that every flat side of them is a different shade
+    const env = this.env = new Env({ up: 0x4a362a, down: 0x1c1210, sun: 0xd88a4c, sunDir: [0.95, 0.5, 0.34], fog: 0, near: 90, far: 99 }); for (const x of [-4.2, -2.9, -1.5, -0.1, 1.2, 3]) env.light(x, 0.75, -0.6, 0xffa050, 1.5, 1.6); for (const x of [-3.6, -0.6, 2.4]) env.light(x - 0.9, 0.2, 2.2, 0x6a86c0, 0.55, 3.4);
     const G = this.G = new THREE.Group(); G.scale.setScalar(K); G.position.y = FLOOR; this.scene.add(G); const ink = this.ink = mat(env, { tint: INK }), glow = this.glow = mat(env, { unlit: true }), B = new Builder(G), lit = mat(env, { unlit: true }); this.scene.add(wall(lit));
     const B2 = new Builder(this.scene); for (let i = 0; i < 7; i++) { const x = -3.45 + i * 1.15; B2.box(ink, x, 0.72, -0.9, 0.02, 0.6, 0.02); ring(B2, lit, x, 0.62, -0.9, [[0, 0.05], [0.05, 0.085], [0.1, 0.05]], { n: 6, col: hex(0xfff8dc) }); ring(B2, ink, x, 0.7, -0.9, [[0, 0.15], [0.1, 0.04]], { n: 6 }); } B2.done();
     const wood = mat(env, { tint: 0xffffff }); B.box(wood, 0, TOP - 0.05, Z + 0.02, 6.4, 0.05, 0.56, { col: hex(0xb07040) }); B.box(wood, 0, -0.2, Z + 0.24, 6.3, TOP + 0.14, 0.06, { col: hex(0x5a3420), sub: 0.6 }); B.box(glow, 0, TOP - 0.05, Z + 0.302, 6.4, 0.018, 0.005, { col: hex(0x7a4824) });
-    for (const id of ['hale', 'quill', 'ashby', 'marlow', 'hugo']) { const x = SEATS[id] / K, P = this.P[id] = this.person(LOOK[id]); P.at(x, 0, -x * 0.05); P.x0 = x; P.set(POSE.sit(0), 1); G.add(P.root); this.chair(B, ink, x); } this.chair(B, ink, SEATS.phone / K, true); this.table(B); B.done(); this.things();
+    for (const id of ['hale', 'quill', 'ashby', 'marlow', 'hugo']) { const x = SEATS[id] / K, P = this.P[id] = this.person(LOOK[id], 0xa49080); P.at(x, 0, -x * 0.05); P.x0 = x; P.set(POSE.sit(0), 1); G.add(P.root); this.chair(B, ink, x); } this.chair(B, ink, SEATS.phone / K, true); this.table(B); B.done(); this.things();
     this.crowd = crowd ? Array.from({ length: 9 }, (_, i) => { const x = (-3.55 + i * 0.89 + (i * 37 % 23) * 0.008) / K, P = this.person({ hairStyle: ['short', 'long', 'curly', 'bun'][i * 5 % 4], wide: 0.95 + i % 3 * 0.09, shirt: 0x9a6a44, shorts: 0x9a6a44, trousers: 0x9a6a44, hair: 0x6a4024, skin: 0xb07a50, tie: 0x6a3a20 }, 0xb08a60); P.at(x, -0.78 - (i % 2) * 0.12, 0, -0.42 + (i * 29 % 14) * 0.01); P.x0 = x; P.y0 = P.root.position.y; P.set(POSE.stand(i), 1); G.add(P.root); return P; }) : []; this.update(0, {});
   }
   person(o, tint = INK) { const P = new Person(this.env, { skin: 0xffffff, shirt: 0xe0e0e0, shorts: 0xd0d0d0, trousers: 0xd0d0d0, shoes: 0xc0c0c0, hair: 0xd8d8d8, long: 1, ...o }, { racket: false, shadow: false }); P.body.uniforms.uTint.value.set(...hex(tint)); P.headMat.uniforms.uTint.value.set(...hex(tint)); P.mood = 'none'; P.headMat.uniforms.map.value = P.body.uniforms.map.value; return P; } // no face: nobody ever sees one

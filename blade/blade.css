@@ -10,3 +10,11 @@
 #edge i { position: absolute; top: 50%; width: calc(var(--u)*6); height: calc(var(--u)*11); margin: calc(var(--u)*-5.5) calc(var(--u)*-3); background: var(--bone); box-shadow: 0 0 0 var(--u) #0a100f; transition: left .16s; }
 #tip { left: 50%; right: auto; top: calc(var(--u)*5); transform: translateX(-50%); max-width: min(64vw, calc(var(--u)*270)); width: max-content; padding: calc(var(--u)*3) calc(var(--u)*8); text-align: center; }
 #menu:not(.panel)::before { content: ""; position: fixed; inset: 0 58% 0 0; z-index: -1; background: linear-gradient(90deg, rgba(5,8,8,.84) 20%, transparent); pointer-events: none; }
+/* The padlock: three pins, and a dot to stop in the right place */
+#lock { position: fixed; left: 50%; bottom: 24vh; transform: translateX(-50%); z-index: 4; width: min(74vw, calc(var(--u)*220)); height: calc(var(--u)*12); background: rgba(5,8,8,.85); box-shadow: 0 0 0 var(--u) rgba(230,225,209,.5); }
+#lock[hidden] { display: none; }
+#lock b { position: absolute; top: 0; bottom: 0; background: rgba(216,240,58,.3); box-shadow: inset var(--u) 0 0 var(--yel), inset calc(var(--u)*-1) 0 0 var(--yel); }
+#lock i { position: absolute; top: 50%; width: calc(var(--u)*5); height: calc(var(--u)*16); margin: calc(var(--u)*-8) calc(var(--u)*-2.5); background: var(--bone); }
+#lock.no i { background: #e0303a; }
+#lock span { position: absolute; left: 50%; bottom: calc(100% + var(--u)*6); transform: translateX(-50%); display: flex; gap: calc(var(--u)*6); }
+#lock em { width: calc(var(--u)*7); height: calc(var(--u)*12); background: #2a2c30; box-shadow: 0 0 0 var(--u) rgba(230,225,209,.4); } #lock em.up { background: var(--yel); transform: translateY(calc(var(--u)*-4)); }

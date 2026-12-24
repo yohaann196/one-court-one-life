@@ -1,7 +1,7 @@
 // One Blade, One Life. The title screen, the menus, and what gets saved.
 import { game } from '../../engine/game.js';
 import { ui, VOICE } from '../../engine/ui.js';
-import { ORDER } from '../../engine/order.js';
+import { ORDER, GOING } from '../../engine/order.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio/audio.js';
 import { quit } from '../../engine/stage.js';
@@ -18,7 +18,7 @@ game.store = () => { try { localStorage.setItem(game.key, JSON.stringify({ v: 2,
 const code = () => encode({ save: game.stored, reach: game.reach, endings: game.endings, found: game.found, seen: game.seen });
 const union = (a, b) => [...new Set([...a, ...b])];
 function redeem(text) { const d = decode(text); if (!d) return false; game.endings = union(game.endings, d.endings); game.found = union(game.found, d.found); game.reach = Math.max(game.reach, d.reach); game.seen ||= d.seen; if (d.save) game.stored = d.save; game.store(); return true; }
-function restore() { const d = read(game.key), s = obj(d.story); game.endings = words(d.ends).filter(e => ENDS.includes(e)); game.found = words(d.found).filter(k => CLUES[k]); game.last = d.last; game.reach = whole(d.reach, LAST); game.seen = !!d.seen; game.stored = is(d.story) ? { ...like(fresh(), s), told: whole(s.told ?? 2, 2), chapter: whole(s.chapter, LAST), cp: typeof s.cp === 'string' ? s.cp : null } : null; game.save = null; game.settings.pace ??= 1; }
+function restore() { const d = read(game.key), s = obj(d.story); game.endings = words(d.ends).filter(e => ENDS.includes(e)); game.found = words(d.found).filter(k => CLUES[k]); game.last = d.last; game.reach = whole(d.reach, LAST); game.seen = !!d.seen; game.stored = is(d.story) ? { ...like(fresh(), s), told: whole(s.told ?? 2, 2), chapter: whole(s.chapter, LAST), did: words(s.did), cp: typeof s.cp === 'string' ? s.cp : null } : null; game.save = null; game.settings.pace ??= 1; }
 
 const O = game.settings, step = (k, l) => ({ value: () => l.find(q => q[0] === O[k])?.[1] ?? l[0][1], change: d => { const i = Math.max(0, l.findIndex(q => q[0] === O[k])); O[k] = l[(i + d + l.length) % l.length][0]; game.apply(); game.store(); } });
 const level = k => ({ value: () => Math.round(O[k] * 100) + '%', change: d => { O[k] = +((O[k] + d * 0.1 + 1.1) % 1.1).toFixed(1); game.apply(); game.store(); } });
@@ -32,8 +32,8 @@ async function codes(top) {
 
 game.pause = async () => {
   const v = game.view; if (game.paused || !v?.pausable) return; game.paused = true; const mode = input.mode, keep = ui.wait, nav = ui.nav; input.setMode('menu'); ui.nav = null; let out = false;
-  const L = [['back', 'Back to the game'], ...(game.save ? [['know', 'What you know']] : []), ['how', 'How to play'], ['opt', 'Options'], ...(game.save ? [['code', 'Save code']] : []), ['quit', game.save ? 'Save and quit to the title' : 'Quit to the title']];
-  for (;;) { const k = L[await ui.menu('Paused', [], L.map(l => l[1]), { panel: true, back: true })]?.[0]; if (k === 'know') await know(); else if (k === 'how') await how(); else if (k === 'opt') await options(); else if (k === 'code') await codes(false); else { out = k === 'quit'; break; } }
+  const L = [['back', 'Back to the game'], ...(game.save ? [['know', 'What you know'], ['why', GOING.label]] : []), ['how', 'How to play'], ['opt', 'Options'], ...(game.save ? [['code', 'Save code']] : []), ['quit', game.save ? 'Save and quit to the title' : 'Quit to the title']];
+  for (;;) { const k = L[await ui.menu('Paused', [], L.map(l => l[1]), { panel: true, back: true })]?.[0]; if (k === 'know') await know(); else if (k === 'why') await ui.menu(GOING.label, GOING.lines('Win your fights, and stay alive until Saturday. If you die, they\u2019ll shoot Sam as well. Listen to what the others tell you, because it might help you to save Sam.'), ['Back'], { panel: true, back: true }); else if (k === 'how') await how(); else if (k === 'opt') await options(); else if (k === 'code') await codes(false); else { out = k === 'quit'; break; } }
   game.paused = false; ui.wait = keep; ui.nav = nav; input.setMode(mode); if (out) quit();
 };
 const start = async (save, go = run) => { audio.start(); game.save = save; await game.fadeTo(0, 0.9); ui.nocard(); audio.beds({}, 1); await go(); };

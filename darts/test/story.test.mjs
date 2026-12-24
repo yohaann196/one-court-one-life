@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { serveLast, CLUES, CHAPTERS, ENDS, LAST, fresh, encode, decode } from '../src/state.js';
 import * as W from '../src/words.js';
+import * as X from '../src/explore.js';
 import { CAST, SEATS, SKILL, LEFT, VOICE } from '../src/cast.js';
 import { credits, MUSIC } from '../src/credits.js';
 
 const src = n => readFileSync(new URL(`../src/${n}.js`, import.meta.url), 'utf8'), code = ['story', 'endings', 'scenes', 'match'].map(src).join('\n');
 const strings = (v, out = []) => { if (typeof v === 'string') out.push(v); else if (typeof v === 'function') { strings(v(true), out); strings(v(false), out); } else if (v && typeof v === 'object') Object.values(v).forEach(x => strings(x, out)); return out; };
-const said = [...strings({ ...W }), ...[...code.matchAll(/'((?:You|Maureen|Marcus|Colin|Rob|Jean|Katie|Gemma|Len|Anita): (?:[^'\\]|\\.)*)'/g)].map(m => JSON.parse('"' + m[1].replace(/"/g, '\\"') + '"'))];
+const said = [...strings({ ...W, X: { ...X } }), ...[...code.matchAll(/'((?:You|Maureen|Marcus|Colin|Rob|Jean|Katie|Gemma|Len|Anita): (?:[^'\\]|\\.)*)'/g)].map(m => JSON.parse('"' + m[1].replace(/"/g, '\\"') + '"'))];
 
 test('a save code brings everything back', () => {
   for (const [endings, found, chapter, promise, seen] of [[[], [], 0, 2, false], [ENDS, Object.keys(CLUES), LAST, 0, true], [['bust', 'checkout'], ['car', 'barn'], 3, 1, true]]) {
@@ -39,7 +40,7 @@ test('everybody is somewhere', () => {
 test('the other games are only borrowed from, and nobody dead turns up', () => {
   assert.deepEqual(Object.keys(W.PAPER.news).sort(), ['ends', 'let', 'none', 'retired', 'return', 'serve', 'walkover']);
   for (const [id, n] of Object.entries(W.PAPER.news)) { const t = n.says.join(' '); assert.ok(n.head.length <= 3 && n.head.every(l => l.length <= 16)); assert.ok(t.includes('Lorna Fenwick') && t.includes('Nethersea'), id); assert.equal(t.includes('the building was empty'), id !== 'let', id); } // the truth always gets out, but only LET puts a stop to it
-  for (const f of ['story', 'endings', 'scenes', 'match', 'main', 'cast', 'words', 'credits', 'state']) assert.doesNotMatch(src(f), /Billie|one-court-one-life-3/, f);
+  for (const f of ['story', 'endings', 'scenes', 'match', 'main', 'cast', 'words', 'explore', 'credits', 'state']) assert.doesNotMatch(src(f), /Billie|one-court-one-life-3/, f);
   for (const k of ['good', 'mine', 'bad']) assert.ok(W.LINES.Katie[k].length); assert.ok(SKILL.Katie < SKILL.Marcus && SKILL.Katie > SKILL.Jean && CAST.Katie.flight);
   const after = d => { globalThis.localStorage = { getItem: () => typeof d === 'string' ? d : JSON.stringify(d) }; return serveLast(); };
   assert.equal(after('{broken'), 'none'); assert.equal(after({ endings: ['serve', 'let'] }), 'let'); assert.equal(after({ endings: ['serve', 'let'], last: 'serve' }), 'serve'); assert.equal(after({ endings: [] }), 'none'); delete globalThis.localStorage; assert.equal(serveLast(), 'none');

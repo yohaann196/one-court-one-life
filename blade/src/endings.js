@@ -1,4 +1,5 @@
 // Four ways it can end. Each one says what happened, in plain words, and then why it is called that.
+import { STILL } from '../../engine/order.js';
 import { game } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
 import { audio } from '../../engine/audio/audio.js';
@@ -16,7 +17,7 @@ import { taps, padlock, clash, stab, drop } from './sounds.js';
 export const list = () => ENDS.map((id, i) => game.endings.includes(id) ? `<b>${i + 1}. ${ENDINGS[id].title}</b>` : `${i + 1}. Not seen yet. <i>${ENDINGS[id].hint}</i>`);
 async function ending(id) {
   const E = ENDINGS[id], total = ENDS.length, keep = { told: S().told }; game.endings = [...game.endings.filter(e => e !== id), id]; game.last = id; game.reach = ENDS.length + 1; game.save = game.stored = null; game.store(); ui.clear(); await game.show(blank(), 'menu'); audio.beds({}, 1); audio.tension(1); audio.music('credits', { fade: 3, once: true });
-  await alive(ui.ending({ n: ENDS.indexOf(id) + 1, total, title: E.title, happened: E.happened, term: E.term })); await wait(0.4); await alive(ui.credits(credits(id))); const n = game.endings.length;
+  await alive(ui.ending({ n: ENDS.indexOf(id) + 1, total, title: E.title, happened: E.happened, term: E.term, more: STILL })); await wait(0.4); await alive(ui.credits(credits(id))); const n = game.endings.length;
   const opts = [['Go back to the last fight', { ...fresh(), ...keep, chapter: 5 }], ...(game.found.includes('clip') ? [] : [['Go back and talk to Omar', { ...fresh(), ...keep, chapter: 3 }]]), ['Go back to the last night', { ...fresh(), ...keep, chapter: 4 }], ['Finish', null]], k = await alive(ui.menu(n === total ? 'You have seen every ending' : `You have seen ${n} of the ${total} endings`, [...list(), n === total ? 'Thank you for playing.' : 'You don\u2019t have to play the whole game again to see the others.'], opts.map(o => o[0]), { panel: true })); game.next = opts[k][1]; audio.music(null, { fade: 3 }); throw QUIT;
 }
 // The church hall again, a while later

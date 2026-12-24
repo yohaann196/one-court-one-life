@@ -11,11 +11,11 @@ export const CLUES = {
   alive: 'Grace could still see Dev moving on her screen, after he was dead.',
   shoes: 'Omar bought his daughter Layla a pair of yellow trainers for her birthday. She wears them every day.',
   pairs: 'They took people who love each other, and put one of them on each side of the pool. Everybody is fighting to save somebody who is already out there.',
-  clip: 'You can open the padlock on your mask with the hair clip that Omar gave you.',
+  clip: 'You can open the padlock on your mask with a hair clip. Push it in, and turn it to the left.',
   loop: 'The video of Sam in the chair was filmed before the first fight. It keeps starting again.',
   sam: 'Sam always taps the floor twice before a fight. The last person on the other side does the same thing. It\u2019s Sam.',
 };
-export const fresh = () => ({ chapter: 0, told: 2, cp: null });
+export const fresh = () => ({ chapter: 0, told: 2, cp: null, at: '', did: [] }); // at: which part of the chapter. did: what you have already looked at
 const A = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', IDS = Object.keys(CLUES), FIELDS = [['v', 2], ['seen', 1], ['has', 1], ['chapter', 3], ['reach', 3], ['told', 2], ['endings', 4], ['found', 8], ['pad', 1]]; // 25 bits, then 10 to catch typing mistakes
 const sum = bits => { let h = 11; for (const c of 'POOL' + bits) h = (h * 31 + c.charCodeAt(0)) % 1021; return h.toString(2).padStart(10, '0'); };
 const mask = (all, some) => all.reduce((m, k, i) => m | (some.includes(k) ? 1 << i : 0), 0), unmask = (all, m) => all.filter((_, i) => m >> i & 1);

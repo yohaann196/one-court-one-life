@@ -54,6 +54,7 @@ export const ui = {
   },
   // ---- a list. items: strings or {label, value, off, change(dir)}. Resolves with the index, or -1 on back.
   list(ul, items, { back = false, start = 0 } = {}) {
+    if (document.pointerLockElement) document.exitPointerLock(); // you need the mouse to choose
     return new Promise(res => {
       let at = start; const draw = () => { ul.replaceChildren(...items.map((it, i) => { const o = typeof it === 'string' ? { label: it } : it, li = el('li', { className: (i === at ? 'on' : '') + (o.off ? ' off' : '') }, el('span', { textContent: o.label })); if (o.value) li.append(el('span', { textContent: o.value() })); li.onpointerenter = () => { if (at !== i) { at = i; audio.ui(); [...ul.children].forEach((c, k) => c.classList.toggle('on', k === at)); } }; li.onclick = () => { at = i; pick(); }; return li; })); };
       const pick = () => { const o = items[at]; if (o.off) return; audio.ui(1); if (o.change) { o.change(1); draw(); return; } done(at); };
@@ -78,8 +79,8 @@ export const ui = {
   nocard() { $('card').hidden = true; $('cardtext').hidden = true; this.ct = null; },
 
   // ---- how it ended: which one it was, what happened, and why it is called that
-  async ending({ n, total, title, happened, term }) {
-    const c = $('ending'); this.busy = true; c.replaceChildren(el('div', {}, el('h3', { textContent: `Ending ${n} of ${total}` }), el('h1', { textContent: title }), ...happened.map(t => el('p', { textContent: t })), el('p', { className: 'term', textContent: term }), el('span', { textContent: input.touch ? 'Tap to continue' : 'Press any key to continue' }))); c.hidden = false; c.onclick = () => this.act();
+  async ending({ n, total, title, happened, term, more }) {
+    const c = $('ending'); this.busy = true; c.replaceChildren(el('div', {}, el('h3', { textContent: `Ending ${n} of ${total}` }), el('h1', { textContent: title }), ...happened.map(t => el('p', { textContent: t })), el('p', { className: 'term', textContent: term }), ...(more ? [el('p', { className: 'more', textContent: more })] : []), el('span', { textContent: input.touch ? 'Tap to continue' : 'Press any key to continue' }))); c.hidden = false; c.onclick = () => this.act();
     await new Promise(r => setTimeout(r, 1500)); await new Promise(r => { this.wait = r; }); c.hidden = true; this.busy = false;
   },
 

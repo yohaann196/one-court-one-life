@@ -1,0 +1,48 @@
+// Under the pub: barrels, jars, a fuse box, and a long thin cardboard box. All the light there is comes from your torch.
+import { THREE, dispose, Env, mat } from '../../engine/gfx/core.js';
+import { Builder } from '../../engine/gfx/build.js';
+import { T, boardTex, srand, rnd, signTex } from '../../engine/gfx/textures.js';
+import { Gore } from '../../engine/gfx/gore.js';
+import { audio } from '../../engine/audio/audio.js';
+import { ui } from '../../engine/ui.js';
+import { VOICE } from './cast.js';
+
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export class Cellar {
+  constructor() {
+    this.scene = new THREE.Scene(); this.mode = 'walk'; this.t = 0; this.cast = {}; this.pausable = true; this.cam = new THREE.PerspectiveCamera(64, 1, 0.04, 40); this.grade = { sat: 0.85, shadow: [0.008, 0.006, 0.01], high: [1.06, 1, 0.88], vig: 1, grain: 0.07 }; const env = this.env = new Env({ up: 0x14130f, down: 0x0e0c0a, fog: 0x050403, near: 3, far: 15 }); this.scene.background = env.u.uFog.value; srand(29);
+    const B = this.B = new Builder(this.scene), M = new Proxy({}, { get: (t, k) => t[k] ||= mat(env, { map: T[k]() }) }), X = 4.2, Z0 = -5.2, Z1 = 5.2, H = 2.25, S = this.solids = B.solids, tint = c => mat(env, { tint: c });
+    B.floor(M.concrete, -X, Z0, X, Z1, 0, { u: 6, v: 8, sub: 0.45, col: [0.8, 0.72, 0.66] }); B.ceil(M.boards, -X, Z0, X, Z1, H, { u: 5, v: 6, sub: 0.6, col: [0.6, 0.46, 0.36] }); for (const [a, b, c, d] of [[X, Z1, -X, Z1], [-X, Z1, -X, Z0], [X, Z0, X, Z1], [-X, Z0, X, Z0]]) { const l = Math.hypot(c - a, d - b); B.wall(M.brick, a, b, c, d, 0, H, { u: l / 1.3, v: H / 1.3, sub: 0.4, col: [0.95, 0.7, 0.58] }); }
+    S.push({ x0: -X - 1, z0: Z0 - 1, x1: X + 1, z1: Z0 }, { x0: -X - 1, z0: Z1, x1: X + 1, z1: Z1 + 1 }, { x0: -X - 1, z0: Z0, x1: -X, z1: Z1 }, { x0: X, z0: Z0, x1: X + 1, z1: Z1 }); for (const z of [-3.4, -1.1, 1.2, 3.5]) B.box(M.wood, 0, H - 0.2, z, X * 2, 0.2, 0.2, { col: [0.5, 0.36, 0.26], sub: 0.6 });
+    for (let i = 0; i < 6; i++) B.box(M.wood, 0, 0, Z1 - 0.12 - i * 0.24, 1.1, (6 - i) * 0.22, 0.24, { col: [0.75, 0.52, 0.38] }); S.push({ x0: -0.6, z0: Z1 - 1.5, x1: 0.6, z1: Z1 }); // the stairs
+    // two walls to walk round, with an arch at the end of each one
+    for (const [x0, x1, z] of [[-X, 1.3, 1.4], [-1.5, X, -1.9]]) { const l = x1 - x0; B.box(M.brick, (x0 + x1) / 2, 0, z, l, H, 0.3, { col: [0.86, 0.62, 0.5], scale: 1.3, sub: 0.45, solid: 1 }); }
+    const barrel = (x, z, y = 0, lie = 0) => { const q = new THREE.Group(), b = new Builder(q), R = [[0, 0.24], [0.12, 0.29], [0.35, 0.32], [0.58, 0.29], [0.7, 0.24]], n = 9, p = ([h, r], i) => { const a = i / n * 6.2832; return [Math.sin(a) * r, h, Math.cos(a) * r]; }; for (let j = 0; j < 4; j++) for (let i = 0; i < n; i++) b.quad(M.wood, p(R[j], i), p(R[j], i + 1), p(R[j + 1], i + 1), p(R[j + 1], i), { u: 0.3, col: j === 0 || j === 3 ? [0.42, 0.4, 0.4] : i % 2 ? [0.9, 0.62, 0.42] : [0.78, 0.52, 0.35] }); for (let i = 0; i < n; i++) b.quad(M.wood, p(R[4], i), p(R[4], i + 1), [0, 0.68, 0], [0, 0.68, 0], { col: [0.6, 0.42, 0.3] }); b.done(); q.position.set(x, y, z); if (lie) { q.rotation.z = Math.PI / 2; q.position.y += 0.31; } this.scene.add(q); if (!y) S.push({ x0: x - (lie ? 0.72 : 0.33), z0: z - 0.33, x1: x + 0.33, z1: z + 0.33 }); };
+    for (const [x, z, y, l] of [[3.7, 4.6], [3.0, 4.7], [3.8, 3.9], [3.6, 4.4, 0.7], [-3.7, 4.6], [-3.0, 4.7], [3.75, -1.35], [3.05, -1.3], [-3.75, -1.45], [-3.7, 0.9], [-3.0, 0.95], [-3.3, 0.9, 0.7]]) barrel(x, z, y, l);
+    // shelves of jars, by the first arch
+    for (const [x, z, l, ry] of [[X - 0.22, 0.6, 2.6], [X - 0.22, -3.6, 2.4]]) { for (const y of [0.35, 0.95, 1.5]) B.box(M.wood, x, y, z, 0.4, 0.04, l, { col: [0.7, 0.5, 0.36], sub: 0.5 }); for (const s of [-1, 1]) B.box(M.wood, x, 0, z + s * l / 2, 0.4, 1.8, 0.05, { col: [0.6, 0.42, 0.3] }); S.push({ x0: x - 0.22, z0: z - l / 2, x1: X, z1: z + l / 2 }); void ry; for (const y of [0.39, 0.99, 1.54]) for (let i = 0; i < l / 0.19 - 1; i++) { if (z > 0 && y > 0.9 && y < 1.2 && i > 5 && i < 8) continue; const h = rnd(0.12, 0.22), w = z > 0 ? 0.11 : 0.05; B.box(tint([0x6a7a40, 0xa06a30, 0x7a3028, 0xb0a070, 0x40604a][rnd(5) | 0]), x + rnd(-0.06, 0.06), y, z - l / 2 + 0.16 + i * 0.19, w, h, w); if (z > 0) B.box(M.metal, x, y + h, z - l / 2 + 0.16 + i * 0.19, 0, 0, 0); } }
+    this.spoons = [...Array(14)].map((_, i) => { B.box(M.wood, -X + 0.03, 1.35 + (i % 2) * 0.34, -4.6 + (i >> 1) * 0.16 * 2, 0.02, 0.24, 0.035, { col: [1.1, 0.8, 0.55] }); B.box(M.wood, -X + 0.03, 1.57 + (i % 2) * 0.34, -4.6 + (i >> 1) * 0.16 * 2, 0.03, 0.09, 0.075, { col: [1.1, 0.8, 0.55] }); return 0; }); B.box(M.wood, -X + 0.06, 1.3, -3.6, 0.1, 0.03, 2.4, { col: [0.6, 0.42, 0.3] }); B.box(M.wood, -X + 0.06, 1.64, -3.6, 0.1, 0.03, 2.4, { col: [0.6, 0.42, 0.3] });
+    // a workbench with a toolbox on it
+    B.box(M.wood, -3.55, 0.84, 2.6, 1.0, 0.07, 1.8, { col: [0.75, 0.55, 0.4], sub: 0.5 }); for (const s of [-1, 1]) B.box(M.wood, -3.55, 0, 2.6 + s * 0.75, 0.9, 0.84, 0.08, { col: [0.6, 0.42, 0.3] }); S.push({ x0: -X, z0: 1.7, x1: -3.02, z1: 3.5 }); B.box(tint(0xa83028), -3.45, 0.91, 2.35, 0.3, 0.2, 0.5); B.box(M.metal, -3.45, 1.11, 2.35, 0.04, 0.06, 0.3); for (let i = 0; i < 5; i++) B.box(M.metal, -X + 0.04, 1.35, 2.0 + i * 0.26, 0.02, 0.16 + i % 3 * 0.06, 0.05, { col: [0.9, 0.9, 1] });
+    // the long box, and the letter that came with it
+    B.box(tint(0x8a6a44), -2.9, 0, -4.6, 1.3, 0.16, 0.34); B.box(tint(0x26282c), -2.9, 0.161, -4.6, 1.16, 0.004, 0.24); B.box(tint(0x57595e), -2.86, 0.166, -4.6, 0.9, 0.003, 0.05); B.box(tint(0x57595e), -3.36, 0.166, -4.56, 0.3, 0.003, 0.11); B.box(tint(0x9a7a50), -2.9, 0.0, -4.24, 1.3, 0.03, 0.34); S.push({ x0: -3.6, z0: -4.8, x1: -2.2, z1: -4.1 });
+    B.box(M.wood, -0.9, 0, -4.7, 0.5, 0.62, 0.5, { col: [0.8, 0.56, 0.4], solid: 1 }); this.page = this.panel(boardTex(48, 64, (x, W, h) => { x.fillStyle = '#ece4cc'; x.fillRect(0, 0, W, h); x.fillStyle = '#4a4238'; for (let i = 0; i < 9; i++) x.fillRect(6, 8 + i * 6, 34 - (i * 7 % 13), 2); }), -0.9, 0.632, -4.68, 0.22, 0.3, 0, { glow: 0x14120c }); this.page.rotation.set(-Math.PI / 2, 0, 0.3);
+    // Katie's box
+    B.box(tint(0x9a7c54), 1.1, 0, -4.7, 0.7, 0.46, 0.5, { solid: 1 }); this.panel(signTex('KATIE', { w: 96, h: 32, size: 16, weight: 2, bg: '#9a7c54', fg: '#2a1c14', border: false }), 1.1, 0.24, -4.445, 0.5, 0.17); B.box(tint(0xb8303a), 0.95, 0.46, -4.7, 0.2, 0.1, 0.28); B.box(tint(0x3a5a8a), 1.24, 0.46, -4.72, 0.24, 0.05, 0.3);
+    // the fuse box, and the trapdoor for the barrels
+    B.box(M.metal, X - 0.07, 1.15, -2.2 - 0.05, 0.12, 0, 0); this.panel(signTex('DANGER', { w: 96, h: 32, size: 13, weight: 2, bg: '#d8b020', fg: '#1a1814' }), 2.6, 1.93, Z0 + 0.02, 0.44, 0.15, 0, { glow: 0x141208 }); B.box(M.metal, 2.6, 1.2, Z0 + 0.06, 0.62, 0.62, 0.12, { col: [0.7, 0.74, 0.78] }); this.led = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.2, 0.05), mat(env, { vc: false, tint: 0x181614 })); m.position.set(2.42 + i * 0.18, 1.5, Z0 + 0.14); this.scene.add(m); return m; });
+    B.box(M.wood, 2.4, H - 0.03, 3.0, 1.3, 0.04, 1.3, { col: [0.85, 0.62, 0.44], sub: 0.4 }); for (const x of [1.95, 2.85]) B.box(M.metal, x, H - 0.06, 3.0, 0.05, 0.03, 1.3); this.lamps = [[0, 4, 1.2], [0, -0.3, 1.4], [0, -3.6, 1.4]].map(([x, z, p]) => { B.box(M.metal, x, H - 0.12, z, 0.02, 0.12, 0.02); const b = new THREE.Mesh(new THREE.OctahedronGeometry(0.05), mat(env, { vc: false, unlit: true, tint: 0x2a261c })); b.position.set(x, H - 0.16, z); this.scene.add(b); const l = env.light(x, H - 0.3, z, 0xffd090, p, 5.5); l.on = 0; l.b = b; return l; });
+    this.rat = new THREE.Group(); const r = new Builder(this.rat), fur = tint(0x3a322c); r.box(fur, 0, 0.02, 0, 0.07, 0.07, 0.16); r.box(fur, 0, 0.03, 0.1, 0.045, 0.045, 0.07); r.box(tint(0x8a6a5c), 0, 0.03, -0.17, 0.012, 0.012, 0.2); r.done(); this.rat.visible = false; this.scene.add(this.rat); B.done(); this.gore = new Gore(env, this.scene, [], 1);
+    this.torch = [env.light(0, 1, 0, 0xfff0d0, 1.5, 3.2), env.light(0, 1, 0, 0xfff0d0, 1.7, 4.2), env.light(0, 1, 0, 0xffe8c0, 0.35, 2)]; audio.space('shed'); audio.beds({ drone: 0.2, wind: 0.08 });
+  }
+  panel(tex, x, y, z, w, h, ry = 0, o = {}) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat(this.env, { map: tex, vc: false, ...o })); m.position.set(x, y, z); m.rotation.y = ry; this.scene.add(m); return m; }
+  fuse(i) { this.led[i].material.uniforms.uTint.value.setHex(0xe8e0c8, THREE.LinearSRGBColorSpace); }
+  lit() { for (const l of this.lamps) { l.on = 1; l.b.material.uniforms.uTint.value.setHex(0xffe8b0, THREE.LinearSRGBColorSpace); } }
+  run(x, z) { this.rat.visible = true; this.ra = { x, z, t: 0 }; } // out from behind the barrels, and away
+  say(P, who, text) { const s = 1.1 + text.length * 0.052, v = VOICE[who]; let n = 0; const g = () => { if (n++ < Math.min(26, text.length / 3) && !this.dead) { audio.blip(v * 0.98); setTimeout(g, 70); } }; if (v) g(); ui.sub(text, { who, ms: s * 1000 }); return s; }
+  update(dt, f) {
+    this.t += dt; const c = this.cam; if (this.feet) this.feet.update(dt, f, c); if (this.ra) { const r = this.ra; r.t += dt; this.rat.position.set(r.x - r.t * 3.2, 0, r.z + Math.sin(r.t * 9) * 0.08); this.rat.rotation.y = -Math.PI / 2; if (r.t > 1.4) { this.ra = null; this.rat.visible = false; } }
+    const d = V3(0, 0, -1).applyQuaternion(c.quaternion), k = Math.sin(this.t * 3.1) + Math.sin(this.t * 7.7) > 1.86 ? 0.45 : 1; this.torch.forEach((l, i) => { l.pos.copy(c.position).addScaledVector(d, [1.1, 2.6, 0.2][i]); l.pos.y = Math.min(2.0, Math.max(0.25, l.pos.y)); l.on = k; }); this.env.sync();
+  }
+  dispose() { this.dead = true; dispose(this.scene); }
+}

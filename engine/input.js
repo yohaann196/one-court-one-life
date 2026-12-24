@@ -15,7 +15,7 @@ class Input {
     addEventListener('pointerdown', () => { this.ptr = true; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { this.ptr = false; });
     cv.addEventListener('mousedown', e => {
       if (this.touch) return;
-      if (this.mode === 'walk') { if (!document.pointerLockElement) { this.drag = [e.clientX, e.clientY]; try { cv.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ } } else if (e.button === 0) this.q.push('act'); }
+      if (this.mode === 'walk') { if (!document.pointerLockElement && !document.getElementById('prompt')?.hidden) this.q.push('act'); else if (!document.pointerLockElement) { this.drag = [e.clientX, e.clientY]; try { cv.requestPointerLock()?.catch?.(() => {}); } catch { /* dragging still works */ } } else if (e.button === 0) this.q.push('act'); }
     });
     addEventListener('mouseup', () => { this.drag = null; });
     addEventListener('contextmenu', e => e.preventDefault());

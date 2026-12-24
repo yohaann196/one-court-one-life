@@ -6,10 +6,10 @@ import { makeGun } from '../../engine/gfx/gun.js';
 
 export const REACH = 0.86; // from the hand to the point
 // The hand is at the origin, and the blade runs along +z.
-export function sword(env, { plastic = false, col } = {}) {
+export function sword(env, { plastic = false, col, pole = false } = {}) {
   const g = new THREE.Group(), B = new Builder(g), st = plastic ? mat(env, { tint: col || 0xe8c83a }) : mat(env, { map: T.metal(), tint: 0xe2e8f2, glow: 0x34383e }), gd = mat(env, plastic ? { tint: 0xd84a34 } : { map: T.metal(), tint: 0xb8bcc4, glow: 0x141618, double: true }), gr = mat(env, { tint: 0x241c1a });
   const w0 = plastic ? 0.011 : 0.0062, w1 = plastic ? 0.009 : 0.0028, p = (x, y, z) => [x, y, z]; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, b = a + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), d = Math.cos(b), e = Math.sin(b); B.quad(st, p(c * w0, s * w0, 0.03), p(d * w0, e * w0, 0.03), p(d * w1, e * w1, REACH), p(c * w1, s * w1, REACH), { col: i % 2 ? [1, 1, 1] : [0.72, 0.75, 0.8] }); }
-  const n = 9, ring = (z, r, k) => { const a = k / n * 6.2832; return [Math.cos(a) * r, Math.sin(a) * r, z]; }; for (let k = 0; k < n; k++) { B.quad(gd, ring(0.05, 0.012, k), ring(0.05, 0.012, k + 1), ring(0.012, 0.058, k + 1), ring(0.012, 0.058, k), { col: k % 2 ? [1, 1, 1] : [0.8, 0.8, 0.82] }); } B.box(gr, 0, -0.011, -0.05, 0.022, 0.022, 0.12); B.box(gd, 0, -0.014, -0.118, 0.028, 0.028, 0.02); B.done(); return g;
+  const n = 9, ring = (z, r, k) => { const a = k / n * 6.2832; return [Math.cos(a) * r, Math.sin(a) * r, z]; }; if (!pole) for (let k = 0; k < n; k++) { B.quad(gd, ring(0.05, 0.012, k), ring(0.05, 0.012, k + 1), ring(0.012, 0.058, k + 1), ring(0.012, 0.058, k), { col: k % 2 ? [1, 1, 1] : [0.8, 0.8, 0.82] }); } B.box(gr, 0, -0.011, -0.05, 0.022, 0.022, 0.12); B.box(gd, 0, -0.014, -0.118, 0.028, 0.028, 0.02); B.done(); return g;
 }
 let thin; const wires = () => thin ||= (() => { const [c, x] = canvas(32, 32); x.clearRect(0, 0, 32, 32); x.fillStyle = '#39443f'; for (let i = 0; i < 32; i += 8) { x.fillRect(i, 0, 1.3, 32); x.fillRect(0, i, 32, 1.3); } const t = toTex(c); t.keep = true; return t; })();
 // You can see in through the wire when you are close. Out on the bridge the lights are too bright.

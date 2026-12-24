@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { serveLast, dartLast, CLUES, CHAPTERS, ENDS, LAST, fresh, encode, decode } from '../src/state.js';
 import * as W from '../src/words.js';
+import * as X from '../src/explore.js';
 import { CAST, VOICE, PAIRS, FIGHTS, dead } from '../src/cast.js';
 import { credits, MUSIC } from '../src/credits.js';
 
 const src = n => readFileSync(new URL(`../src/${n}.js`, import.meta.url), 'utf8'), code = ['story', 'endings', 'scenes'].map(src).join('\n');
 const strings = (v, out = []) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(x => strings(x, out)); return out; };
-const said = strings({ ...W });
+const said = strings({ ...W, X: { ...X } });
 
 test('a save code brings everything back', () => {
   for (const [endings, found, chapter, told, seen] of [[[], [], 0, 2, false], [ENDS, Object.keys(CLUES), LAST, 0, true], [['feint'], ['clip', 'sam'], 3, 1, true]]) {
@@ -36,7 +37,7 @@ test('everybody is fighting somebody for somebody, and only one person is ever l
   const gone = new Set(); for (const [w, l] of FIGHTS) { assert.ok(!gone.has(w) && !gone.has(l), `${w} and ${l}`); assert.notEqual(CAST[w].side, CAST[l].side); gone.add(l); } assert.deepEqual(P.filter(n => !gone.has(n)).sort(), ['Sam', 'You']); assert.equal(dead(6).length, 6); assert.ok(MUSIC.length);
 });
 test('the other two games are only borrowed from', () => {
-  for (const f of ['story', 'endings', 'scenes', 'places', 'main', 'words']) assert.ok(!/one-court-one-life-3|one-dart-one-life-1/.test(src(f)), f); assert.ok(!src('state').includes('setItem'));
+  for (const f of ['story', 'endings', 'scenes', 'places', 'main', 'words', 'explore']) assert.ok(!/one-court-one-life-3|one-dart-one-life-1/.test(src(f)), f); assert.ok(!src('state').includes('setItem'));
   for (const id of ['checkout', 'bullseye', 'wrongbed', 'bust', 'gameshot', 'none']) assert.ok(W.BOARD.pub[id]);
   globalThis.localStorage = { getItem: () => '{broken' }; assert.equal(serveLast(), 'none'); globalThis.localStorage = { getItem: k => JSON.stringify(k.includes('dart') ? { ends: ['bust', 'checkout'], last: 'bust' } : { endings: ['serve', 'let'] }) }; assert.equal(serveLast(), 'let'); assert.equal(dartLast(), 'bust'); delete globalThis.localStorage; assert.equal(dartLast(), 'none');
 });

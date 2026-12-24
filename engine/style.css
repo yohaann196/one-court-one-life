@@ -98,6 +98,7 @@ body.rally #sub { bottom: auto; top: calc(var(--u)*47); }
 #ending h1 { font: inherit; font-size: calc(var(--u)*40); line-height: 1; margin: calc(var(--u)*4) 0 calc(var(--u)*14); color: var(--bone); }
 #ending p { margin: 0 0 calc(var(--u)*7); line-height: 1.35; text-wrap: pretty; }
 #ending .term { color: var(--dim); margin-top: calc(var(--u)*14); }
+#ending .more { color: var(--bone); margin-top: calc(var(--u)*14); padding-top: calc(var(--u)*12); border-top: 1px solid #4a4640; }
 #ending span { color: var(--yel); display: block; margin-top: calc(var(--u)*16); }
 @keyframes rise { from { opacity: 0; } }
 #menu .code { font-size: calc(var(--u)*18); color: var(--yel); user-select: text; -webkit-user-select: text; }

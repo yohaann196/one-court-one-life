@@ -13,7 +13,7 @@ export const CAST = {
 };
 // What Sam wears to the club
 export const HOME = { shirt: 0x35506e, shorts: 0x2a2c34, trousers: 0x2a2c34, glove: 0 };
-export const VOICE = { Sam: 1.3, Grace: 1.5, Dev: 0.95, Omar: 0.82, Layla: 1.65, Finn: 1.15, Luke: 1, Guard: 0.78, Announcer: 1.45, You: 1.2 };
+export const VOICE = { Sam: 1.3, Grace: 1.5, Dev: 0.95, Omar: 0.82, Layla: 1.65, Finn: 1.15, Luke: 1, Guard: 0.78, Announcer: 1.45, Telephone: 0.74, You: 1.2 };
 // Who they were fighting for, which is also who they were fighting
 export const PAIRS = { Sam: 'You', Dev: 'Grace', Layla: 'Omar', Luke: 'Finn', You: 'Sam', Grace: 'Dev', Omar: 'Layla', Finn: 'Luke' };
 // Every fight, in order: who won, and who died

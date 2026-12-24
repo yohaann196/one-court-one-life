@@ -55,7 +55,7 @@ export const DEV = {
   photo: ['There\u2019s a photo in his pocket. It\u2019s him and a woman, laughing on a beach.', 'Grace is in your changing room.'],
 };
 export const FINN = {
-  back: ['Finn: You\u2019re alive! What was it like?', 'Finn: No. Don\u2019t tell me.', 'Announcer: Number Four, please come to the pool.', 'Finn: That\u2019s me.', 'Finn: I\u2019ve never even held a sword. My brother Luke\u2019s good at this sort of thing. He\u2019s good at everything.', 'Finn: He brought me up, after our mum died. He was only eighteen.', 'Finn: Can you keep this photo of him for me? I don\u2019t want to get blood on it.', 'Finn: If I don\u2019t come back, will somebody tell him that I tried?'],
+  back: ['Finn: You\u2019re alive! What was it like?', 'Finn: No. Don\u2019t tell me.', 'Announcer: Number Four, please come to the pool.', 'Finn: That\u2019s me.', 'Finn: I\u2019d never even held a sword until today. My brother Luke\u2019s good at this sort of thing. He\u2019s good at everything.', 'Finn: He brought me up, after our mum died. He was only eighteen.', 'Finn: Can you keep this photo of him for me? I don\u2019t want to get blood on it.', 'Finn: If I don\u2019t come back, will somebody tell him that I tried?'],
   tap: 'Through the wall, you hear somebody tap the floor twice.', lost: ['Announcer: Number Four has lost.', 'Grace: He was nearly the same age as my students.'],
 };
 export const ROOM = {

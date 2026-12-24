@@ -2,7 +2,7 @@
 import { game } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
 import { audio } from '../../engine/audio/audio.js';
-import { input, wait, choice, fade, speak, alive } from '../../engine/stage.js';
+import { input, wait, choice, fade, speak, alive, talk } from '../../engine/stage.js';
 import { clamp } from '../../engine/gfx/core.js';
 import { score, spot, wall, TARGET, LEGS } from './board.js';
 import { theirs } from './hand.js';
@@ -11,6 +11,7 @@ import { V3, HAND } from './view.js';
 import { thunk, glass } from './sounds.js';
 import { CAST, SKILL } from './cast.js';
 import { LINES, ROB, PAST } from './words.js';
+import { DRILL } from './explore.js';
 
 const pick = a => a[Math.random() * a.length | 0];
 const HOLD = () => input.touch ? 'Hold [Hold] to steady your hand, and let go to throw.' : 'Hold the [mouse button] or [Space] to steady your hand, and let go to throw.';
@@ -24,6 +25,13 @@ export async function practice(v) {
     const [t, b] = PAST.tips[i]; ui.tip(t, i ? b : `${AIMING()} ${b} ${HOLD()}`);
     const p = await alive(v.throwing()), s = score(p.x, p.y - BY); best = Math.max(best, s.pts); await wait(0.25); ui.sub(s.label + '.', { ms: 1500 }); if (s.pts >= 25) v.far?.setMood('laugh'); await wait(1.1); v.far?.setMood('smile');
   } ui.tip(null); v.pull(); return best;
+}
+
+// Five darts at a chalk circle. Two hits or more, and your hand is steadier in the next match
+export async function drill(v, who, D, { r = 0.1, spots = [[0.55, 1.95], [-0.5, 1.5], [0.6, 1.35], [-0.6, 2.0], [0.0, 1.25]], again = false } = {}) {
+  v.pose = {}; v.snap = true; v.zoom = 24; v.hand.nerves = 0.24; let n = 0; await wait(0.3); ui.tip(DRILL.tip[0], `${AIMING()} ${HOLD()} ${DRILL.tip[1]}`); v.turn = false; for (let i = 0; i < 5; i++) {
+    const [x, y] = spots[n % spots.length]; v.pub.chalk({ x, y, r }); const p = await alive(v.throwing()), hit = Math.hypot(p.x - x, p.y - y) < r; await wait(0.25); if (hit) n++; const l = (hit ? D.hit : D.miss)[i % 3]; who ? v.say(v.cast[who], who, l) : ui.sub(l, { ms: 1500 }); await wait(1.2); if (i === 0) ui.tip(null);
+  } v.pub.chalk(null); v.pull(); v.zoom = 0; const good = n >= 2; if (good && game.save) { game.save.calm = 1; game.store(); } await talk(again && good ? [DRILL.steady] : [`You hit it ${['none of the five times', 'once', 'twice', 'three times', 'four times', 'every time'][n]}. ${good ? DRILL.steady : DRILL.shaky}`]); return n;
 }
 
 export class Match {

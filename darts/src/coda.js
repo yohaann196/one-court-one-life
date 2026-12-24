@@ -13,7 +13,7 @@ import { CODA } from './words.js';
 const PITCH = { 'Old lady': 1.35, 'Young man': 1.15, 'Old man': 0.72, 'Woman with pen': 1.5, 'Crying woman': 1.62 }, SEAT = { 'Old lady': 'ashby', 'Young man': 'hugo', 'Old man': 'hale', 'Woman with pen': 'marlow', 'Crying woman': 'quill' };
 const speech = (v, who, text) => { const s = 1.1 + text.length * 0.052; let n = 0; const until = v.t + s * 0.8, g = () => { if (n++ < Math.min(26, text.length / 3) && v.t < until && !v.dead) { audio.blip(PITCH[who]); setTimeout(g, 70); } }; g(); ui.sub(text, { who, ms: s * 1000 }); return s; };
 // Five people at a table, having their dinner in front of a television
-class Table {
+export class Table {
   constructor() {
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); this.mode = 'menu'; this.pausable = true; this.t = 0; this.grade = { sat: 0.9, shadow: [0.01, 0.005, 0], high: [1.05, 1, 0.9], vig: 0.95, grain: 0.06 }; const env = this.env = new Env({ up: 0x2a2420, down: 0x14100e, fog: 0x060404, near: 6, far: 20 }); this.scene.background = env.u.uFog.value; this.B = new Builder(this.scene); this.M = { metal: mat(env, { map: T.wood() }) };
     this.w = new Watchers(this, { y: 0, z: 0 }); this.B.done(); this.w.shock(); this.x = 0; this.to = 0; this.z = this.toZ = 7.5; this.cam.position.set(0, 0, 7.5);

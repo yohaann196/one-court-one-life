@@ -1,6 +1,6 @@
 import { game, DEFAULT } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
-import { ORDER } from '../../engine/order.js';
+import { ORDER, GOING, LATER } from '../../engine/order.js';
 import { input } from '../../engine/input.js';
 import { audio } from '../../engine/audio/audio.js';
 import { run, quit, exhibition, FRIENDS, Title, CHAPTERS, HOW, HOWT, list } from './story/story.js';
@@ -35,7 +35,7 @@ const from = chapter => ({ ...structuredClone(DEFAULT), name: game.name || 'ARLE
 
 game.pause = async () => {
   const v = game.view; if (game.paused || !v?.pausable) return; if (v.stop) { v.stop(); return; } game.paused = true; const mode = input.mode; input.setMode('menu'); const keep = ui.wait, nav = ui.nav; ui.nav = null; let out = false;
-  for (;;) { const s = game.save, st = s ? [`Papers found <b>${s.found.length} of ${DOC_COUNT}</b> &nbsp; Longest rally <b>${Math.max(s.best, v.sim?.longest || 0)}</b>`] : []; const k = await ui.menu('Paused', st, ['Back to the game', 'How to play', 'Options', 'Save code', 'Save and quit to the title'], { panel: true, back: true }); if (k === 1) await how(); else if (k === 2) await options(); else if (k === 3) await codes(false); else { out = k === 4; break; } }
+  for (;;) { const s = game.save, st = s ? [`Papers found <b>${s.found.length} of ${DOC_COUNT}</b> &nbsp; Longest rally <b>${Math.max(s.best, v.sim?.longest || 0)}</b>`] : []; const k = await ui.menu('Paused', st, ['Back to the game', 'How to play', 'Options', 'Save code', 'Save and quit to the title', GOING.label], { panel: true, back: true }); if (k === 5) await ui.menu(GOING.label, GOING.lines('Win four matches, and stay alive until the morning. Everybody who loses gets shot.'), ['Back'], { panel: true, back: true }); else if (k === 1) await how(); else if (k === 2) await options(); else if (k === 3) await codes(false); else { out = k === 4; break; } }
   game.paused = false; ui.wait = keep; ui.nav = nav; input.setMode(mode); if (out) quit();
 };
 
@@ -50,7 +50,7 @@ async function title() {
     else if (k === 'ex') { const p = await ui.menu('Just the ping-pong', ['A friendly game at home or at school, years before any of this happened. Nobody gets shot. The easiest player is at the top.'], [...FRIENDS.map(f => f.label), 'Back'], { panel: true, back: true }); if (p >= 0 && p < FRIENDS.length) { await game.fadeTo(0, 0.6); await exhibition(p); return; } }
     else {
       if (k === 'new') { if (game.fresh && !game.past.done && !game.past.step && !await before()) { game.fresh = false; continue; } game.fresh = false; if (c && await ui.menu('New game', ['This will replace the game you have in progress. You will keep the endings you have seen, and you won\u2019t have to play the beginning again.'], ['Start a new game', 'Cancel'], { panel: true, back: true }) !== 0) continue; const n = (await ui.ask('Your surname', 'This is the name that goes on the scoreboard.', c?.name || game.name || 'ARLEN', 9, 'Continue')).toUpperCase().replace(/[^A-Z' -]/g, '').trim().slice(0, 9) || 'ARLEN'; game.name = n; game.save = { ...structuredClone(DEFAULT), name: n };
-        if (!game.endings.length) await ui.menu('Before you start', [`This story has <b>${ENDS.length} different endings</b>.`, 'Which one you get depends on what you do near the end: on <b>the last morning</b>, and in <b>the final match</b>. The game will tell you clearly when you are making one of those choices.', 'After your first ending, you can go straight back to the last morning and try another one. You will never have to replay the whole game.'], ['Start'], { panel: true }); } else game.save = { ...structuredClone(DEFAULT), ...c };
+        if (!game.endings.length) await ui.menu('Before you start', ['<b>Your goal is to stay alive.</b> If you lose a match, you get shot.', `This story has <b>${ENDS.length} different endings</b>.`, 'Which one you get depends on what you do near the end: on <b>the last morning</b>, and in <b>the final match</b>. The game will tell you clearly when you are making one of those choices.', 'After your first ending, you can go straight back to the last morning and try another one. You will never have to replay the whole game.', LATER], ['Start'], { panel: true }); } else game.save = { ...structuredClone(DEFAULT), ...c };
       await game.fadeTo(0, 1.2); audio.beds({}, 1); await run(); return;
     }
   }

@@ -1,6 +1,6 @@
 // Sixteen beds and a table. The practice table is at the origin, so the same room will do to walk about in and to play in.
 import { THREE, dispose, Env, mat, clamp, YELLOW } from '../../../engine/gfx/core.js';
-import { Builder, collide } from '../../../engine/gfx/build.js';
+import { Builder } from '../../../engine/gfx/build.js';
 import { T, srand, rnd, boardTex, signTex, canvas, toTex, SERIF } from '../../../engine/gfx/textures.js';
 import { letter } from '../../../engine/gfx/lettering.js';
 import { Person, POSE } from '../../../engine/gfx/person.js';
@@ -10,7 +10,7 @@ import { TB } from '../pong/physics.js';
 import { CAST, DRAW, WINNERS, gone, alive } from '../story/cast.js';
 import { audio } from '../../../engine/audio/audio.js';
 import { ui } from '../../../engine/ui.js';
-import { game } from '../../../engine/game.js';
+import { Walker } from '../../../engine/walk.js';
 import { drawing } from '../../../engine/gfx/drawing.js';
 
 const X = 4.2, Z0 = -4.6, Z1 = 19.4, BZ = i => 4.6 + i * 1.8; // beds: eight a side
@@ -74,17 +74,12 @@ export class WardRoom {
   dispose() { for (const q of this.people) q.P.dispose(); }
 }
 // Walking about in it.
-export class Ward {
-  constructor(n, o) { this.R = new WardRoom(n, o); this.o = o; this.n = n; this.scene = this.R.scene; this.grade = this.R.grade; this.cam = new THREE.PerspectiveCamera(64, 1, 0.05, 60); this.pausable = true; this.mode = 'walk'; this.pos = n ? { x: 0, z: -3.6 } : { x: 0, z: 18.2 }; this.yaw = n ? Math.PI : 0; this.pitch = -0.03; this.vel = { x: 0, z: 0 }; this.bob = 0; this.t = 0; audio.space('room'); audio.beds(this.R.beds); for (const t of this.R.things) if (t.corner) t.corner.visible = !o.found.includes(t.id); }
+export class Ward extends Walker {
+  constructor(n, o) { super(n ? { z: -3.6, yaw: Math.PI } : { z: 18.2 }); this.R = new WardRoom(n, o); this.solids = this.R.solids; this.things = this.R.things; this.o = o; this.n = n; this.scene = this.R.scene; this.grade = this.R.grade; this.cam = new THREE.PerspectiveCamera(64, 1, 0.05, 60); this.pausable = true; this.mode = 'walk'; audio.space('room'); audio.beds(this.R.beds); for (const t of this.R.things) if (t.corner) t.corner.visible = !o.found.includes(t.id); }
   pell(near) { // she meets you where you come in
     const q = this.R.people.find(p => p.id === 'pell'), s = this.n ? 1 : -1; this.pellAt ??= { x: q.x, z: q.z, ry: q.ry }; Object.assign(q, near ? { x: this.pos.x + 0.35, z: this.pos.z + s * 1.75, ry: this.n ? Math.PI : 0 } : this.pellAt); q.P.at(q.x, q.z, q.ry); if (near) { this.yaw = this.n ? Math.PI : 0; this.pitch = -0.08; }
   }
-  update(dt, inp) {
-    this.t += dt; const busy = ui.busy || this.lock, p = this.pos; if (!busy) { this.yaw -= inp.lx; this.pitch = clamp(this.pitch - inp.ly * (game.settings.invert ? -1 : 1), -1.2, 1.2); }
-    const sp = inp.run ? 4 : 2.6, s = Math.sin(this.yaw), c = Math.cos(this.yaw), wx = busy ? 0 : (inp.mx * c + inp.mz * s) * sp, wz = busy ? 0 : (-inp.mx * s + inp.mz * c) * sp, k = 1 - Math.pow(0.0008, dt); this.vel.x += (wx - this.vel.x) * k; this.vel.z += (wz - this.vel.z) * k; const ox = p.x, oz = p.z; p.x += this.vel.x * dt; p.z += this.vel.z * dt; collide(p, 0.26, this.R.solids); const d = Math.hypot(p.x - ox, p.z - oz); this.bob += d; if ((this.sd = (this.sd || 0) + d) > 0.8) { this.sd = 0; audio.step('lino', 0.8, this.foot = -(this.foot || 0.15)); }
-    const h = 1.6 + Math.sin(this.bob * 3.9) * 0.022; this.cam.position.set(p.x, h, p.z); this.cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.R.ear = p; this.R.update(dt); let best = null, bs = 0; const fx = -s * Math.cos(this.pitch), fy = Math.sin(this.pitch), fz = -c * Math.cos(this.pitch);
-    if (!busy) for (const t of this.R.things) { if (t.off) continue; const dx = t.x - p.x, dy = t.y - h, dz = t.z - p.z, L = Math.hypot(dx, dy, dz); if (L > t.r + 0.4) continue; const a = (dx * fx + dy * fy + dz * fz) / L; if (a > 0.8 && a - L * 0.05 > bs) { bs = a - L * 0.05; best = t; } } ui.prompt(best && !busy ? best.label : null); if (best && inp.has('act') && !busy) { ui.prompt(null); this.act(best); }
-  }
+  update(dt, inp) { const busy = ui.busy || this.lock, t = this.step(dt, inp, this.cam, busy); this.R.ear = this.pos; this.R.update(dt); ui.prompt(t ? t.label : null); if (t && inp.has('act')) { ui.prompt(null); this.act(t); } }
   async act(t) { this.lock = true; audio.ui(1); try { await this.o.on(t, this); if (t.corner) t.corner.visible = !this.o.found.includes(t.id); } finally { this.lock = false; } }
   dispose() { ui.prompt(null); this.R.dispose(); dispose(this.scene); }
 }
