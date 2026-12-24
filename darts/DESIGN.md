@@ -29,6 +29,12 @@ Maureen has invited the eight customers who drove home that night. They play in 
 | 4. Midnight | Marcus tells you that you only hit a gatepost. Peggy, the fireworks, and the car under the cover. |
 | 5. Marcus | Maureen asks one last time. Then the final. |
 
+Between the matches you walk around the pub, and later the yard, to talk to people and look at things.
+
+## What the player is told
+
+Before every game: your goal is to stay alive, nobody will explain who is behind it, and One Life Too Many answers it. The same text is in the Pause menu, under "What's going on?". The endings say it again, for whatever is still open.
+
 ## Clues
 
 One headlight (Colin). The police only asked the customers about their cars (Gemma). No sheep were out (Rob). Maureen's car hasn't moved in a year (Jean). She "hit a sheep" (Maureen). The red scarf is missing (the photograph). Stone dust in your dent (Marcus). The scarf is behind her bumper (the car).

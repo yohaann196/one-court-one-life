@@ -12,8 +12,8 @@ Short, story-driven sports games for the browser. Each one is its own story with
 | Folder | Game | Sport | One playthrough | Endings |
 |---|---|---|---|---|
 | [`ping-pong/`](ping-pong/) | One Serve, One Life | Table tennis | About 35 minutes | 6 |
-| [`darts/`](darts/) | One Dart, One Life | Darts | About 30 minutes | 5 |
-| [`blade/`](blade/) | One Blade, One Life | Fencing | About 25 minutes | 4 |
+| [`darts/`](darts/) | One Dart, One Life | Darts | About 35 minutes | 5 |
+| [`blade/`](blade/) | One Blade, One Life | Fencing | About 35 minutes | 4 |
 | [`too-many/`](too-many/) | One Life Too Many | Betting | About 30 minutes | 4 |
 
 [`engine/`](engine/) holds the graphics, sound, menus, input and saving that every game shares. [`home/`](home/) is the front page: a shelf that you pick a game from.

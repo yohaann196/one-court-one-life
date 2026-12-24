@@ -38,6 +38,12 @@ The masks are padlocked on, they play loud music, and the lights are very bright
 | 4. The last night | You hear Sam through the wall, and see that the video is on a loop. |
 | 5. The last fight | You choose how it ends, and the game says what each choice means. |
 
+Between the fights you walk around: the changing room, the showers, the pool at night and the café above it. Omar teaches you to pick the padlock with a hairpin. In the pool, one guard walks round with a torch, and if they see you they send you back. In the café, a guard comes up the stairs and you have to hide behind the counter.
+
+## What the player is told
+
+Before every game: your goal is to stay alive, nobody will explain who is behind it, and One Life Too Many answers it. The same text is in the Pause menu, under "What's going on?". The endings say it again, for whatever is still open.
+
 ## Endings
 
 | | How |
