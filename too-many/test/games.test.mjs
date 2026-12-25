@@ -30,7 +30,9 @@ test('the hammer goes up if you wait for the green part', () => {
   const go = (f, o) => { const s = new Swing({ low: 172, ...o }); run(s, g => { g.update(DT); if (f(g)) g.hit(); return g.over; }, 60); return s.over && !s.last; }; assert.ok(rate(() => go(g => Math.abs(g.x) < 0.2)) > 0.95); assert.ok(rate(() => go(g => Math.abs(g.x) > 0.9)) < 0.05);
 });
 test('you have to do something to keep it steady, and anybody can', () => {
-  const play = bot => rate(() => { const s = new Steady({}), L = []; const r = run(s, g => { L.push(-(g.x - (g.lo + g.hi) / 2) * 3 - g.v * 0.4); return g.update(DT, bot ? clamp(L[Math.max(0, L.length - 12)]) : 0); }, 60); return r?.type === 'won'; }, 200); assert.ok(play(false) < 0.2); assert.ok(play(true) > 0.8);
+  // somebody ordinary: they see it late, move slowly, and don't bother with small mistakes. late: how many seconds behind they are
+  const play = (late, o) => rate(() => { const s = new Steady(o), L = []; let hand = (Math.random() - 0.5) * 1.2; const r = run(s, g => { L.push(g.x); const see = L[Math.max(0, L.length - 1 - Math.round(late * 60))]; if (Math.abs(see) > 0.12) hand = clamp(hand - Math.sign(see) * Math.min(1.1, Math.abs(see) * 1.8) * DT, -1, 1); return g.update(DT, late > 9 ? 0 : hand); }, 90); return r?.type === 'won'; }, 200);
+  for (const o of [{ need: 6, pull: 0.95 }, { need: 8 }, { need: 4, bias: 0.2 }]) { assert.ok(play(0.45, o) > 0.9); assert.ok(play(0.6, o) > 0.7); assert.ok(play(10, o) < 0.1, 'you can win by doing nothing'); }
 });
 test('a guard gives you time to get out of the way', () => {
   const f = new Foe({ rnd: () => 0 }); let t = 0; const shot = run(f, g => { t += DT; const x = g.update(DT, { sees: true, d: 4 }); return x?.type === 'shot' && x; }); assert.ok(shot.hit && t > 1.1, `${t}`); const h = new Foe({}); for (let i = 0; i < 600; i++) assert.notEqual(h.update(DT, { sees: i % 50 < 40, d: 4 })?.type, 'shot');

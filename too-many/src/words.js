@@ -2,7 +2,7 @@
 export const HOW = {
   games: '<b>You play every game.</b> Before each one, the screen tells you who you are, and what you have to do. If you come last, that player is shot, and you can try that game again.',
   bet: '<b>Bet.</b> You choose which player to bet on, and then you play as them. If they do well, they\u2019ll live. But somebody always comes last.',
-  smile: '<b>Smile.</b> When they all look at you, keep the corners of your mouth inside the boxes.',
+  smile: '<b>Smile.</b> When they all look at you, your mouth goes up and down with the mouse, or with your thumb. Keep the corners of it inside the boxes.',
   shoot: '<b>Shoot.</b> You have six bullets, and then the gun takes a second to load. If a guard aims at you, shoot him first, or get behind something.',
 };
 // Each one is [title, with a mouse, with your thumbs]
@@ -14,8 +14,8 @@ export const TIPS = {
   hop: ['Jump', 'Click, or press [Space], at the moment that the ring closes. The longer you keep it going, the further you\u2019ll jump.', 'Tap at the moment that the ring closes. The longer you keep it going, the further you\u2019ll jump.'],
   toss: ['Throw the rings', 'Point at a peg with the mouse, and click. The pegs move, so throw at where the peg is going to be.', 'Drag your thumb to aim, and let go to throw. The pegs move, so throw at where the peg is going to be.'],
   swing: ['Hit it hard', 'You have three swings. Click, or press [Space], when the needle is in the green part.', 'You have three swings. Tap when the needle is in the green part.'],
-  smile: ['Keep smiling', 'They\u2019re all looking at you. Move the mouse up and down to keep the corners of your mouth inside the boxes.', 'They\u2019re all looking at you. Drag your thumb up and down to keep the corners of your mouth inside the boxes.'],
-  gun: ['Hold on to the gun', 'Move the mouse left and right to keep the needle in the green part.', 'Drag your thumb left and right to keep the needle in the green part.'],
+  smile: ['Keep smiling', 'Your mouth moves with the mouse. If it drops, move the mouse up. If it goes too high, move it down. Keep both corners inside the boxes.', 'Your mouth moves with your thumb. If it drops, drag up. If it goes too high, drag down. Keep both corners inside the boxes.'],
+  gun: ['Hold on to the gun', 'The needle moves with the mouse. If he pulls it one way, move the mouse the other way. Keep it in the green part.', 'The needle moves with your thumb. If he pulls it one way, drag the other way. Keep it in the green part.'],
   sneak: ['Don\u2019t be seen', 'Use [W] [A] [S] [D] to walk, and the mouse to look around. Stay out of the light from the torches. Press [E] to use something.', 'Drag your left thumb to walk, and your right thumb to look around. Stay out of the light from the torches. Tap [Look] to use something.'],
   hunt: ['Get to the front door', 'Use [W] [A] [S] [D] to move, the mouse to aim, and click to shoot. If a guard aims at you, shoot him first, or get behind something.', 'Drag your left thumb to move, and your right thumb to aim. The gun fires when you\u2019re pointing at a guard. If a guard aims at you, get behind something.'],
   bolts: ['Open the bolts', 'Stay by the door until all three bolts are open. More guards are coming, so turn round and shoot them.', 'Stay by the door until all three bolts are open. More guards are coming, so turn round and aim at them.'],

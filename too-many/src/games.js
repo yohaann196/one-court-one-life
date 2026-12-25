@@ -89,13 +89,14 @@ export class Swing {
   hit() { const p = Math.round(clamp(1.08 - Math.abs(this.x) * 0.95) * 100); this.got.push(p); this.n++; if (this.n >= 3) { this.over = true; this.last = this.pts <= this.low; } return p; }
 }
 
-// ---- keeping something in the middle: a smile, or a gun. Something is always pulling it away ----
+// ---- keeping something in the middle: a smile, or a gun. It goes where your hand goes, and something slowly pulls it away ----
+const START = 1.2; // seconds before being outside counts against you
 export class Steady {
-  constructor({ need = 5, slack = 1.6, lo = -0.3, hi = 0.3, pull = 1, bias = 0, ease = 0, rnd = Math.random } = {}) { Object.assign(this, { need, lo, hi, rnd, bias }); this.slack = slack + ease * 0.7; this.pull = pull * (1 - Math.min(0.5, ease * 0.14)); this.x = (lo + hi) / 2; this.v = 0; this.t = this.good = this.bad = 0; this.jerk = 0; this.next = 0.9; this.w = undefined; }
+  constructor({ need = 5, slack = 3, lo = -0.4, hi = 0.4, pull = 1, bias = 0, ease = 0, rnd = Math.random } = {}) { Object.assign(this, { need, lo, hi, rnd, bias }); this.slack = slack + ease * 0.8; this.pull = pull * (1 - Math.min(0.5, ease * 0.14)); this.x = (lo + hi) / 2; this.t = this.good = this.bad = this.off = this.to = 0; this.next = 0.5; this.way = rnd() < 0.5 - bias ? -1 : 1; this.w = undefined; }
   update(dt, hand) {
-    if (this.w !== undefined) return null; this.t += dt; this.next -= dt; if (this.next <= 0) { this.jerk = (this.rnd() < 0.5 - this.bias * 0.3 ? 1 : -1) * (0.5 + this.rnd() * 0.5); this.next = 0.7 + this.rnd() * 0.7; } this.jerk *= Math.exp(-dt * 2.2);
-    const f = (this.bias + this.jerk * 1.25 + Math.sin(this.t * 1.9) * 0.3) * this.pull; this.v += ((f + clamp(hand, -1, 1) * 1.7) - this.v) * (1 - Math.exp(-dt * 9)); this.x = clamp(this.x + this.v * dt, -1, 1); this.ok = this.x > this.lo && this.x < this.hi;
-    if (this.ok) this.good += dt; else this.bad += dt; if (this.good >= this.need) { this.w = 0; return { type: 'won' }; } if (this.bad >= this.slack) { this.w = 1; return { type: 'lost' }; } return null;
+    if (this.w !== undefined) return null; this.t += dt; this.next -= dt; if (this.next <= 0) { this.to = this.way * (0.62 + this.rnd() * 0.13) * this.pull; this.way = this.rnd() < 0.75 ? -this.way : this.way; this.next = 2.6 + this.rnd() * 0.9; }
+    this.off += (this.to - this.off) * (1 - Math.exp(-dt * 1.4)); this.x += (clamp(clamp(hand, -1, 1) + this.off, -1, 1) - this.x) * (1 - Math.exp(-dt * 12)); this.ok = this.x > this.lo && this.x < this.hi;
+    if (this.ok) { this.good += dt; this.bad = Math.max(0, this.bad - dt * 0.4); } else if (this.t > START) this.bad += dt; if (this.good >= this.need) { this.w = 0; return { type: 'won' }; } if (this.bad >= this.slack) { this.w = 1; return { type: 'lost' }; } return null;
   }
 }
 

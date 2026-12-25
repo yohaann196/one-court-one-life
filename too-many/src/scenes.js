@@ -42,7 +42,7 @@ export function pointer(v, on = false, size = 1) { const k = input.touch ? 0.86 
 // ---- keeping your face still ----
 export async function smile(v, { need = 5, hard = 1, say = [], who = ['Hugo', 'Constance', 'Victor', 'Ines', 'Margot'] } = {}) {
   await until_(async e => {
-    const s = new Steady({ need, ease: e, pull: 0.92 * hard, bias: -0.5, lo: -0.28, hi: 0.32, slack: 1.8 }); v.turn = false; v.all = true; tip('smile', 7); let i = -1, next = 0; v.model = s; const chat = banter(v, say, { first: 0.4, gap: 0.7 });
+    const s = new Steady({ need, ease: e, pull: hard }); v.turn = false; v.all = true; tip('smile'); let i = -1, next = 0; v.model = s; const chat = banter(v, say, { first: 0.4, gap: 0.7 });
     await run(dt => { next -= dt; if (next <= 0 && !v.held_) { i = (i + 1) % who.length; next = 1.35; v.turnTo(v.cast[who[i]], who[i] === who[0] && who.length < 5 ? 44 : 34); v.pose.k = 3; } const x = s.update(dt, v.tip.y * 1.25); hud.grin(s); audio.tension(0.5 + s.bad * 0.3); if (s.ok === false && Math.random() < dt * 3) audio.heart(0.8); return !!x; }); chat.stop(); v.model = null; hud.grin(null); tip(null); v.all = false; if (s.w === 0) { seat(v, 4); return true; } snd.bad(); await fade(0, 0.3); soft(fade(1, 0.3)); return false;
   }, PLAY.slip);
 }

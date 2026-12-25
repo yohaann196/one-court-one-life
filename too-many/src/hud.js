@@ -20,6 +20,7 @@ export const hud = {
   grin(s) {
     show('grin', !!s); if (!s) return; const x = $('grin').querySelector('canvas').getContext('2d'), W = 260, H = 130, Y = k => 62 - k * 46, bad = s.ok === false, t = bad ? Math.sin(s.t * 40) * 1.5 : 0, k = s.x, mouth = (w, c) => { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); for (let i = 0; i <= 6; i++) { const u = i / 3 - 1, X = W / 2 + u * 84, q = Y(k) + (1 - u * u) * (18 + k * 42) + t; i ? x.lineTo(X, q) : x.moveTo(X, q); } x.stroke(); };
     x.clearRect(0, 0, W, H); x.lineCap = 'butt'; x.lineJoin = 'miter'; for (const u of [-1, 1]) { const X = W / 2 + u * 84; x.fillStyle = bad ? 'rgba(255,70,50,.3)' : 'rgba(216,240,58,.22)'; x.fillRect(X - 26, Y(s.hi) - 6, 52, Y(s.lo) - Y(s.hi) + 12); } mouth(19, '#3a0c10'); mouth(13, bad ? '#c8504a' : '#d87a70'); mouth(4, k > -0.1 ? '#f4ecdc' : '#4a1014'); x.lineWidth = 3; x.strokeStyle = bad ? '#ff5040' : '#d8f03a'; for (const u of [-1, 1]) x.strokeRect(W / 2 + u * 84 - 26, Y(s.hi) - 6, 52, Y(s.lo) - Y(s.hi) + 12);
+    if (bad) { const d = k > s.hi ? 1 : -1, y = 65 + Math.sin(s.t * 9) * 5; x.fillStyle = '#d8f03a'; x.beginPath(); x.moveTo(W / 2, y + d * 20); x.lineTo(W / 2 - 20, y - d * 8); x.lineTo(W / 2 + 20, y - d * 8); x.fill(); } // which way to move
     $('grin').querySelector('u i').style.width = Math.min(1, s.good / s.need) * 100 + '%';
   },
   // Your phone. x, y: -1 to 1, y up. k: how much of it is done
