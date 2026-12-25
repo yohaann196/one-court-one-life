@@ -34,7 +34,7 @@ const pick = async who => { const k = await choice(PLAY.pick, who.map(p => fill(
 async function taxi() {
   await dark(TAXI.start); const v = await cab(), C = crewe(v), T = v.place; audio.music('round1', { fade: 1.5, g: 0.6 }); soft(fade(1, 1)); ui.card('ONE LIFE TOO MANY', { size: 27, ms: 2400, y: 0.36 }); await drive(v, { say: TAXI.ride, len: 38 });
   // the same road, but now somebody is dying in the back
-  C.gaze = null; C.pz = 'slump'; C.setMood('fear'); audio.gasp?.(0.8); audio.music('final', { fade: 0.4, g: 0.9 }); let beat = 0; await drive(v, { say: [...TAXI.ill, ...TAXI.rush], len: 44, gap: [1.15, 1.65], fast: 27, tipAs: 'rush', ouch: null, label: 'Hospital', on(D, dt) { if ((beat -= dt) <= 0) { beat = 0.62 + D.k * 0.5; audio.heart(0.8); } } });
+  C.gaze = null; C.pz = 'slump'; C.setMood('fear'); audio.gasp?.(0.8); audio.music('final', { fade: 0.4, g: 0.9 }); let beat = 0; await drive(v, { say: [...TAXI.ill, ...TAXI.rush], len: 44, gap: [1.3, 1.8], fast: 27, tipAs: 'rush', ouch: null, label: 'Hospital', on(D, dt) { if ((beat -= dt) <= 0) { beat = 0.62 + D.k * 0.5; audio.heart(0.8); } } });
   hud.off(); audio.music(null, { fade: 1.5 }); await fade(0, 0.4); T.traffic([]); T.v = 0; T.in.power = 0.75; T.in.pos.set(0, 1.2, 0.2); at(v, [-0.02, 1.1, 0.02], [-0.42, 0.98, 1.1], 44); C.setMood('dead'); C.stare = true; C.k = 2; audio.beds({ wind: 0.3 }, 1); audio.breath(false, 1); await fade(1, 0.4); await wait(0.8); await talk(TAXI.dead); await alive(ui.doc(TAXI.invite)); await alive(ui.doc(TAXI.slip)); await talk(TAXI.after); await fade(0, 1);
 }
 

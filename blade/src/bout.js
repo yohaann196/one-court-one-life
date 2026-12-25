@@ -10,8 +10,8 @@ export const FOES = {
   Finn: { wind: 1.1, lunge: 0.34, gap: [0.6, 1], open: [1.6, 2.2], combo: [1, 1], feint: 0 },
   Grace: { wind: 0.92, lunge: 0.3, gap: [0.5, 0.9], open: [1.2, 1.9], combo: [1, 2], feint: 0 },
   Dev: { wind: 0.86, lunge: 0.28, gap: [0.7, 1.3], open: [0.75, 1.7], combo: [1, 1], feint: 0 },
-  Layla: { wind: 0.62, lunge: 0.22, gap: [0.3, 0.7], open: [0.6, 1.5], combo: [1, 3], feint: 0.12 },
-  Sam: { wind: 0.58, lunge: 0.2, gap: [0.35, 0.9], open: [0.5, 1.3], combo: [1, 3], feint: 0.28, clever: true },
+  Layla: { wind: 0.74, lunge: 0.25, gap: [0.3, 0.7], open: [0.6, 1.5], combo: [1, 3], feint: 0.12 },
+  Sam: { wind: 0.74, lunge: 0.26, gap: [0.35, 0.9], open: [0.6, 1.4], combo: [1, 3], feint: 0.28, clever: true },
   Guard: { wind: 0.95, lunge: 0.2, gap: [0.35, 0.5], open: [2.2, 2.2], combo: [1, 1], feint: 0 },
 };
 const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), mix = (a, b, k) => a + (b - a) * k;
@@ -20,7 +20,7 @@ export class Bout {
   // A good hit makes them jump back. Only somebody at the very edge has nowhere to jump to, and that goes for you as well.
   // once: the first good hit is enough. ease: how many times you have lost this one. slow: from the options. steps: how much bridge there is
   constructor(foe, { ease = 0, slow = 1, steps = STEPS, rnd = Math.random, safe = false, once = false } = {}) {
-    const F = FOES[foe], k = (1 + 0.13 * Math.min(4, ease)) / slow; this.F = { ...F, wind: F.wind * k, lunge: F.lunge * Math.sqrt(k), open: F.open.map(o => o * k), feint: F.feint * (ease > 1 ? 0.5 : 1) };
+    const F = FOES[foe], k = (1 + 0.2 * Math.min(4, ease)) / slow; this.F = { ...F, wind: F.wind * k, lunge: F.lunge * Math.sqrt(k), open: F.open.map(o => o * k), feint: F.feint * (ease > 1 ? 0.5 : 1) };
     this.rnd = rnd; this.steps = steps; this.safe = safe; this.once = once; this.pos = 0; this.s = 'guard'; this.t = 0; this.d = 0.9; this.a = { x: 0, y: 0 }; this.mark = { x: 0, y: -0.2 }; this.left = 0; this.last = -1; this.p = null; this.v = 0; this.hold = false; this.blocks = 0; this.hits = 0;
   }
   go(s, d) { this.s = s; this.t = 0; this.d = d; }
@@ -34,9 +34,9 @@ export class Bout {
   update(dt, p, aim) {
     const q = this.p || p; this.v = mix(this.v, far(p, q) / Math.max(dt, 1e-3), 0.55); this.p = { x: p.x, y: p.y }; if (aim) this.mark = aim; if (this.hold || this.s === 'over') return null; this.t += dt; const done = this.t >= this.d;
     if (this.s === 'guard') { if (done) { this.left = Math.round(this.between(this.F.combo)) - 1; this.wind(p); return { type: 'wind' }; } }
-    else if (this.s === 'wind') { if (this.tricky && this.k > 0.5) { this.tricky = false; this.a = this.line(p); this.t = this.d * 0.36; return { type: 'feint' }; } if (done) { this.go('lunge', this.F.lunge); return { type: 'lunge' }; } }
+    else if (this.s === 'wind') { if (this.tricky && this.k > 0.5) { this.tricky = false; this.a = this.line(p); this.t = this.d * 0.12; return { type: 'feint' }; } if (done) { this.go('lunge', this.F.lunge); return { type: 'lunge' }; } }
     else if (this.s === 'lunge') {
-      if (this.k > 0.45 && far(p, this.a) < BLOCK) { this.blocks++; if (this.left > 0) { this.left--; const was = this.a; this.wind(p, 0.72); return { type: 'block', at: was, more: true }; } this.armed = far(p, this.mark) > STRIKE * 1.15; this.go('open', mix(...this.F.open, Math.max(0, this.pos) / this.steps)); return { type: 'block', at: this.a, more: false }; }
+      if (this.k > 0.45 && far(p, this.a) < BLOCK) { this.blocks++; if (this.left > 0) { this.left--; const was = this.a; this.wind(p, 0.82); return { type: 'block', at: was, more: true }; } this.armed = far(p, this.mark) > STRIKE * 1.15; this.go('open', mix(...this.F.open, Math.max(0, this.pos) / this.steps)); return { type: 'block', at: this.a, more: false }; }
       if (done) { this.hits++; this.left = 0; this.pos = this.safe ? Math.max(1 - this.steps, this.pos - 1) : this.pos - 1; if (this.pos <= -this.steps) { this.s = 'over'; this.w = 1; return { type: 'killed', at: this.a }; } this.go('recover', 0.75); return { type: 'hit', at: this.a }; }
     } else if (this.s === 'open') {
       const d = this.miss(q, p); if (d > STRIKE * 1.15) this.armed = true; if (this.armed && d < STRIKE && this.v > FAST) { if (this.once || this.pos >= this.steps) { this.s = 'over'; this.w = 0; return { type: 'strike', at: this.mark }; } this.pos++; this.go('recover', 0.6); return { type: 'push', at: { ...this.mark } }; } if (done) { this.go('guard', this.between(this.F.gap)); return { type: 'closed' }; }

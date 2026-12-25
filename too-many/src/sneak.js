@@ -31,9 +31,9 @@ export async function sneak() {
       for (const g of G) { const m = notice(g.root.position, g.root.rotation.y, p, P.solids, runs); if (m > n) { n = m; who = g.id; } }
       let near = null; for (const k in WHO) {
         const Q = v.cast[k], X = WHO[k], c = ROOMS[k], q = Q.root.position, d = Math.hypot(q.x - p.x, q.z - p.z), room = Math.hypot(c[0] - p.x, c[1] - p.z) < (k === 'Hugo' ? 4.6 : 3.6), see = clear(q, p, P.solids); if (room && !knows(JOBS[k])) near = k; if (!room) { if (Q.s !== 'away') { Q.s = 'away'; Q.next = 3.5; } turnTo(Q.root, Q.home, dt * 4); Q.pz = X.pz; Q.setMood(X.mood); continue; }
-        Q.next -= dt; if (Q.s === 'away') { Q.pz = X.pz; turnTo(Q.root, Q.home, dt * 4); if (runs && d < 3.5 && see) Q.next = Math.min(Q.next, 0); if (Q.next <= 0) { Q.s = 'soon'; Q.next = 1.5 + H * 0.3; audio.seat?.(0, 1); audio.heart(1); } }
+        Q.next -= dt; if (Q.s === 'away') { Q.pz = X.pz; turnTo(Q.root, Q.home, dt * 4); if (runs && d < 3.5 && see) Q.next = Math.min(Q.next, 0); if (Q.next <= 0) { Q.s = 'soon'; Q.next = 2.1 + H * 0.3; audio.seat?.(0, 1); audio.heart(1); } }
         if (Q.s === 'soon') { warn = HOUSE.turn.replace('{P}', k.toUpperCase()); soon = true; Q.pz = 'stand'; if (Q.next <= 0) { Q.s = 'look'; Q.next = 2.3; Q.setMood(X.on); } }
-        if (Q.s === 'look') { warn = HOUSE.turn.replace('{P}', k.toUpperCase()); Q.pz = 'stand'; const a = c[2] + Math.sin(Q.next * 2.2) * 0.35; turnTo(Q.root, a, dt * 7); if (see && Q.next < 1.95) { n = Math.max(n, 3.4 - H * 0.4); who = k; } if (Q.next <= 0) { Q.s = 'away'; Q.next = 6.5 + Math.random() * 3 + H; Q.setMood(X.mood); } }
+        if (Q.s === 'look') { warn = HOUSE.turn.replace('{P}', k.toUpperCase()); Q.pz = 'stand'; const a = c[2] + Math.sin(Q.next * 2.2) * 0.35; turnTo(Q.root, a, dt * 7); if (see && Q.next < 1.95) { n = Math.max(n, 2.4 - H * 0.3); who = k; } if (Q.next <= 0) { Q.s = 'away'; Q.next = 6.5 + Math.random() * 3 + H; Q.setMood(X.mood); } }
       }
       // you can hear whoever you're close to
       if (near !== last) { chat?.stop(); chat = near ? banter(v, HOUSE[near].says, { first: 0.8, gap: 1.1, loop: true }) : null; last = near; }

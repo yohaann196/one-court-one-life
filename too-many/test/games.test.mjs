@@ -44,3 +44,11 @@ test('you can keep hold of your phone', () => {
 test('guards can find their way round a wall', () => {
   const S = [{ x0: -3, z0: -0.2, x1: 2, z1: 0.2 }], F = new Field(S, { x0: -3, z0: -3, x1: 3, z1: 3 }), p = { x: -2, z: -2 }; F.to(-2, 2); let n = 0; while (Math.hypot(p.x + 2, p.z - 2) > 0.5 && n++ < 4000) { const q = F.next(p.x, p.z), d = Math.hypot(q.x - p.x, q.z - p.z) || 1; p.x += (q.x - p.x) / d * 0.03; p.z += (q.z - p.z) / d * 0.03; assert.ok(!(p.x > -3 && p.x < 2 && p.z > -0.2 && p.z < 0.2)); } assert.ok(n < 4000); assert.ok(F.at(-2, -2) > 6);
 });
+// Somebody who sees everything half a second late, and isn't a very good shot
+const late = (L, s) => L[Math.max(0, L.length - 1 - Math.round(s * 60))], off = n => (Math.random() + Math.random() + Math.random() - 1.5) * n;
+test('a slow player can keep hold of their phone, and win at hoopla', () => {
+  const phone = ease => { const s = new Shove({ need: 24, ease }), L = []; let a = 0, next = 0; run(s, (g, t) => { L.push(g.foes.filter(f => f.s === 'come' && f.d < 2 || f.s === 'grab').sort((p, q) => p.d - q.d)[0]); const f = late(L, 0.45); if (f && (f.s === 'come' || f.s === 'grab')) { a += Math.max(-1.6 * DT, Math.min(1.6 * DT, f.a - a)); if (g.front(a) && t > next) { g.push(a); next = t + 0.57; } } g.update(DT); return g.over; }, 120); return s.w === 0; };
+  assert.ok(rate(() => phone(0)) > 0.7); assert.ok(rate(() => phone(2)) > 0.9);
+  const rings = ease => { const s = new Toss({ time: 31, rivals: [14 - ease * 3, 30, 35], ease }), L = []; let next = 1; run(s, (g, t) => { L.push(g.pegs[1].x); if (t > next) { next = t + 1.2; const v = (late(L, 0.45) - late(L, 0.55)) / 0.1; g.throw({ x: late(L, 0.45) + v * 0.8 - g.bend * 0.6 + off(0.2), z: g.pegs[1].z + off(0.16) }); } g.update(DT); return g.over; }); return !s.last; };
+  assert.ok(rate(() => rings(0)) > 0.6); assert.ok(rate(() => rings(2)) > 0.9);
+});
