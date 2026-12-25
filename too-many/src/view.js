@@ -16,7 +16,7 @@ import { near } from '../../engine/walk.js';
 import { stir, ha, PAN } from './sounds.js';
 
 // On a squarer screen, see further up and down, so that nothing is cut off at the sides
-const widen = (f, a) => a < 1.6 ? 2 * Math.atan(Math.tan(f * Math.PI / 360) * Math.min(1.3, 1.6 / a)) * 180 / Math.PI : f;
+export const widen = (f, a) => a < 1.6 ? 2 * Math.atan(Math.tan(f * Math.PI / 360) * Math.min(1.3, 1.6 / a)) * 180 / Math.PI : f;
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), YOU = { skin: 0xc99a7a, hair: 0x5a3420, shirt: 0x4a3a2a, shorts: 0x2a2826, long: 1, scarf: 0x7a2028, seed: 329 };
 export const EYE = [0, 1.24, 1.62], damp = (k, dt) => 1 - Math.exp(-k * dt), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), WHO = Object.fromEntries(Object.entries(NAME).map(([a, b]) => [b, a]));
 export class View {

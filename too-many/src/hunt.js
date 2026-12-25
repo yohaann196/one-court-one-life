@@ -27,11 +27,11 @@ const ZONES = [
 ];
 // The guards: where they walk, when they shoot, and what happens when you shoot them
 export class Pack {
-  constructor(v, { hard = 0, speed = 2.3 } = {}) { this.v = v; this.F = []; this.gun = new Gun(); this.hurt = 0; this.calm = 9; this.field = new Field(v.place.solids); this.t = 0; this.n = 0; this.max = hard > 1 ? 2 : 3; this.hard = hard; this.speed = speed; this.queue = []; this.kills = 0; v.weapon(); v.mine.G.load(6); }
+  constructor(v, { hard = 0, speed = 2.3 } = {}) { this.v = v; this.F = []; this.gun = new Gun(); this.hurt = 0; this.calm = 9; this.field = new Field(v.place.solids); this.t = 0; this.n = 0; this.max = hard > 2 ? 2 : hard > 0 ? 3 : 4; this.hard = hard; this.speed = speed; this.queue = []; this.kills = 0; v.weapon(); v.mine.G.load(6); }
   add([x, z]) { this.queue.push([x, z]); }
   update(dt) {
     const v = this.v, W = v.feet, me = W.pos, c = v.cam.position, S = v.place.solids; if ((this.t -= dt) <= 0) { this.t = 0.3; this.field.to(me.x, me.z); } const live = this.F.filter(f => f.s !== 'dead');
-    if (this.queue.length && live.length < this.max) { const [x, z] = this.queue.shift(), P = v.add(`G${this.n++}`, x, z, Math.atan2(me.x - x, me.z - z), 0, CAST.Guard.look); v.arm(P); P.setMood('grit'); P.stare = true; const f = new Foe({ ease: this.hard, speed: this.speed, quick: 0.78 }); f.P = P; f.hp = this.hard > 0 ? 1 : 2; f.keep = 3 + Math.random() * 3; this.F.push(f); live.push(f); }
+    if (this.queue.length && live.length < this.max) { const [x, z] = this.queue.shift(), P = v.add(`G${this.n++}`, x, z, Math.atan2(me.x - x, me.z - z), 0, CAST.Guard.look); v.arm(P); P.setMood('grit'); P.stare = true; const f = new Foe({ ease: this.hard, speed: this.speed, quick: 0.95 }); f.P = P; f.hp = this.hard > 1 ? 1 : 2; f.keep = 3 + Math.random() * 3; this.F.push(f); live.push(f); }
     const d = v.cam.getWorldDirection(V3()); let best = null, m = 1; for (const f of live) { const h = v.head(f.P); for (const y of [0, -0.35, -0.7]) { const q = h.clone().add(V3(0, y, 0)).sub(c), L = q.length(), a = Math.acos(clamp(q.dot(d) / L, -1, 1)), w = Math.atan((y ? 0.24 : 0.17) / L) + (input.touch ? 0.05 : 0.014); if (a / w < m && clear(me, f.P.root.position, S)) { m = a / w; best = f; f.top = y === 0; } } }
     this.best = best; if (trigger(v, this.gun, dt, best, v.fired) && best) { best.hp -= best.top || input.touch ? 2 : 1; if (best.hp <= 0) { kill(v, best, d); this.kills++; } else { v.gore.shot(v.head(best.P).add(V3(0, -0.4, 0)), V3(d.x, 0.1, d.z)); audio.yelp(CAST.Guard.voice, { dist: 0.3 }); best.s = 'rest'; best.t = 0; best.P.mark = null; } } let hot = 0, side = null, by = null;
     for (const f of live) {
@@ -39,8 +39,8 @@ export class Pack {
       const go = f.s === 'come' && !(sees && D < f.keep); if (go) { const q = this.field.next(p.x, p.z), a = Math.atan2(q.x - p.x, q.z - p.z); let s = f.speed * dt; for (const g of live) if (g !== f && g.s !== 'dead') { const u = p.x - g.P.root.position.x, w = p.z - g.P.root.position.z, L = Math.hypot(u, w); if (L < 0.7 && L > 0.01 && this.F.indexOf(g) < this.F.indexOf(f)) s *= 0.25; } p.x += Math.sin(a) * s; p.z += Math.cos(a) * s; r.rotation.y += wrap(a - r.rotation.y) * Math.min(1, dt * 9); P.run = 0.55; } else { P.run = null; r.rotation.y += wrap(Math.atan2(dx, dz) - r.rotation.y) * Math.min(1, dt * 8); P.pz = 'guard'; }
       P.mark = f.s === 'aim' || f.s === 'rest' && f.t < 0.3 ? V3(c.x, c.y - 0.05, c.z) : null; if (f.s === 'aim' && f.k > hot) { hot = f.k; const w = wrap(Math.atan2(p.x - c.x, p.z - c.z) - Math.atan2(d.x, d.z)); side = Math.abs(w) < 0.6 ? null : w > 0 ? '\u2190' : '\u2192'; }
     }
-    this.calm += dt; if (this.calm > 3.5 && this.hurt) { this.hurt--; this.calm = 2; } hud.hurt(this.hurt * 0.24 + hot * 0.14); hud.cross(true, !!best, hot); hud.warn(side, true); hud.table({ score: [['Bullets', bullets(this.gun), this.gun.load > 0 ? 'low' : 'you']] }); audio.tension(0.7 + Math.min(0.3, hot)); if (Math.random() < dt * this.hurt * 0.9) audio.heart(0.9);
-    if (this.hurt > 4 + Math.min(2, this.hard)) return by || { x: me.x + 1, z: me.z }; return null;
+    this.calm += dt; if (this.calm > 4.5 && this.hurt) { this.hurt--; this.calm = 2.5; } hud.hurt(this.hurt * 0.3 + hot * 0.14); hud.cross(true, !!best, hot); hud.warn(side, true); hud.table({ score: [['Bullets', bullets(this.gun), this.gun.load > 0 ? 'low' : 'you']] }); audio.tension(0.7 + Math.min(0.3, hot)); if (Math.random() < dt * this.hurt * 0.9) audio.heart(0.9);
+    if (this.hurt > 3 + Math.min(2, this.hard)) return by || { x: me.x + 1, z: me.z }; return null;
   }
 }
 // ---- get out of the house ----

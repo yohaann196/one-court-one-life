@@ -4,7 +4,7 @@ import { game } from '../../engine/game.js';
 import { ui } from '../../engine/ui.js';
 import { audio } from '../../engine/audio/audio.js';
 import { input, wait, fade, run } from '../../engine/stage.js';
-import { V3, clamp } from './view.js';
+import { V3, clamp, widen } from './view.js';
 import { Plates, Foe, Gun } from './games.js';
 import { CAST } from './cast.js';
 import { PLAY } from './words.js';
@@ -31,10 +31,12 @@ export async function plates(v, say) {
 // ---- guards, coming in through the doors while you stand still ----
 // spots: [[x, z]] where each one stops. from: where they come in
 export async function stand(v, { from, spots, say = [], eye, look, lost }) {
+  // Nobody stops where you can't see them. On a narrow screen, they stand closer together
+  const wide = Math.max(...spots.map(([x, z]) => Math.abs(x - eye[0]) / (z - eye[2]))), place = ([x, z]) => { const f = widen(60, v.cam.aspect), k = Math.min(1, Math.tan(f * Math.PI / 360) * v.cam.aspect * 0.78 / wide); return [eye[0] + (x - eye[0]) * k, z]; };
   let E = 0, saved = 0; await until_(async e => {
     if (E++) await fade(1, 0.3); const G = new Gun(), F = [], R = ease() + e; let hurt = 0, calm = 0, out = 0, next = 0.4, i = saved, tipped = true; v.weapon(); v.mine.low = false; v.mine.G.load(6); v.quick = 26; tip('stand'); const talk = banter(v, say, { first: 1.5, gap: 1.4 }); at(v, eye, look, 60); v.model = { foes_: F }; let dead = false;
     await run(dt => {
-      next -= dt; const live = F.filter(f => f.s !== 'dead'); if (i < spots.length && next <= 0 && live.length < (R < 2 && i > 5 ? 3 : R > 3 ? 1 : 2)) { const P = v.add(`G${E}_${i}`, from[0] + (i % 2 ? 0.5 : -0.5), from[1], 0, 0, CAST.Guard.look); v.arm(P); P.setMood('grit'); const f = new Foe({ ease: R, quick: 0.75 }); f.P = P; P.speed = 3.4; P.path = { x: spots[i][0], z: spots[i][1], ry: Math.atan2(eye[0] - spots[i][0], eye[2] - spots[i][1]), done: () => { f.set = true; P.path = null; } }; F.push(f); if (i === 0 || i % 2 === 0) audio.door(); i++; next = 1.5; }
+      next -= dt; const live = F.filter(f => f.s !== 'dead'); if (i < spots.length && next <= 0 && live.length < (R < 2 && i > 5 ? 3 : R > 3 ? 1 : 2)) { const P = v.add(`G${E}_${i}`, from[0] + (i % 2 ? 0.5 : -0.5), from[1], 0, 0, CAST.Guard.look); v.arm(P); P.setMood('grit'); const f = new Foe({ ease: R, quick: 1.1 }); f.P = P; P.speed = 3.4; const [sx, sz] = place(spots[i]); P.path = { x: sx, z: sz, ry: Math.atan2(eye[0] - sx, eye[2] - sz), done: () => { f.set = true; P.path = null; } }; F.push(f); if (i === 0 || i % 2 === 0) audio.door(); i++; next = 1.5; }
       const d = pointer(v), c = v.cam.position; let best = null, m = 0.085; for (const f of F) { if (f.s === 'dead') continue; const h = v.head(f.P); for (const [y, w] of [[0, 1], [-0.35, 0.8], [-0.7, 0.8]]) { const a = Math.acos(clamp(h.clone().add(V3(0, y, 0)).sub(c).normalize().dot(d), -1, 1)) * w; if (a < m) { m = a; best = f; f.top = y === 0; } } } const kx = input.touch ? 0.86 : 1; hud.aim(v.tip.x * kx * 0.5 + 0.5, 0.5 - v.tip.y * kx * 0.5, !!best, G.load > 0 ? 0.6 : 1);
       if (trigger(v, G, dt, best, v.hit) && best) { kill(v, best, d); if (tipped) { tipped = false; tip(null); } } let hot = 0; for (const f of F) { const x = f.update(dt, { sees: f.set, d: 4 }); if (f.s === 'aim') { v.gun(f.P, V3(c.x, c.y - 0.04, c.z)); hot = Math.max(hot, f.k); } else if (f.s !== 'dead' && f.s !== 'rest') f.P.mark = null; if (x?.type === 'aim') audio.cock(clamp(f.P.root.position.x / 4, -1, 1)); if (x?.type === 'shot') { f.P.fl = 0.07; audio.shot({ dist: 0.15 }); if (x.hit) { hurt++; calm = 0; v.shake = 0.09; audio.splat(0, 0.6); if (hurt > 3 + Math.min(2, R)) dead = f; } } }
       calm += dt; if (calm > 3 && hurt) { hurt--; calm = 1.5; } hud.hurt(hurt * 0.26 + hot * 0.12); hud.warn(hot > 0.45 ? '!' : null, true); hud.table({ score: [['Bullets', bullets(G), G.load > 0 ? 'low' : 'you'], ['Guards', spots.length - saved - F.filter(f => f.s === 'dead').length, 't']] }); audio.tension(1); if (dead) return true; return i >= spots.length && F.every(f => f.s === 'dead') && (out += dt) > 0.9;

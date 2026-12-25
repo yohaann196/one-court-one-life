@@ -16,6 +16,6 @@ export const SEATS = { Anita: [-1, 0], Rob: [-1, 1], Jean: [-1, 2], Marcus: [1, 
 export const EVERYBODY = Object.keys(SEATS);
 export const VOICE = { Colin: 0.9, Maureen: 1.4, You: 1.2, Katie: 1.75, Anita: 1.55, Rob: 0.82, Jean: 1.5, Marcus: 1.05, Gemma: 1.6, Len: 0.92 };
 // How shaky each of them is. Lower is better. Katie is only in the friendly matches.
-export const SKILL = { Colin: 0.6, Rob: 0.5, Marcus: 0.4, Jean: 0.06, Katie: 0.28 };
+export const SKILL = { Colin: 0.48, Rob: 0.38, Marcus: 0.3, Jean: 0.06, Katie: 0.28 };
 // Who is still alive, and still sitting down, at each point in the night
 export const LEFT = { one: ['Anita', 'Rob', 'Jean', 'Marcus', 'Gemma', 'Len'], two: ['Rob', 'Jean', 'Marcus'], final: [] };
